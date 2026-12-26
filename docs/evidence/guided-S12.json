@@ -1,0 +1,124 @@
+[
+  {
+    "id": "S12",
+    "caseId": "MN00",
+    "status": "passed",
+    "steps": [
+      {
+        "index": 1,
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "durationMs": 8,
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "expected": "A",
+            "actual": "A",
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "453a9dad-888c-423e-be9e-07e1b7f1d1e8"
+      },
+      {
+        "index": 2,
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "durationMs": 2673,
+        "checks": [
+          {
+            "path": "result.ready",
+            "expected": [
+              "F01",
+              "F02",
+              "F03"
+            ],
+            "actual": [
+              "F01",
+              "F02",
+              "F03"
+            ],
+            "pass": true
+          },
+          {
+            "path": "result.held",
+            "expected": [
+              "F04",
+              "F05"
+            ],
+            "actual": [
+              "F04",
+              "F05"
+            ],
+            "pass": true
+          },
+          {
+            "path": "areas.overlapM2",
+            "expected": null,
+            "actual": null,
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "26103a57-c3bc-47a4-9c4d-503105223ee7"
+      },
+      {
+        "index": 3,
+        "action": "editTitle",
+        "instruction": "Correct only the locality title and check the change summary.",
+        "durationMs": 1004,
+        "checks": [
+          {
+            "path": "changes.redrawn",
+            "expected": [
+              "F01"
+            ],
+            "actual": [
+              "F01"
+            ],
+            "pass": true
+          },
+          {
+            "path": "changes.measurementsRecomputed",
+            "expected": false,
+            "actual": false,
+            "pass": true
+          },
+          {
+            "path": "changes.previousIntact",
+            "expected": true,
+            "actual": true,
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "86c1c121-ae27-46e5-834d-9ad6ce9532d2"
+      },
+      {
+        "index": 4,
+        "action": "checkReport",
+        "instruction": "Leave the report field empty.",
+        "durationMs": 14,
+        "checks": [
+          {
+            "path": "report.status",
+            "expected": "not_supplied",
+            "actual": "not_supplied",
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "4fb4365c-7438-4f1d-ad81-c1d6224400f2"
+      }
+    ],
+    "runId": "99f1d572-61d0-436c-989a-77683f116b78",
+    "durationMs": 4640,
+    "started": "2026-12-26T06:10:35.524Z",
+    "projectId": "f9d6feed-53da-407d-a505-d9a6fb478db7",
+    "version": 1,
+    "engine": "Embedded PostgreSQL",
+    "parser": "Local rules",
+    "sources": "Synthetic kit",
+    "renderer": "resvg"
+  }
+]

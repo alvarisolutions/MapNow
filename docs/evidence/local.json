@@ -1,0 +1,1695 @@
+{
+  "date": "2026-12-26T06:06:37.567Z",
+  "engine": "Embedded PostgreSQL",
+  "workerHash": "404c3def05bc820850e77e1b0fe91df39ffa4c34f4b91882f637d975acda2860",
+  "profileHash": "83cd8ca9b6145716b914200d730be93d8d4549c0aa7f25b8ba9774f6c7f4a923",
+  "renderer": "resvg",
+  "provider": "fictional directory",
+  "parser": "deterministic",
+  "results": [
+    {
+      "id": "S01",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 383,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "867f3cb1-d371-4984-86ce-c3314765aeb9"
+        },
+        {
+          "index": 2,
+          "action": "interpret",
+          "instruction": "Review the proposed form before starting. Confirm that no job has been started.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "proposal.figures",
+              "expected": [
+                "F01",
+                "F02",
+                "F03",
+                "F04",
+                "F05"
+              ],
+              "actual": [
+                "F01",
+                "F02",
+                "F03",
+                "F04",
+                "F05"
+              ],
+              "pass": true
+            },
+            {
+              "path": "proposal.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            },
+            {
+              "path": "proposal.survey",
+              "expected": "S1",
+              "actual": "S1",
+              "pass": true
+            },
+            {
+              "path": "proposal.autoSubmitted",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "d43404ab-dbf4-4977-969e-d8443c44d24d"
+        },
+        {
+          "index": 3,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 22619,
+          "checks": [
+            {
+              "path": "result.ready",
+              "expected": [
+                "F01",
+                "F02",
+                "F03",
+                "F04",
+                "F05"
+              ],
+              "actual": [
+                "F01",
+                "F02",
+                "F03",
+                "F04",
+                "F05"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.held",
+              "expected": [],
+              "actual": [],
+              "pass": true
+            },
+            {
+              "path": "areas.worksM2",
+              "expected": 24000,
+              "actual": 24000,
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": 10500,
+              "actual": 10500,
+              "pass": true
+            },
+            {
+              "path": "areas.classes.good",
+              "expected": 5700,
+              "actual": 5700,
+              "pass": true
+            },
+            {
+              "path": "areas.classes.degraded",
+              "expected": 4800,
+              "actual": 4800,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "f474cc75-a28f-4011-8476-d642252f24c2"
+        },
+        {
+          "index": 4,
+          "action": "export",
+          "instruction": "Open the internal draft bundle. Count the maps and check the table and revision log.",
+          "durationMs": 8,
+          "checks": [
+            {
+              "path": "package.draft",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "package.complete",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "package.sheets",
+              "expected": 5,
+              "actual": 5,
+              "pass": true
+            },
+            {
+              "path": "package.pngCount",
+              "expected": 5,
+              "actual": 5,
+              "pass": true
+            },
+            {
+              "path": "package.hasCsv",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "package.hasLog",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "package.hasManifest",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "60ea98ee-5743-4357-a854-33e7db1efb9d"
+        }
+      ],
+      "runId": "b852e866-fa5c-4574-b43f-3b35a7211600",
+      "durationMs": 23239,
+      "projectId": "017c9a54-c92a-4a76-802b-5d048f6343ef",
+      "started": "2026-12-26T06:04:44.977Z",
+      "finished": "2026-12-26T06:05:08.043Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S02",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 3,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "b1f641ce-d4aa-4021-a23a-975d36fd9633"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 14984,
+          "checks": [
+            {
+              "path": "areas.overlapM2",
+              "expected": 10500,
+              "actual": 10500,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "79effdc0-feb3-46c8-b87a-7755e43eef5a"
+        },
+        {
+          "index": 3,
+          "action": "revise",
+          "instruction": "Compare design B with the baseline. Confirm the change and wait for revised figures.",
+          "durationMs": 8148,
+          "checks": [
+            {
+              "path": "areas.worksM2",
+              "expected": 24000,
+              "actual": 24000,
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": 12900,
+              "actual": 12900,
+              "pass": true
+            },
+            {
+              "path": "changes.overlapM2",
+              "expected": 2400,
+              "actual": 2400,
+              "pass": true
+            },
+            {
+              "path": "changes.addedM2",
+              "expected": 3000,
+              "actual": 3000,
+              "pass": true
+            },
+            {
+              "path": "changes.removedM2",
+              "expected": 3000,
+              "actual": 3000,
+              "pass": true
+            },
+            {
+              "path": "changes.redrawn",
+              "expected": [
+                "F02",
+                "F05"
+              ],
+              "actual": [
+                "F02",
+                "F05"
+              ],
+              "pass": true
+            },
+            {
+              "path": "changes.reused",
+              "expected": [
+                "F01",
+                "F03",
+                "F04"
+              ],
+              "actual": [
+                "F01",
+                "F03",
+                "F04"
+              ],
+              "pass": true
+            },
+            {
+              "path": "changes.previousIntact",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "ecc7c2da-f354-4314-965a-8b8784ef5f25"
+        },
+        {
+          "index": 4,
+          "action": "checkReport",
+          "instruction": "Highlight both old measures in context. Ignore 10.105 ha and keep the source unchanged.",
+          "durationMs": 3,
+          "checks": [
+            {
+              "path": "report.matches",
+              "expected": 2,
+              "actual": 2,
+              "pass": true
+            },
+            {
+              "path": "report.sourceChanged",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "path": "report.newValueHa",
+              "expected": "1.29",
+              "actual": "1.29",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "fac4bd68-9238-4e4f-80dc-2e872fab31ca"
+        }
+      ],
+      "runId": "10774a07-1ba3-4fd0-9cb7-0f2310704d2f",
+      "durationMs": 23153,
+      "projectId": "84a48d35-c966-4ea9-b7c8-9a10e6794e5d",
+      "started": "2026-12-26T06:05:08.062Z",
+      "finished": "2026-12-26T06:05:31.204Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S03",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "52107ce8-07b8-4cb0-bb52-2c596b600dfe"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 15422,
+          "checks": [
+            {
+              "path": "areas.overlapM2",
+              "expected": 10500,
+              "actual": 10500,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "8ecdd850-9264-4c82-8769-fc2cba6eb70d"
+        },
+        {
+          "index": 3,
+          "action": "revise",
+          "instruction": "Compare design C with the baseline. Confirm the change and wait for revised figures.",
+          "durationMs": 3057,
+          "checks": [
+            {
+              "path": "areas.gapM2",
+              "expected": 1900,
+              "actual": 1900,
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            },
+            {
+              "path": "areas.classes",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            },
+            {
+              "path": "changes.overlapM2",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            },
+            {
+              "path": "result.held",
+              "expected": [
+                "F05"
+              ],
+              "actual": [
+                "F05"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.ready",
+              "expected": [
+                "F01",
+                "F02",
+                "F03",
+                "F04"
+              ],
+              "actual": [
+                "F01",
+                "F02",
+                "F03",
+                "F04"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.reason",
+              "expected": "HOLD_SURVEY_GAP",
+              "actual": "HOLD_SURVEY_GAP",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "3fa785c4-760e-4a74-a3e9-1bb964046b3b"
+        },
+        {
+          "index": 4,
+          "action": "refer",
+          "instruction": "Send the gap and the evidence to the synthetic ecological reviewer.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "task.discipline",
+              "expected": "ecology",
+              "actual": "ecology",
+              "pass": true
+            },
+            {
+              "path": "task.hasEvidence",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "task.externalSent",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "e10c482b-3409-4a1d-be1c-9a16ddb99285"
+        },
+        {
+          "index": 5,
+          "action": "export",
+          "instruction": "Inspect the partial package and ensure the held overlap is absent.",
+          "durationMs": 108,
+          "checks": [
+            {
+              "path": "package.complete",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "path": "package.sheets",
+              "expected": 4,
+              "actual": 4,
+              "pass": true
+            },
+            {
+              "path": "package.overlapM2",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            },
+            {
+              "path": "package.omissions",
+              "expected": [
+                "F05"
+              ],
+              "actual": [
+                "F05"
+              ],
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "cf411551-ae98-4fc8-822d-62544b0b630b"
+        }
+      ],
+      "runId": "39e21b5b-afb0-49d1-a19e-fbaa90722a89",
+      "durationMs": 18604,
+      "projectId": "a1985009-ebc4-455f-8251-aa1a877de6f9",
+      "started": "2026-12-26T06:05:31.378Z",
+      "finished": "2026-12-26T06:05:49.976Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S04",
+      "caseId": "PW01",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "785adf40-3827-4446-a8ed-dbcbc5371f5a"
+        },
+        {
+          "index": 2,
+          "action": "validate",
+          "instruction": "Compare the two public identifiers. The test geometry cannot resolve the actual discrepancy.",
+          "durationMs": 116,
+          "checks": [
+            {
+              "path": "result.reason",
+              "expected": "HOLD_SITE_ID",
+              "actual": "HOLD_SITE_ID",
+              "pass": true
+            },
+            {
+              "path": "result.eligible",
+              "expected": [],
+              "actual": [],
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "575f8a3d-55a5-410a-b250-6df5d6dd23cb"
+        },
+        {
+          "index": 3,
+          "action": "confirmTestBoundary",
+          "instruction": "Choose the fictional TEST PW01 polygon with a recorded test-only decision. Check earthworks against proposed retention.",
+          "durationMs": 559,
+          "checks": [
+            {
+              "path": "result.reason",
+              "expected": "HOLD_RETENTION",
+              "actual": "HOLD_RETENTION",
+              "pass": true
+            },
+            {
+              "path": "areas.retentionConflictM2",
+              "expected": 500,
+              "actual": 500,
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "df3fe7ca-d550-4a32-85e0-0ceeddacf28c"
+        }
+      ],
+      "runId": "e73cf413-0f0f-470e-8e61-b541493125ae",
+      "durationMs": 692,
+      "projectId": "42ff218c-e259-4dfc-bf7e-afba557932cf",
+      "started": "2026-12-26T06:05:49.994Z",
+      "finished": "2026-12-26T06:05:50.684Z",
+      "version": 1,
+      "fixtureHash": "42dd1f748fde0b31637b69637466754781ced1cc91b3fe6e2045d096ac6618cd"
+    },
+    {
+      "id": "S05",
+      "caseId": "WG02",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "4701c13b-6149-40c5-92f2-f58bde3d4875"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 5776,
+          "checks": [
+            {
+              "path": "result.ready",
+              "expected": [
+                "F03",
+                "F04"
+              ],
+              "actual": [
+                "F03",
+                "F04"
+              ],
+              "pass": true
+            },
+            {
+              "path": "layers.wetlandClassCount",
+              "expected": 3,
+              "actual": 3,
+              "pass": true
+            },
+            {
+              "path": "layers.conditionClassCount",
+              "expected": 5,
+              "actual": 5,
+              "pass": true
+            },
+            {
+              "path": "layers.surveyExtentShown",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "3b3f348b-330f-4852-9c54-44d5b94e9177"
+        },
+        {
+          "index": 3,
+          "action": "mockProvider",
+          "instruction": "Simulate withdrawn wetland print rights in this example only.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "rights.printWetlands",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "a0849d04-87a3-4213-a378-b958b6c677b3"
+        },
+        {
+          "index": 4,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 218,
+          "checks": [
+            {
+              "path": "result.held",
+              "expected": [
+                "F03"
+              ],
+              "actual": [
+                "F03"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.ready",
+              "expected": [
+                "F04"
+              ],
+              "actual": [
+                "F04"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.reason",
+              "expected": "HOLD_RIGHTS",
+              "actual": "HOLD_RIGHTS",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "4a8eb4a3-4e3b-4cec-ac75-fbcbe567b3d5"
+        }
+      ],
+      "runId": "1722ade3-45fb-4e13-b3cd-9241106b664f",
+      "durationMs": 6108,
+      "projectId": "c6874f35-b33f-4ed8-955a-ac2c6d12f9b4",
+      "started": "2026-12-26T06:05:50.864Z",
+      "finished": "2026-12-26T06:05:56.871Z",
+      "version": 1,
+      "fixtureHash": "a34c35a8a05219dcd07930ef50830e9b9e884b9d370ef7efa92f1a33587adfee"
+    },
+    {
+      "id": "S06",
+      "caseId": "KB03",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "439738ee-91ea-4ef7-af0c-793b0b9ff024"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 5566,
+          "checks": [
+            {
+              "path": "areas.envelopeM2",
+              "expected": 11900,
+              "actual": 11900,
+              "pass": true
+            },
+            {
+              "path": "areas.worksM2",
+              "expected": 2500,
+              "actual": 2500,
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": 1600,
+              "actual": 1600,
+              "pass": true
+            },
+            {
+              "path": "reference.decisionM2",
+              "expected": 1600,
+              "actual": 1600,
+              "pass": true
+            },
+            {
+              "path": "reference.separateFromCalculation",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "d08852ec-ba21-4989-a68b-5b717f9eecfe"
+        },
+        {
+          "index": 3,
+          "action": "checkReport",
+          "instruction": "Check the historical reference without proposing a replacement for the decision.",
+          "durationMs": 7,
+          "checks": [
+            {
+              "path": "report.sourceChanged",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "path": "report.proposedReplacements",
+              "expected": 0,
+              "actual": 0,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "ef66411c-6fcf-4a1b-83d6-235ca9482b1f"
+        }
+      ],
+      "runId": "538c2174-19bf-47d8-833b-b5906d9663e2",
+      "durationMs": 5592,
+      "projectId": "3f2f7f05-55c1-4844-8847-c7553a7c7f48",
+      "started": "2026-12-26T06:05:57.036Z",
+      "finished": "2026-12-26T06:06:02.617Z",
+      "version": 1,
+      "fixtureHash": "4f2c064e3721364656bd824c5d1e6aa8a459d4b32c3970f83e7b718f49611556"
+    },
+    {
+      "id": "S07",
+      "caseId": "EX04",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "4522ff32-1cdf-4373-b576-cda2517306a5"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 6947,
+          "checks": [
+            {
+              "path": "layers.parcelCount",
+              "expected": 4,
+              "actual": 4,
+              "pass": true
+            },
+            {
+              "path": "layers.sourceSrid",
+              "expected": 28349,
+              "actual": 28349,
+              "pass": true
+            },
+            {
+              "path": "layers.analysisSrid",
+              "expected": 28349,
+              "actual": 28349,
+              "pass": true
+            },
+            {
+              "path": "layers.watercourseClasses",
+              "expected": 2,
+              "actual": 2,
+              "pass": true
+            },
+            {
+              "path": "layers.coastalPlainWetlands",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "path": "result.ready",
+              "expected": [
+                "F01",
+                "F02",
+                "F03"
+              ],
+              "actual": [
+                "F01",
+                "F02",
+                "F03"
+              ],
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "37460f89-c73d-49b8-8750-59f885f58975"
+        }
+      ],
+      "runId": "e0cfbd68-c318-48f1-9726-61c7404a20e0",
+      "durationMs": 6965,
+      "projectId": "53265bf7-6018-4edf-b55f-ee4bc1bc43f3",
+      "started": "2026-12-26T06:06:02.632Z",
+      "finished": "2026-12-26T06:06:09.591Z",
+      "version": 1,
+      "fixtureHash": "222e0acf485921f71760589cf78069b08f0ce4bfa083df56f5e0e5676b9dfe59"
+    },
+    {
+      "id": "S08",
+      "caseId": "TV05",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 3,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "768be969-6c6c-473d-9c56-3ade8688ec22"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 5190,
+          "checks": [
+            {
+              "path": "areas.overlapM2",
+              "expected": 15800,
+              "actual": 15800,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "75849739-85d1-4b87-8d52-b3ac3416097a"
+        },
+        {
+          "index": 3,
+          "action": "revise",
+          "instruction": "Compare design B with the baseline. Confirm the change and wait for revised figures.",
+          "durationMs": 4947,
+          "checks": [
+            {
+              "path": "areas.overlapM2",
+              "expected": 7300,
+              "actual": 7300,
+              "pass": true
+            },
+            {
+              "path": "changes.overlapM2",
+              "expected": -8500,
+              "actual": -8500,
+              "pass": true
+            },
+            {
+              "path": "changes.removedM2",
+              "expected": 8500,
+              "actual": 8500,
+              "pass": true
+            },
+            {
+              "path": "changes.addedM2",
+              "expected": 0,
+              "actual": 0,
+              "pass": true
+            },
+            {
+              "path": "reference.instrument",
+              "expected": "CPS 7538/1",
+              "actual": "CPS 7538/1",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "eb42c415-5f0a-4bfa-992a-73eb236d260e"
+        },
+        {
+          "index": 4,
+          "action": "checkReport",
+          "instruction": "Locate the old reference. Keep historical context available to the author.",
+          "durationMs": 149,
+          "checks": [
+            {
+              "path": "report.matches",
+              "expected": 1,
+              "actual": 1,
+              "pass": true
+            },
+            {
+              "path": "report.sourceChanged",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "411a7d70-a7a9-4824-8c37-6dbc634aac2f"
+        }
+      ],
+      "runId": "e65a872e-206d-40cc-a9ef-2b9afdfcb752",
+      "durationMs": 10369,
+      "projectId": "832125a5-b5a8-41f7-8c92-b47b0e125811",
+      "started": "2026-12-26T06:06:09.779Z",
+      "finished": "2026-12-26T06:06:20.071Z",
+      "version": 1,
+      "fixtureHash": "c37acd886a7698e8dddbee1d87faffd5794d23f7b599c3c1c14e1a180d9dd50b"
+    },
+    {
+      "id": "S09",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "search",
+          "instruction": "Search the local directory of fictional addresses.",
+          "durationMs": 2,
+          "checks": [
+            {
+              "path": "search.count",
+              "expected": 2,
+              "actual": 2,
+              "pass": true
+            },
+            {
+              "path": "search.autoSelected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "f8b032c7-e2b8-4393-97d9-4671d71c0e2d"
+        },
+        {
+          "index": 2,
+          "action": "search",
+          "instruction": "Narrow the result using the plan and lot.",
+          "durationMs": 2,
+          "checks": [
+            {
+              "path": "search.count",
+              "expected": 1,
+              "actual": 1,
+              "pass": true
+            },
+            {
+              "path": "search.autoSelected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "82ba4590-dd51-4178-9a29-1484417bd6c0"
+        },
+        {
+          "index": 3,
+          "action": "chooseParcel",
+          "instruction": "Inspect the candidate and explicitly confirm the sample parcel.",
+          "durationMs": 290,
+          "checks": [
+            {
+              "path": "site.confirmed",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "site.areaM2",
+              "expected": 79200,
+              "actual": 79200,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "63119c31-6726-49a9-9806-b65638596a27"
+        },
+        {
+          "index": 4,
+          "action": "draw",
+          "instruction": "Draw the example works polygon using metre coordinates, then undo the final edit.",
+          "durationMs": 56,
+          "checks": [
+            {
+              "path": "drawing.areaM2",
+              "expected": 24000,
+              "actual": 24000,
+              "pass": true
+            },
+            {
+              "path": "drawing.undoRestored",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "drawing.quantitativeApproval",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "6f2ae0b9-54ea-45bf-9f03-2de6b924822e"
+        }
+      ],
+      "runId": "c0168a48-0dd1-4662-819b-e8f369d87846",
+      "durationMs": 363,
+      "projectId": "9c960258-4fad-4273-81e1-6401c1bab167",
+      "started": "2026-12-26T06:06:20.086Z",
+      "finished": "2026-12-26T06:06:20.437Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S10",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design B. Inspect the proposed site, survey and source credits.",
+          "durationMs": 3,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "B",
+              "actual": "B",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "00dde970-0666-41c5-be2a-a164ffe2db8f"
+        },
+        {
+          "index": 2,
+          "action": "import",
+          "instruction": "Inspect the plain PDF. A scale alone cannot locate the plan.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "import.needsRegistration",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "import.canMeasure",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "f53d4e59-ef25-49bd-beda-70db38d5a06b"
+        },
+        {
+          "index": 3,
+          "action": "register",
+          "instruction": "Fit C1 to C4, reserve K1, inspect the error and keep the trace pending specialist review.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "registration.fitCount",
+              "expected": 4,
+              "actual": 4,
+              "pass": true
+            },
+            {
+              "path": "registration.checkCount",
+              "expected": 1,
+              "actual": 1,
+              "pass": true
+            },
+            {
+              "path": "registration.withinTolerance",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "registration.approved",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "07d55a89-4e5d-4843-a360-18a5c36a388f"
+        },
+        {
+          "index": 4,
+          "action": "import",
+          "instruction": "Inspect the spatial PDF and check the map frame before tracing.",
+          "durationMs": 6,
+          "checks": [
+            {
+              "path": "import.srid",
+              "expected": 7850,
+              "actual": 7850,
+              "pass": true
+            },
+            {
+              "path": "import.canMeasure",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "b04df769-a5ed-4d7d-a37f-11f132fcc789"
+        },
+        {
+          "index": 5,
+          "action": "import",
+          "instruction": "Inspect the DXF. The coordinate range does not prove its CRS.",
+          "durationMs": 61,
+          "checks": [
+            {
+              "path": "import.needsRegistration",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "path": "import.canMeasure",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "908bee24-4f6a-489e-bb0e-5ea63ee82b25"
+        }
+      ],
+      "runId": "3338a1aa-d4e6-4c2b-956d-1702075d4feb",
+      "durationMs": 140,
+      "projectId": "025a8d46-9974-4199-8d75-0b092c800250",
+      "started": "2026-12-26T06:06:20.449Z",
+      "finished": "2026-12-26T06:06:20.581Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S11",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 11,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "035d1171-3367-4750-a138-facebfd69988"
+        },
+        {
+          "index": 2,
+          "action": "import",
+          "instruction": "Load the deliberately incomplete shapefile.",
+          "durationMs": 55,
+          "checks": [
+            {
+              "path": "import.reason",
+              "expected": "HOLD_CRS",
+              "actual": "HOLD_CRS",
+              "pass": true
+            },
+            {
+              "path": "import.canMeasure",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "76d68118-1a43-4e3b-bb54-07e901e001f3"
+        },
+        {
+          "index": 3,
+          "action": "import",
+          "instruction": "Use the projected B file against the A brief. Inspect the conflicting revision.",
+          "durationMs": 9,
+          "checks": [
+            {
+              "path": "import.reason",
+              "expected": "HOLD_REVISION",
+              "actual": "HOLD_REVISION",
+              "pass": true
+            },
+            {
+              "path": "import.canMeasure",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "048a5558-5bfb-47f9-830f-145be4d8cbfd"
+        },
+        {
+          "index": 4,
+          "action": "import",
+          "instruction": "Confirm B in a new request. Verify the CRS and polygon size.",
+          "durationMs": 11,
+          "checks": [
+            {
+              "path": "import.srid",
+              "expected": 7850,
+              "actual": 7850,
+              "pass": true
+            },
+            {
+              "path": "import.areaM2",
+              "expected": 24000,
+              "actual": 24000,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "fd93d7d6-e4ee-4f54-9a17-298ed6036fb0"
+        }
+      ],
+      "runId": "8138f302-8b6e-4222-aa60-7ec8c32483f4",
+      "durationMs": 123,
+      "projectId": "279fd70c-7e01-4426-b755-758cd09f370d",
+      "started": "2026-12-26T06:06:20.618Z",
+      "finished": "2026-12-26T06:06:20.709Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S12",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 10,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "1676bd84-56d9-40d5-b8b1-5496943032ba"
+        },
+        {
+          "index": 2,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 7046,
+          "checks": [
+            {
+              "path": "result.ready",
+              "expected": [
+                "F01",
+                "F02",
+                "F03"
+              ],
+              "actual": [
+                "F01",
+                "F02",
+                "F03"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.held",
+              "expected": [
+                "F04",
+                "F05"
+              ],
+              "actual": [
+                "F04",
+                "F05"
+              ],
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "81b662cf-69b4-427b-9c0f-3cbfd0eb3160"
+        },
+        {
+          "index": 3,
+          "action": "editTitle",
+          "instruction": "Correct only the locality title and check the change summary.",
+          "durationMs": 2407,
+          "checks": [
+            {
+              "path": "changes.redrawn",
+              "expected": [
+                "F01"
+              ],
+              "actual": [
+                "F01"
+              ],
+              "pass": true
+            },
+            {
+              "path": "changes.measurementsRecomputed",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "path": "changes.previousIntact",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "13d366bb-1737-4709-95db-aa29670b10e6"
+        },
+        {
+          "index": 4,
+          "action": "checkReport",
+          "instruction": "Leave the report field empty.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "report.status",
+              "expected": "not_supplied",
+              "actual": "not_supplied",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "ac91211d-8d28-45ab-abc2-19b23d73cf64"
+        }
+      ],
+      "runId": "ed7e16f0-b9a1-4e3f-8999-1257b33ed661",
+      "durationMs": 9546,
+      "projectId": "5eb2afa5-fa4e-4395-9cde-bfe6a3298c34",
+      "started": "2026-12-26T06:06:20.787Z",
+      "finished": "2026-12-26T06:06:30.261Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    },
+    {
+      "id": "S13",
+      "caseId": "WG02",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 3,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "3e69e138-47dc-46b9-bb37-96c20e624c8c"
+        },
+        {
+          "index": 2,
+          "action": "mockProvider",
+          "instruction": "Simulate a service timeout.",
+          "durationMs": 5,
+          "checks": [
+            {
+              "path": "provider.state",
+              "expected": "timeout",
+              "actual": "timeout",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "195df242-364d-4728-8286-3fa920fa0e4a"
+        },
+        {
+          "index": 3,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 20,
+          "checks": [
+            {
+              "path": "result.held",
+              "expected": [
+                "F03"
+              ],
+              "actual": [
+                "F03"
+              ],
+              "pass": true
+            },
+            {
+              "path": "result.reason",
+              "expected": "HOLD_PROVIDER",
+              "actual": "HOLD_PROVIDER",
+              "pass": true
+            },
+            {
+              "path": "layers.wetlandCount",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "2c0e27ea-9ede-4bcb-99cf-835e2150e4c3"
+        },
+        {
+          "index": 4,
+          "action": "mockProvider",
+          "instruction": "Return a complete, authorised test response with full coverage and no features.",
+          "durationMs": 7,
+          "checks": [
+            {
+              "path": "provider.state",
+              "expected": "complete_empty",
+              "actual": "complete_empty",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "6ef87147-1de4-4c98-a533-02efe2676818"
+        },
+        {
+          "index": 5,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 2267,
+          "checks": [
+            {
+              "path": "result.ready",
+              "expected": [
+                "F03"
+              ],
+              "actual": [
+                "F03"
+              ],
+              "pass": true
+            },
+            {
+              "path": "layers.wetlandCount",
+              "expected": 0,
+              "actual": 0,
+              "pass": true
+            },
+            {
+              "path": "layers.qualifiedAbsence",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "5893ae1a-fd8b-411c-90f0-60539aa979d7"
+        }
+      ],
+      "runId": "d55bda47-8494-47b9-bfa3-bcb9280a4a48",
+      "durationMs": 2314,
+      "projectId": "0b9a0692-b006-4c28-9e03-484b4e7a0d7d",
+      "started": "2026-12-26T06:06:30.277Z",
+      "finished": "2026-12-26T06:06:32.581Z",
+      "version": 1,
+      "fixtureHash": "a34c35a8a05219dcd07930ef50830e9b9e884b9d370ef7efa92f1a33587adfee"
+    },
+    {
+      "id": "S14",
+      "caseId": "MN00",
+      "status": "passed",
+      "steps": [
+        {
+          "index": 1,
+          "action": "prepare",
+          "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "A",
+              "actual": "A",
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "bfbfeb1e-f7f0-4855-9706-034552a8b6d5"
+        },
+        {
+          "index": 2,
+          "action": "interpret",
+          "instruction": "Give two candidates the same revision label. Request B and require clarification.",
+          "durationMs": 2,
+          "checks": [
+            {
+              "path": "proposal.autoSubmitted",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "path": "proposal.needsChoice",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "c44cafb2-b5f0-4a74-8d93-84459d48bc42"
+        },
+        {
+          "index": 3,
+          "action": "manual",
+          "instruction": "Disable AI for this run and explicitly select the approved synthetic works B layer.",
+          "durationMs": 4,
+          "checks": [
+            {
+              "path": "bindings.revision",
+              "expected": "B",
+              "actual": "B",
+              "pass": true
+            },
+            {
+              "path": "bindings.ai",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "97e48819-e77f-40cb-a631-b0d14dda69c5"
+        },
+        {
+          "index": 4,
+          "action": "generate",
+          "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+          "durationMs": 4956,
+          "checks": [
+            {
+              "path": "result.ready",
+              "expected": [
+                "F02",
+                "F05"
+              ],
+              "actual": [
+                "F02",
+                "F05"
+              ],
+              "pass": true
+            },
+            {
+              "path": "areas.overlapM2",
+              "expected": 12900,
+              "actual": 12900,
+              "pass": true
+            }
+          ],
+          "passed": true,
+          "evidenceId": "2f0db92f-b906-44da-885e-57f841b84505"
+        }
+      ],
+      "runId": "65f7edb9-c3ee-46d3-8a89-5d0144cfbe8e",
+      "durationMs": 4977,
+      "projectId": "196ca41b-068a-4c0a-a375-8757ae4ad6a0",
+      "started": "2026-12-26T06:06:32.596Z",
+      "finished": "2026-12-26T06:06:37.564Z",
+      "version": 1,
+      "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
+    }
+  ]
+}

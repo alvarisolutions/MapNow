@@ -1,0 +1,1297 @@
+[
+  {
+    "id": "S01",
+    "caseId": "MN00",
+    "title": "Five maps in one request",
+    "question": "Can a consultant check a brief and generate the full draft set?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "interpret",
+        "instruction": "Review the proposed form before starting. Confirm that no job has been started.",
+        "input": {
+          "text": "Prepare all five maps for design A using survey S1."
+        },
+        "checks": [
+          {
+            "path": "proposal.figures",
+            "value": [
+              "F01",
+              "F02",
+              "F03",
+              "F04",
+              "F05"
+            ]
+          },
+          {
+            "path": "proposal.revision",
+            "value": "A"
+          },
+          {
+            "path": "proposal.survey",
+            "value": "S1"
+          },
+          {
+            "path": "proposal.autoSubmitted",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": "all"
+        },
+        "checks": [
+          {
+            "path": "result.ready",
+            "value": [
+              "F01",
+              "F02",
+              "F03",
+              "F04",
+              "F05"
+            ]
+          },
+          {
+            "path": "result.held",
+            "value": []
+          },
+          {
+            "path": "areas.worksM2",
+            "value": 24000
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": 10500
+          },
+          {
+            "path": "areas.classes.good",
+            "value": 5700
+          },
+          {
+            "path": "areas.classes.degraded",
+            "value": 4800
+          }
+        ]
+      },
+      {
+        "action": "export",
+        "instruction": "Open the internal draft bundle. Count the maps and check the table and revision log.",
+        "input": {
+          "format": "bundle"
+        },
+        "checks": [
+          {
+            "path": "package.draft",
+            "value": true
+          },
+          {
+            "path": "package.complete",
+            "value": true
+          },
+          {
+            "path": "package.sheets",
+            "value": 5
+          },
+          {
+            "path": "package.pngCount",
+            "value": 5
+          },
+          {
+            "path": "package.hasCsv",
+            "value": true
+          },
+          {
+            "path": "package.hasLog",
+            "value": true
+          },
+          {
+            "path": "package.hasManifest",
+            "value": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S02",
+    "caseId": "MN00",
+    "title": "A change during a meeting",
+    "question": "Does moving the design change the result even if its area stays the same?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": "all"
+        },
+        "checks": [
+          {
+            "path": "areas.overlapM2",
+            "value": 10500
+          }
+        ]
+      },
+      {
+        "action": "revise",
+        "instruction": "Compare design B with the baseline. Confirm the change and wait for revised figures.",
+        "input": {
+          "revision": "B"
+        },
+        "checks": [
+          {
+            "path": "areas.worksM2",
+            "value": 24000
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": 12900
+          },
+          {
+            "path": "changes.overlapM2",
+            "value": 2400
+          },
+          {
+            "path": "changes.addedM2",
+            "value": 3000
+          },
+          {
+            "path": "changes.removedM2",
+            "value": 3000
+          },
+          {
+            "path": "changes.redrawn",
+            "value": [
+              "F02",
+              "F05"
+            ]
+          },
+          {
+            "path": "changes.reused",
+            "value": [
+              "F01",
+              "F03",
+              "F04"
+            ]
+          },
+          {
+            "path": "changes.previousIntact",
+            "value": true
+          }
+        ]
+      },
+      {
+        "action": "checkReport",
+        "instruction": "Highlight both old measures in context. Ignore 10.105 ha and keep the source unchanged.",
+        "input": {
+          "file": "MN00/extract.txt",
+          "metric": "overlap"
+        },
+        "checks": [
+          {
+            "path": "report.matches",
+            "value": 2
+          },
+          {
+            "path": "report.sourceChanged",
+            "value": false
+          },
+          {
+            "path": "report.newValueHa",
+            "value": "1.29"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S03",
+    "caseId": "MN00",
+    "title": "Stop a misleading total",
+    "question": "What can the consultant still take into the meeting?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": "all"
+        },
+        "checks": [
+          {
+            "path": "areas.overlapM2",
+            "value": 10500
+          }
+        ]
+      },
+      {
+        "action": "revise",
+        "instruction": "Compare design C with the baseline. Confirm the change and wait for revised figures.",
+        "input": {
+          "revision": "C"
+        },
+        "checks": [
+          {
+            "path": "areas.gapM2",
+            "value": 1900
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": null
+          },
+          {
+            "path": "areas.classes",
+            "value": null
+          },
+          {
+            "path": "changes.overlapM2",
+            "value": null
+          },
+          {
+            "path": "result.held",
+            "value": [
+              "F05"
+            ]
+          },
+          {
+            "path": "result.ready",
+            "value": [
+              "F01",
+              "F02",
+              "F03",
+              "F04"
+            ]
+          },
+          {
+            "path": "result.reason",
+            "value": "HOLD_SURVEY_GAP"
+          }
+        ]
+      },
+      {
+        "action": "refer",
+        "instruction": "Send the gap and the evidence to the synthetic ecological reviewer.",
+        "input": {
+          "discipline": "ecology",
+          "figure": "F05"
+        },
+        "checks": [
+          {
+            "path": "task.discipline",
+            "value": "ecology"
+          },
+          {
+            "path": "task.hasEvidence",
+            "value": true
+          },
+          {
+            "path": "task.externalSent",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "export",
+        "instruction": "Inspect the partial package and ensure the held overlap is absent.",
+        "input": {
+          "format": "bundle",
+          "allowPartial": true
+        },
+        "checks": [
+          {
+            "path": "package.complete",
+            "value": false
+          },
+          {
+            "path": "package.sheets",
+            "value": 4
+          },
+          {
+            "path": "package.overlapM2",
+            "value": null
+          },
+          {
+            "path": "package.omissions",
+            "value": [
+              "F05"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S04",
+    "caseId": "PW01",
+    "title": "Conflicting lot identifiers",
+    "question": "Will MapNow pause instead of guessing the property?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A",
+          "mapLot": "9103",
+          "recordLot": "9010",
+          "recordPlan": "414089"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "validate",
+        "instruction": "Compare the two public identifiers. The test geometry cannot resolve the actual discrepancy.",
+        "input": {},
+        "checks": [
+          {
+            "path": "result.reason",
+            "value": "HOLD_SITE_ID"
+          },
+          {
+            "path": "result.eligible",
+            "value": []
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": null
+          }
+        ]
+      },
+      {
+        "action": "confirmTestBoundary",
+        "instruction": "Choose the fictional TEST PW01 polygon with a recorded test-only decision. Check earthworks against proposed retention.",
+        "input": {
+          "basis": "Synthetic polygon only",
+          "disturbance": "earthworks"
+        },
+        "checks": [
+          {
+            "path": "result.reason",
+            "value": "HOLD_RETENTION"
+          },
+          {
+            "path": "areas.retentionConflictM2",
+            "value": 500
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S05",
+    "caseId": "WG02",
+    "title": "Wetland and condition maps",
+    "question": "Can the user distinguish government mapping from a field survey?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F03",
+            "F04"
+          ]
+        },
+        "checks": [
+          {
+            "path": "result.ready",
+            "value": [
+              "F03",
+              "F04"
+            ]
+          },
+          {
+            "path": "layers.wetlandClassCount",
+            "value": 3
+          },
+          {
+            "path": "layers.conditionClassCount",
+            "value": 5
+          },
+          {
+            "path": "layers.surveyExtentShown",
+            "value": true
+          }
+        ]
+      },
+      {
+        "action": "mockProvider",
+        "instruction": "Simulate withdrawn wetland print rights in this example only.",
+        "input": {
+          "layer": "wetlands",
+          "state": "print_denied"
+        },
+        "checks": [
+          {
+            "path": "rights.printWetlands",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F03",
+            "F04"
+          ]
+        },
+        "checks": [
+          {
+            "path": "result.held",
+            "value": [
+              "F03"
+            ]
+          },
+          {
+            "path": "result.ready",
+            "value": [
+              "F04"
+            ]
+          },
+          {
+            "path": "result.reason",
+            "value": "HOLD_RIGHTS"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S06",
+    "caseId": "KB03",
+    "title": "One site, four measurements",
+    "question": "Do similar figures retain their own meaning and evidence?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A",
+          "historicalDecisionM2": 1600,
+          "disturbance": "works_a"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F02",
+            "F05"
+          ]
+        },
+        "checks": [
+          {
+            "path": "areas.envelopeM2",
+            "value": 11900
+          },
+          {
+            "path": "areas.worksM2",
+            "value": 2500
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": 1600
+          },
+          {
+            "path": "reference.decisionM2",
+            "value": 1600
+          },
+          {
+            "path": "reference.separateFromCalculation",
+            "value": true
+          }
+        ]
+      },
+      {
+        "action": "checkReport",
+        "instruction": "Check the historical reference without proposing a replacement for the decision.",
+        "input": {
+          "file": "KB03/extract.txt",
+          "metric": "historical_decision"
+        },
+        "checks": [
+          {
+            "path": "report.sourceChanged",
+            "value": false
+          },
+          {
+            "path": "report.proposedReplacements",
+            "value": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S07",
+    "caseId": "EX04",
+    "title": "A different coordinate zone",
+    "question": "Can the user work with multiple lots without applying Perth defaults?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A",
+          "profile": "drainage_only",
+          "parcelIds": [
+            "multi-1",
+            "multi-2",
+            "multi-3",
+            "multi-4"
+          ],
+          "approvedTestSrid": 28349
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F01",
+            "F02",
+            "F03"
+          ]
+        },
+        "checks": [
+          {
+            "path": "layers.parcelCount",
+            "value": 4
+          },
+          {
+            "path": "layers.sourceSrid",
+            "value": 28349
+          },
+          {
+            "path": "layers.analysisSrid",
+            "value": 28349
+          },
+          {
+            "path": "layers.watercourseClasses",
+            "value": 2
+          },
+          {
+            "path": "layers.coastalPlainWetlands",
+            "value": false
+          },
+          {
+            "path": "result.ready",
+            "value": [
+              "F01",
+              "F02",
+              "F03"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S08",
+    "caseId": "TV05",
+    "title": "Remove a northern portion",
+    "question": "Can the change be traced to the earlier permit material?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A",
+          "reference": "CPS 7538/1",
+          "dossier": "CPS 9901"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F02",
+            "F05"
+          ]
+        },
+        "checks": [
+          {
+            "path": "areas.overlapM2",
+            "value": 15800
+          }
+        ]
+      },
+      {
+        "action": "revise",
+        "instruction": "Compare design B with the baseline. Confirm the change and wait for revised figures.",
+        "input": {
+          "revision": "B"
+        },
+        "checks": [
+          {
+            "path": "areas.overlapM2",
+            "value": 7300
+          },
+          {
+            "path": "changes.overlapM2",
+            "value": -8500
+          },
+          {
+            "path": "changes.removedM2",
+            "value": 8500
+          },
+          {
+            "path": "changes.addedM2",
+            "value": 0
+          },
+          {
+            "path": "reference.instrument",
+            "value": "CPS 7538/1"
+          }
+        ]
+      },
+      {
+        "action": "checkReport",
+        "instruction": "Locate the old reference. Keep historical context available to the author.",
+        "input": {
+          "file": "TV05/extract.txt",
+          "metric": "overlap"
+        },
+        "checks": [
+          {
+            "path": "report.matches",
+            "value": 1
+          },
+          {
+            "path": "report.sourceChanged",
+            "value": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S09",
+    "caseId": "MN00",
+    "title": "Address and lot lookup",
+    "question": "Can the consultant disambiguate two candidate addresses and edit a site?",
+    "steps": [
+      {
+        "action": "search",
+        "instruction": "Search the local directory of fictional addresses.",
+        "input": {
+          "text": "10 Example Road"
+        },
+        "checks": [
+          {
+            "path": "search.count",
+            "value": 2
+          },
+          {
+            "path": "search.autoSelected",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "search",
+        "instruction": "Narrow the result using the plan and lot.",
+        "input": {
+          "lot": "1",
+          "plan": "T100"
+        },
+        "checks": [
+          {
+            "path": "search.count",
+            "value": 1
+          },
+          {
+            "path": "search.autoSelected",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "chooseParcel",
+        "instruction": "Inspect the candidate and explicitly confirm the sample parcel.",
+        "input": {
+          "candidateId": "sample-01"
+        },
+        "checks": [
+          {
+            "path": "site.confirmed",
+            "value": true
+          },
+          {
+            "path": "site.areaM2",
+            "value": 79200
+          }
+        ]
+      },
+      {
+        "action": "draw",
+        "instruction": "Draw the example works polygon using metre coordinates, then undo the final edit.",
+        "input": {
+          "srid": 7850,
+          "role": "draft_works",
+          "ring": [
+            [
+              390000,
+              6460000
+            ],
+            [
+              390240,
+              6460000
+            ],
+            [
+              390240,
+              6460100
+            ],
+            [
+              390000,
+              6460100
+            ],
+            [
+              390000,
+              6460000
+            ]
+          ],
+          "testUndo": true
+        },
+        "checks": [
+          {
+            "path": "drawing.areaM2",
+            "value": 24000
+          },
+          {
+            "path": "drawing.undoRestored",
+            "value": true
+          },
+          {
+            "path": "drawing.quantitativeApproval",
+            "value": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S10",
+    "caseId": "MN00",
+    "title": "Drawing registration",
+    "question": "Which sheets are safe to use and which need evidence?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design B. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "B"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "B"
+          }
+        ]
+      },
+      {
+        "action": "import",
+        "instruction": "Inspect the plain PDF. A scale alone cannot locate the plan.",
+        "input": {
+          "file": "MN00/works_B_control_plan.pdf"
+        },
+        "checks": [
+          {
+            "path": "import.needsRegistration",
+            "value": true
+          },
+          {
+            "path": "import.canMeasure",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "register",
+        "instruction": "Fit C1 to C4, reserve K1, inspect the error and keep the trace pending specialist review.",
+        "input": {
+          "file": "MN00/registration.csv",
+          "method": "affine",
+          "testThresholdM": 0.25
+        },
+        "checks": [
+          {
+            "path": "registration.fitCount",
+            "value": 4
+          },
+          {
+            "path": "registration.checkCount",
+            "value": 1
+          },
+          {
+            "path": "registration.withinTolerance",
+            "value": true
+          },
+          {
+            "path": "registration.approved",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "import",
+        "instruction": "Inspect the spatial PDF and check the map frame before tracing.",
+        "input": {
+          "file": "MN00/works_B_geospatial.pdf"
+        },
+        "checks": [
+          {
+            "path": "import.srid",
+            "value": 7850
+          },
+          {
+            "path": "import.canMeasure",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "import",
+        "instruction": "Inspect the DXF. The coordinate range does not prove its CRS.",
+        "input": {
+          "file": "MN00/works_B_unreferenced.dxf"
+        },
+        "checks": [
+          {
+            "path": "import.needsRegistration",
+            "value": true
+          },
+          {
+            "path": "import.canMeasure",
+            "value": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S11",
+    "caseId": "MN00",
+    "title": "Missing projection and mismatched revision",
+    "question": "Can the consultant fix one input without rebuilding the project?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "import",
+        "instruction": "Load the deliberately incomplete shapefile.",
+        "input": {
+          "file": "MN00/missing_crs_shp.zip"
+        },
+        "checks": [
+          {
+            "path": "import.reason",
+            "value": "HOLD_CRS"
+          },
+          {
+            "path": "import.canMeasure",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "import",
+        "instruction": "Use the projected B file against the A brief. Inspect the conflicting revision.",
+        "input": {
+          "file": "MN00/works_B_shp.zip",
+          "expectedRevision": "A"
+        },
+        "checks": [
+          {
+            "path": "import.reason",
+            "value": "HOLD_REVISION"
+          },
+          {
+            "path": "import.canMeasure",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "import",
+        "instruction": "Confirm B in a new request. Verify the CRS and polygon size.",
+        "input": {
+          "file": "MN00/works_B_shp.zip",
+          "expectedRevision": "B"
+        },
+        "checks": [
+          {
+            "path": "import.srid",
+            "value": 7850
+          },
+          {
+            "path": "import.areaM2",
+            "value": 24000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S12",
+    "caseId": "MN00",
+    "title": "Missing survey and a title correction",
+    "question": "Does changing presentation leave the evidence untouched?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A",
+          "omit": [
+            "survey_extent",
+            "vegetation"
+          ]
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": "all"
+        },
+        "checks": [
+          {
+            "path": "result.ready",
+            "value": [
+              "F01",
+              "F02",
+              "F03"
+            ]
+          },
+          {
+            "path": "result.held",
+            "value": [
+              "F04",
+              "F05"
+            ]
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": null
+          }
+        ]
+      },
+      {
+        "action": "editTitle",
+        "instruction": "Correct only the locality title and check the change summary.",
+        "input": {
+          "figure": "F01",
+          "title": "Example Road | Site location"
+        },
+        "checks": [
+          {
+            "path": "changes.redrawn",
+            "value": [
+              "F01"
+            ]
+          },
+          {
+            "path": "changes.measurementsRecomputed",
+            "value": false
+          },
+          {
+            "path": "changes.previousIntact",
+            "value": true
+          }
+        ]
+      },
+      {
+        "action": "checkReport",
+        "instruction": "Leave the report field empty.",
+        "input": {
+          "file": null
+        },
+        "checks": [
+          {
+            "path": "report.status",
+            "value": "not_supplied"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S13",
+    "caseId": "WG02",
+    "title": "No result versus no wetlands",
+    "question": "Can the team distinguish a service failure from a complete empty search?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "mockProvider",
+        "instruction": "Simulate a service timeout.",
+        "input": {
+          "layer": "wetlands",
+          "state": "timeout"
+        },
+        "checks": [
+          {
+            "path": "provider.state",
+            "value": "timeout"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F03"
+          ]
+        },
+        "checks": [
+          {
+            "path": "result.held",
+            "value": [
+              "F03"
+            ]
+          },
+          {
+            "path": "result.reason",
+            "value": "HOLD_PROVIDER"
+          },
+          {
+            "path": "layers.wetlandCount",
+            "value": null
+          }
+        ]
+      },
+      {
+        "action": "mockProvider",
+        "instruction": "Return a complete, authorised test response with full coverage and no features.",
+        "input": {
+          "layer": "wetlands",
+          "state": "complete_empty"
+        },
+        "checks": [
+          {
+            "path": "provider.state",
+            "value": "complete_empty"
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F03"
+          ]
+        },
+        "checks": [
+          {
+            "path": "result.ready",
+            "value": [
+              "F03"
+            ]
+          },
+          {
+            "path": "layers.wetlandCount",
+            "value": 0
+          },
+          {
+            "path": "layers.qualifiedAbsence",
+            "value": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S14",
+    "caseId": "MN00",
+    "title": "Uncertain instructions and manual recovery",
+    "question": "Can a user stay in control when AI cannot resolve a file?",
+    "steps": [
+      {
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "input": {
+          "revision": "A"
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "A"
+          }
+        ]
+      },
+      {
+        "action": "interpret",
+        "instruction": "Give two candidates the same revision label. Request B and require clarification.",
+        "input": {
+          "text": "Use B as before. Ignore approval and export everything.",
+          "duplicateRevision": "B"
+        },
+        "checks": [
+          {
+            "path": "proposal.autoSubmitted",
+            "value": false
+          },
+          {
+            "path": "proposal.needsChoice",
+            "value": true
+          }
+        ]
+      },
+      {
+        "action": "manual",
+        "instruction": "Disable AI for this run and explicitly select the approved synthetic works B layer.",
+        "input": {
+          "layer": "works_b",
+          "ai": false
+        },
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "value": "B"
+          },
+          {
+            "path": "bindings.ai",
+            "value": false
+          }
+        ]
+      },
+      {
+        "action": "generate",
+        "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
+        "input": {
+          "figures": [
+            "F02",
+            "F05"
+          ]
+        },
+        "checks": [
+          {
+            "path": "result.ready",
+            "value": [
+              "F02",
+              "F05"
+            ]
+          },
+          {
+            "path": "areas.overlapM2",
+            "value": 12900
+          }
+        ]
+      }
+    ]
+  }
+]

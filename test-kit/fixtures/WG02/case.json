@@ -1,0 +1,22 @@
+{
+  "case_id": "WG02",
+  "title": "Wetland context and condition",
+  "dataset_kind": "synthetic",
+  "watermark": "SYNTHETIC TEST DATA",
+  "source_crs": "EPSG:7850",
+  "unit": "metre",
+  "purpose": "Internal software tests only. No real survey, address, imagery or parcel geometry.",
+  "source_date": "2026-12-24",
+  "scope_note": "Show wetland classes separately from field condition. Also run with the wetlands permission denied.",
+  "vegetation_mapping": "Complete native polygon inventory within survey_extent for this test. Other surveyed space is non-native. is_native = 1 denotes native.",
+  "selected_works": "works_<lowercase revision> used as both design and analysis footprint. For PW01, resolve parcel conflict in a test copy, then select earthworks to expose retention conflict.",
+  "background": "context.tif is synthetic parcel/road shading, not aerial photography.",
+  "expectations": {
+    "A": {
+      "selected_works_m2": 24000.0,
+      "gap_m2": 0.0,
+      "overlap_m2": 22500.0,
+      "status": "CALCULATED"
+    }
+  }
+}

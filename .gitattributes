@@ -1,0 +1,8 @@
+# Preserve the supplied test-kit files byte for byte on Windows.
+test-kit/** -text
+docs/consultant-trial/Consultant/** -text
+docs/consultant-trial/Facilitator/Observation_log.csv -text
+*.zip binary
+*.gpkg binary
+*.tif binary
+*.pdf binary

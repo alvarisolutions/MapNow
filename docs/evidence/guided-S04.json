@@ -1,0 +1,90 @@
+[
+  {
+    "id": "S04",
+    "caseId": "PW01",
+    "status": "passed",
+    "steps": [
+      {
+        "index": 1,
+        "action": "prepare",
+        "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
+        "durationMs": 7,
+        "checks": [
+          {
+            "path": "bindings.revision",
+            "expected": "A",
+            "actual": "A",
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "fc559136-8d96-4807-bddc-b4b76c6b6a83"
+      },
+      {
+        "index": 2,
+        "action": "validate",
+        "instruction": "Compare the two public identifiers. The test geometry cannot resolve the actual discrepancy.",
+        "durationMs": 10,
+        "checks": [
+          {
+            "path": "result.reason",
+            "expected": "HOLD_SITE_ID",
+            "actual": "HOLD_SITE_ID",
+            "pass": true
+          },
+          {
+            "path": "result.eligible",
+            "expected": [],
+            "actual": [],
+            "pass": true
+          },
+          {
+            "path": "areas.overlapM2",
+            "expected": null,
+            "actual": null,
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "2906df43-43fb-4010-8651-6db3d195a2f8"
+      },
+      {
+        "index": 3,
+        "action": "confirmTestBoundary",
+        "instruction": "Choose the fictional TEST PW01 polygon with a recorded test-only decision. Check earthworks against proposed retention.",
+        "durationMs": 13,
+        "checks": [
+          {
+            "path": "result.reason",
+            "expected": "HOLD_RETENTION",
+            "actual": "HOLD_RETENTION",
+            "pass": true
+          },
+          {
+            "path": "areas.retentionConflictM2",
+            "expected": 500,
+            "actual": 500,
+            "pass": true
+          },
+          {
+            "path": "areas.overlapM2",
+            "expected": null,
+            "actual": null,
+            "pass": true
+          }
+        ],
+        "passed": true,
+        "evidenceId": "d66a856f-5008-4b50-85b2-f0f4f2346cc5"
+      }
+    ],
+    "runId": "95d90c02-8d3d-4be2-8237-3d34d8512e9c",
+    "durationMs": 210,
+    "started": "2026-12-26T06:10:41.555Z",
+    "projectId": "9518fe43-9495-401d-9131-d8baccb2464b",
+    "version": 1,
+    "engine": "Embedded PostgreSQL",
+    "parser": "Local rules",
+    "sources": "Synthetic kit",
+    "renderer": "resvg"
+  }
+]

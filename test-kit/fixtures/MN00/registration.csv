@@ -1,0 +1,6 @@
+point,role,pdf_x_mm_from_left,pdf_y_mm_from_bottom,easting_m,northing_m,epsg
+C1,fit,35,83,389975,6459975,7850
+C2,fit,360,83,390300,6459975,7850
+C3,fit,360,228,390300,6460120,7850
+C4,fit,35,228,389975,6460120,7850
+K1,check,140,143,390080,6460035,7850

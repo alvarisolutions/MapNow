@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document id="root_doc">
+    <Schema id="works_b.schema">
+      <SimpleField name="case_id" type="string"/>
+      <SimpleField name="data_kind" type="string"/>
+      <SimpleField name="label" type="string"/>
+      <SimpleField name="revision" type="string"/>
+      <SimpleField name="class_code" type="string"/>
+      <SimpleField name="is_native" type="int"/>
+    </Schema>
+    <Document id="works_b">
+      <name>works_b</name>
+      <Placemark id="works_b.1">
+        <ExtendedData>
+          <SchemaData schemaUrl="#works_b.schema">
+            <SimpleData name="case_id">MN00</SimpleData>
+            <SimpleData name="data_kind">synthetic</SimpleData>
+            <SimpleData name="label">Design B</SimpleData>
+            <SimpleData name="revision">B</SimpleData>
+          </SchemaData>
+        </ExtendedData>
+        <Polygon>
+          <outerBoundaryIs>
+            <LinearRing>
+              <coordinates>
+                115.835898664013,-31.9907292624035,0
+                115.838438766906,-31.990752541584,0
+                115.838450135525,-31.9898505448475,0
+                115.83591005748,-31.9898272664782,0
+                115.835898664013,-31.9907292624035,0
+              </coordinates>
+            </LinearRing>
+          </outerBoundaryIs>
+        </Polygon>
+      </Placemark>
+    </Document>
+  </Document>
+</kml>

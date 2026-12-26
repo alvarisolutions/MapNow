@@ -1,3 +1,9 @@
+# Local synthetic workspaces and browser diagnostics
+.mapnow/
+test-results/
+playwright-report/
+*.local
+
 # Logs
 logs
 *.log

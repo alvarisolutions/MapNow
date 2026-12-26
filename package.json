@@ -1,0 +1,57 @@
+{
+  "name": "mapnow",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "tsx apps/worker/server.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx apps/worker/server.ts --production",
+    "test": "node --import tsx --test test-kit/checks.test.mjs tests/*.test.ts",
+    "test:browser": "playwright test",
+    "test:connected": "node test-kit/run-connected.mjs ./mapnow-adapter.mjs",
+    "worker": "tsx apps/worker/queue.ts",
+    "test:local": "tsx tests/local.ts",
+    "test:sql": "tsx --test tests/sql.test.ts",
+    "format": "prettier --write apps packages tests"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-postgis": "0.3.4",
+    "@fontsource-variable/inter": "6.0.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@supabase/supabase-js": "2.121.0",
+    "express": "5.3.0",
+    "fflate": "0.8.4",
+    "geotiff": "3.0.5",
+    "lucide-react": "1.96.0",
+    "maplibre-gl": "5.24.2",
+    "pdf-lib": "1.17.1",
+    "pg": "8.23.1",
+    "proj4": "2.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "saxes": "6.0.0",
+    "shapefile": "0.6.6",
+    "tsx": "4.23.16",
+    "wkx": "0.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/shapefile": "0.6.4",
+    "@vitejs/plugin-react": "5.2.0",
+    "prettier": "3.10.3",
+    "supabase": "3.8.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

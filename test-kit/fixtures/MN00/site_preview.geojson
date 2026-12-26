@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "site",
+"xy_coordinate_resolution": 1e-09,
+"features": [
+{ "type": "Feature", "properties": { "case_id": "MN00", "data_kind": "synthetic", "label": "Coverage and revision check", "revision": null, "class_code": null, "is_native": null }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 115.835260219, -31.990994033 ], [ 115.839070384, -31.991028952 ], [ 115.839095381, -31.989044559 ], [ 115.835285298, -31.989009643 ], [ 115.835260219, -31.990994033 ] ] ] } }
+]
+}

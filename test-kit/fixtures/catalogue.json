@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "kind": "synthetic",
+  "fixtureDate": "2026-12-24",
+  "note": "All geometry, provider responses and addresses are invented. Actual public documents are visual and numeric references only. Never use these files on live projects.",
+  "cases": [
+    {
+      "id": "MN00",
+      "name": "A site in three designs",
+      "objective": "Reproduce the proposal calculations and prove a gap prevents publication.",
+      "publicReferences": [],
+      "source": "MN00/MN00.gpkg",
+      "background": "MN00/context.tif",
+      "information": "MN00/case.json"
+    },
+    {
+      "id": "PW01",
+      "name": "Piara Waters",
+      "objective": "Published lot identifiers differ. Challenge site selection, then check an illustrative retention conflict.",
+      "publicReferences": [
+        "https://files.dwer.wa.gov.au/permit/8922/CPS%208922-1%20-%20Supporting%20information%20-%20site%20plan.PDF#page=1",
+        "https://files.dwer.wa.gov.au/permit/8922/Permit/CPS%208922-1%20-%20Area%20Permit%20and%20Decision%20Report.pdf#page=4"
+      ],
+      "source": "PW01/PW01.gpkg",
+      "background": "PW01/context.tif",
+      "information": "PW01/case.json"
+    },
+    {
+      "id": "WG02",
+      "name": "Wattle Grove South",
+      "objective": "Compare wetland classes with independent field condition mapping.",
+      "publicReferences": [
+        "https://www.kalamunda.wa.gov.au/docs/default-source/agenda-and-minutes/2026/attachments/ocm-agenda---24-march-2026/10-1-3-1-wattle-grove-south-local-structure-plan-report.pdf#page=53",
+        "https://www.kalamunda.wa.gov.au/docs/default-source/agenda-and-minutes/2026/attachments/ocm-agenda---24-march-2026/10-1-3-1-wattle-grove-south-local-structure-plan-report.pdf#page=55"
+      ],
+      "source": "WG02/WG02.gpkg",
+      "background": "WG02/context.tif",
+      "information": "WG02/case.json"
+    },
+    {
+      "id": "KB03",
+      "name": "Kennedy Bay",
+      "objective": "Keep the envelope, development, measured overlap and decision reference distinct.",
+      "publicReferences": [
+        "https://files.dwer.wa.gov.au/permit/11200/CPS%2011200-1%20-%20Supporting%20information%20-%20findings%20of%20flora%20surveys%20and%20suppoting%20info.PDF#page=6",
+        "https://files.dwer.wa.gov.au/permit/11200/CPS%2011200-1%20-%20Supporting%20information%20-%20findings%20of%20flora%20surveys%20and%20suppoting%20info.PDF#page=28",
+        "https://files.dwer.wa.gov.au/permit/11200/CPS%2011200-1%20-%20Supporting%20information%20-%20findings%20of%20flora%20surveys%20and%20suppoting%20info.PDF#page=31",
+        "https://files.dwer.wa.gov.au/permit/11200/CPS%2011200-1%20-%20Supporting%20information%20-%20findings%20of%20flora%20surveys%20and%20suppoting%20info.PDF#page=32",
+        "https://files.dwer.wa.gov.au/permit/11200/Permit/CPS%2011200-1%20Clearing%20permit%20with%20Decision%20Report%20and%20Plans.PDF#page=5"
+      ],
+      "source": "KB03/KB03.gpkg",
+      "background": "KB03/context.tif",
+      "information": "KB03/case.json"
+    },
+    {
+      "id": "EX04",
+      "name": "Exmouth",
+      "objective": "Four parcels, two watercourse styles and a legacy grid test.",
+      "publicReferences": [
+        "https://files.dwer.wa.gov.au/permit/9963/CPS%209963-1%20-%20Supporting%20information%20-%20project%20overview.PDF#page=30",
+        "https://files.dwer.wa.gov.au/permit/9963/CPS%209963-1%20-%20Supporting%20information%20-%20project%20overview.PDF#page=32",
+        "https://files.dwer.wa.gov.au/permit/9963/CPS%209963-1%20-%20Supporting%20information%20-%20project%20overview.PDF#page=34"
+      ],
+      "source": "EX04/EX04.gpkg",
+      "background": "EX04/context.tif",
+      "information": "EX04/case.json"
+    },
+    {
+      "id": "TV05",
+      "name": "The Vines",
+      "objective": "Recreate the numeric change in the earlier CPS 7538/1 material appended to the later CPS 9901 evidence.",
+      "publicReferences": [
+        "https://files.dwer.wa.gov.au/permit/9901/CPS%209901-1%20-%20supporting%20documentation%20-%20survey%202022.PDF#page=39",
+        "https://files.dwer.wa.gov.au/permit/9901/CPS%209901-1%20-%20supporting%20documentation%20-%20survey%202022.PDF#page=43"
+      ],
+      "source": "TV05/TV05.gpkg",
+      "background": "TV05/context.tif",
+      "information": "TV05/case.json"
+    }
+  ],
+  "addressCandidates": [
+    {
+      "id": "sample-01",
+      "address": "10 Example Road",
+      "locality": "Test Park",
+      "lot": "1",
+      "plan": "T100",
+      "caseId": "MN00",
+      "fid": 1,
+      "layer": "parcels"
+    },
+    {
+      "id": "sample-02",
+      "address": "10 Example Road",
+      "locality": "Test Hills",
+      "lot": "1",
+      "plan": "T200",
+      "caseId": "WG02",
+      "fid": 1,
+      "layer": "parcels"
+    },
+    {
+      "id": "sample-03",
+      "address": "14 Sample Avenue",
+      "locality": "Test Bay",
+      "lot": "3",
+      "plan": "T300",
+      "caseId": "KB03",
+      "fid": 1,
+      "layer": "parcels"
+    },
+    {
+      "id": "multi-1",
+      "address": "1 Example Drive",
+      "locality": "Test Coast",
+      "lot": "1",
+      "plan": "T400",
+      "caseId": "EX04",
+      "fid": 1,
+      "layer": "parcels"
+    },
+    {
+      "id": "multi-2",
+      "address": "2 Example Drive",
+      "locality": "Test Coast",
+      "lot": "2",
+      "plan": "T400",
+      "caseId": "EX04",
+      "fid": 2,
+      "layer": "parcels"
+    },
+    {
+      "id": "multi-3",
+      "address": "3 Example Drive",
+      "locality": "Test Coast",
+      "lot": "3",
+      "plan": "T400",
+      "caseId": "EX04",
+      "fid": 3,
+      "layer": "parcels"
+    },
+    {
+      "id": "multi-4",
+      "address": "4 Example Drive",
+      "locality": "Test Coast",
+      "lot": "4",
+      "plan": "T400",
+      "caseId": "EX04",
+      "fid": 4,
+      "layer": "parcels"
+    },
+    {
+      "id": "sample-05",
+      "address": "20 Example Circuit",
+      "locality": "Test Grove",
+      "lot": "5",
+      "plan": "T500",
+      "caseId": "TV05",
+      "fid": 1,
+      "layer": "parcels"
+    }
+  ]
+}
