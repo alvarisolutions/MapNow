@@ -15,6 +15,7 @@ import {
   num,
   type Run,
 } from '../../packages/contracts'
+import { trainingName } from '../../packages/contracts/redwood'
 import catalogue from '../../test-kit/fixtures/catalogue.json'
 import { unzipSync } from 'fflate'
 import * as shapefile from 'shapefile'
@@ -201,18 +202,21 @@ export function search({
   plan?: string
 }) {
   const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-  return catalogue.addressCandidates.filter(
-    (c) =>
-      (!lot || c.lot === lot) &&
-      (!plan || clean(c.plan) === clean(plan)) &&
-      (!text ||
-        [
-          c.address + ' ' + c.locality,
-          c.locality,
-          'Lot ' + c.lot + ' ' + c.plan,
-          c.lot + ' ' + c.plan,
-        ].some((s) => clean(s).includes(clean(text)))),
-  )
+  return catalogue.addressCandidates
+    .filter(
+      (c) =>
+        (!lot || c.lot === lot) &&
+        (!plan || clean(c.plan) === clean(plan)) &&
+        (!text ||
+          [
+            trainingName(c.address + ' ' + c.locality),
+            c.address + ' ' + c.locality,
+            c.locality,
+            'Lot ' + c.lot + ' ' + c.plan,
+            c.lot + ' ' + c.plan,
+          ].some((s) => clean(s).includes(clean(text)))),
+    )
+    .map((c) => ({ ...c, address: trainingName(c.address), locality: trainingName(c.locality) }))
 }
 export function register(csv: string, limit: number) {
   const lines = csv

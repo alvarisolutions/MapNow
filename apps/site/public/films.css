@@ -208,9 +208,17 @@ video {
   aspect-ratio: 16/9;
   width: 100%;
   height: auto;
-  object-fit: contain;
+  /* The film and the inline frame are both 16:9. Windows WebKit otherwise
+     letterboxes local MP4s twice using its initial 2:1 media rectangle. */
+  object-fit: fill;
   border-radius: inherit;
   scroll-margin-top: 1.2rem;
+}
+video:fullscreen {
+  object-fit: contain;
+}
+video:-webkit-full-screen {
+  object-fit: contain;
 }
 .start {
   position: absolute;

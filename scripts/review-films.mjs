@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
 const data = JSON.parse(await readFile('apps/site/films.json', 'utf8'))
+const stream = JSON.parse(await readFile('apps/site/tour-stream.json', 'utf8'))
 const config = JSON.parse(await readFile('vercel.json', 'utf8'))
 const offline = process.argv.includes('--offline')
 const engine = process.env.MAPNOW_ENGINE || 'chromium'
@@ -46,6 +47,7 @@ const browser = await { chromium, firefox, webkit }[engine].launch({
   timeout: 180000,
 })
 const errors = []
+const requested = new WeakMap()
 let status = ''
 async function create(scripting = true) {
   const page = await browser.newPage({
@@ -55,9 +57,12 @@ async function create(scripting = true) {
     reducedMotion: 'reduce',
   })
   page.setDefaultTimeout(26000)
+  const reads = []
+  requested.set(page, reads)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (req) => {
     const u = new URL(req.url())
+    if (u.pathname.endsWith('/tour/' + stream.name)) reads.push(req.headers().range ?? 'none')
     if (u.origin !== new URL(url).origin || req.method() !== 'GET')
       errors.push('Unrelated request ' + u.origin)
   })
@@ -89,6 +94,7 @@ async function view(page, w) {
     await page.screenshot({ caret: 'initial', path: prefix + '/player-' + w + '.png', fullPage: true })
 }
 async function watch(page, sec, slug) {
+  const started = Date.now()
   await page.waitForFunction(
     ({ sec, slug }) => {
       const v = document.querySelector('video')
@@ -118,6 +124,7 @@ async function watch(page, sec, slug) {
     './tour/' + data.chapters.find((c) => c.slug === slug).file + '.mp4',
   )
   await page.locator('.buffering').waitFor({ state: 'hidden' })
+  if (target) console.log('Time to 0.32s playback', slug, Date.now() - started, 'ms')
 }
 // A stalled request must not discard the requested chapter. Hold only the local
 // master in a fresh context. A manual retry or a fresh request can still load.
@@ -163,7 +170,10 @@ try {
   if (!offline) {
     assert.equal(response.status(), 200)
     assert.match(response.headers()['x-robots-tag'] || '', /noindex, nofollow/)
-    assert.match(response.headers()['content-security-policy'] || '', /connect-src 'none'/)
+    const policy = response.headers()['content-security-policy'] || ''
+    assert.match(policy, /connect-src 'self';/)
+    assert.match(policy, /media-src 'self' blob:;/)
+    assert.doesNotMatch(policy, /unsafe-inline|supabase\.co/)
   }
   await page.waitForFunction(
     () =>
@@ -229,6 +239,10 @@ try {
   await page.locator('.words summary').press('Space')
   if (capable) {
     assert(await page.locator('.start').isVisible())
+    const bounded = await page.locator('video').evaluate((v) => v.currentSrc.startsWith('blob:'))
+    if (offline) assert(!bounded)
+    else if (engine !== 'webkit') assert(bounded, 'Expected the chapter reader')
+    if (bounded) assert.equal(requested.get(page).length, 0, 'Do not request footage before play')
     await page.locator('.start').press('Enter')
     await watch(page, 0, 'overview')
     if (offline && engine === 'chromium') {
@@ -255,8 +269,11 @@ try {
       duration: v.duration,
       w: v.clientWidth,
       h: v.clientHeight,
+      fit: getComputedStyle(v).objectFit,
     }))
     assert(media.controls)
+    assert.equal(media.fit, 'fill')
+    assert(Math.abs(media.h - (media.w * 9) / 16) <= 1, 'The tour needs a 16:9 frame')
     assert.equal(media.muted, false)
     assert(media.volume > 0)
     if (typeof media.decoded === 'number' && engine === 'chromium')
@@ -272,12 +289,13 @@ try {
       media.tracks === 0
     ) {
       const clip = './tour/' + data.stem + '.mp4'
-      assert.equal(media.src, new URL(clip, url).href)
+      if (bounded) assert(media.src.startsWith('blob:'))
+      else assert.equal(media.src, new URL(clip, url).href)
       const file = await readFile(resolve(offline ? 'output/films' : dir, clip))
       const end = 1024 * 1024
       let bytes = file.subarray(0, end)
       if (!offline) {
-        const request = await page.request.get(media.src, {
+        const request = await page.request.get(new URL(clip, url).href, {
           headers: { Range: 'bytes=0-' + (end - 1) },
         })
         assert.equal(request.status(), 206)
@@ -345,16 +363,42 @@ try {
       await deep.locator('.copy-url').inputValue(),
       'https://mapnow-five.vercel.app/films#survey',
     )
+    if (bounded) {
+      for (const current of [page, deep]) {
+        assert(await current.locator('video').evaluate((v) => v.currentSrc.startsWith('blob:')))
+        const reads = requested.get(current)
+        assert(reads.length > 0)
+        for (const value of reads) {
+          const match = /^bytes=(\d+)-(\d+)$/.exec(value)
+          assert(match, 'Unexpected open-ended media request')
+          const first = Number(match[1])
+          const last = Number(match[2])
+          assert(last >= first && last - first < 2200000, 'Oversized range')
+          assert(stream.segments.some(([, start]) => start === first))
+          assert(stream.segments.some(([, end]) => end === last + 1))
+        }
+      }
+      const survey = stream.segments.findIndex(([t]) => t === data.chapters[3].start)
+      const [from, , after] = stream.segments.slice(survey - 1, survey + 2)
+      assert.equal(requested.get(deep)[0], 'bytes=' + from[1] + '-' + (after[1] - 1))
+      console.log(
+        'Bounded chapter requests',
+        requested.get(page).length,
+        'direct',
+        requested.get(deep).length,
+      )
+    }
     await deep.close()
     if (engine === 'webkit') {
-      await page.setViewportSize({ width: 2000, height: 1150 })
+      // Retain the production stylesheet for this check. With no styles,
+      // Windows WebKit letterboxes file URLs in its default 2:1 media box.
+      await page.setViewportSize({ width: 1920, height: 1150 })
       await page.evaluate(async () => {
         const v = document.createElement('video')
         v.muted = true
         v.width = 1920
         v.height = 1080
-        v.src = document.querySelector('video').currentSrc
-        document.querySelector('link[rel="stylesheet"]').remove()
+        v.src = document.querySelector('.failure a').href
         document.body.replaceChildren(v)
         await v.play()
       })
@@ -362,9 +406,9 @@ try {
       assert.deepEqual(
         await page.locator('video').evaluate((v) => {
           v.pause()
-          return [v.videoWidth, v.videoHeight]
+          return [v.videoWidth, v.videoHeight, v.clientWidth, v.clientHeight]
         }),
-        [1920, 1080],
+        [1920, 1080, 1920, 1080],
       )
     }
     status = 'Played all seven chapters, next/previous jumps, transcript seek, restart and direct link.'

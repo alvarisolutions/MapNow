@@ -206,7 +206,7 @@ function NewProject({ data }: { data: Data }) {
               maxLength={pilot ? 72 : 80}
               value={name}
               onChange={(e) => set(e.target.value)}
-              placeholder={pilot ? 'Example Road' : 'Project name'}
+              placeholder={pilot ? 'Redwood Road' : 'Project name'}
             />
           </label>
           <label>
@@ -225,7 +225,7 @@ function NewProject({ data }: { data: Data }) {
         </label>
         <div className="row wrap">
           {pilot ? (
-            <p>Use the fictional Example Road project. Do not enter client details.</p>
+            <p>Use the fictional Redwood Road project. Do not enter client details.</p>
           ) : (
             ['Find a site', 'Draw boundary', 'Upload files', 'Open sample'].map((s, i) => {
               const I = [MapPin, PenTool, Upload, Box][i]
@@ -269,7 +269,7 @@ function NewProject({ data }: { data: Data }) {
                   }}
                 >
                   <input
-                    placeholder="10 Example Road or Lot 1 T100"
+                    placeholder="10 Redwood Road or Lot 1 T100"
                     value={q}
                     onChange={(e) => query(e.target.value)}
                   />

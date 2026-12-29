@@ -11,6 +11,7 @@ export default async function launch() {
   const resources = [
     'dist',
     'apps/worker/spatial.sql',
+    'packages/brand/print',
     'test-kit/fixtures',
     'output/pdf/MapNow-Training-Guide.pdf',
     ...['walkthrough.mp4', 'walkthrough.vtt', 'walkthrough.webp', 'transcript.txt'].map(

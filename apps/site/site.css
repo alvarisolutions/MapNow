@@ -345,14 +345,16 @@ footer a:hover,
   object-fit: cover;
 }
 .field > img {
-  filter: brightness(0.87) saturate(0.93);
+  /* The fictional 864 × 576 m context plate frames a 480 × 320 m study view. */
+  transform: scale(1.8);
+  filter: brightness(0.76) saturate(0.82);
 }
 .overlay {
   filter: drop-shadow(0 1px 2px #0e241ca6);
 }
 .outline {
+  /* Update footprint, hatch and area together, including print and capture. */
   transform: translateX(30px);
-  transition: transform 0.38s ease-out;
 }
 .field[data-design='A'] .outline {
   transform: translateX(0);
@@ -412,33 +414,39 @@ footer a:hover,
   background: #fdfefa;
   border-radius: 10px;
   box-shadow: 0 4px 18px #07281e30;
-  left: 48%;
-  top: 21%;
+  /* Centre each stem on its polygon in the 480 × 320 m view.
+     Let the label change width without moving the point. */
+  width: max-content;
+  --anchor: 50%;
+  --leader: 12.916667cqw;
+  left: 58.203125%;
+  bottom: 60%;
+  transform: translateX(calc(0% - var(--anchor)));
   padding: 0.68em 0.95em 0.8em;
   color: #153b2d;
   font-size: clamp(0.69rem, 2.18cqw, 0.95rem);
   line-height: 1.4;
-  transition: left 0.3s;
 }
 .data-pin:before,
 .data-pin:after {
   content: '';
   position: absolute;
   background: white;
-  left: 50%;
+  left: var(--anchor);
   top: 100%;
+  transform: translateX(-50%);
   width: 1.5px;
-  height: 9cqw;
+  height: var(--leader);
 }
 .data-pin:after {
-  top: calc(100% + 9cqw);
+  top: calc(100% + var(--leader));
   width: 11px;
   height: 11px;
   border-radius: 50%;
   border: 2px solid #173c28;
   background: var(--lime);
   box-shadow: 0 0 0 2px white;
-  transform: translate(-46%, -2px);
+  transform: translate(-50%, -50%);
 }
 #pin-title {
   font-size: 0.94em;
@@ -461,10 +469,11 @@ footer a:hover,
   color: #135537;
 }
 .field[data-design='A'] .data-pin {
-  left: 45%;
+  left: 55.078125%;
 }
 .field[data-design='C'] .data-pin {
-  left: 65%;
+  --anchor: 83%;
+  left: 79.270833%;
 }
 .field[data-design='C'] #pin-change {
   background: #ffe8c9;
@@ -474,10 +483,11 @@ footer a:hover,
   background: #eb663a;
 }
 .map-key {
-  bottom: 4.1%;
+  bottom: 1.4%;
+  line-height: 1.2;
   left: 3.5%;
   gap: 1.15em;
-  padding: 0.62em 0.92em;
+  padding: min(0.62em, 1.02cqw) 0.92em;
   border-radius: 7px;
   background: rgba(11, 32, 23, 0.9);
   color: white;
@@ -1315,13 +1325,8 @@ dialog::backdrop {
   .data-pin {
     padding: 0.56em 0.75em;
     border-radius: 7px;
-    top: 18%;
-  }
-  .data-pin:before {
-    height: 7cqw;
   }
   .data-pin:after {
-    top: calc(100% + 7cqw);
     height: 8px;
     width: 8px;
   }
@@ -1438,9 +1443,9 @@ dialog::backdrop {
   .data-pin {
     font-size: 0.64rem;
   }
-  .field[data-design='C'] .data-pin {
-    left: auto;
-    right: 9%;
+  .geo-label {
+    top: 2%;
+    padding: 0.32em 0.65em;
   }
   .paper {
     padding: 15px;
@@ -1538,5 +1543,18 @@ dialog::backdrop {
   }
   .geo-label {
     font-size: 0.62rem;
+  }
+}
+/* SVG labels scale with the 480 m view. Keep street names legible on
+   small maps and leave a clear gap between Redwood Road and the key. */
+@container (max-width: 520px) {
+  .street-names {
+    font-size: clamp(10px, 27px - 3.3cqw, 17px);
+    stroke-width: 0.23em;
+  }
+  .map-key {
+    bottom: 1%;
+    padding-block: 0.55cqw;
+    line-height: 1.1;
   }
 }

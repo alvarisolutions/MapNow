@@ -147,6 +147,20 @@ try {
   assert.equal(manifest.projectId, p.id)
   assert.equal(manifest.runId, id)
   assert.equal(manifest.overlapM2, 10500)
+  assert.equal(manifest.profile, 'vector-draft-v2')
+  assert.equal(manifest.print.dpi, 300)
+  assert.equal(manifest.print.geometry, 'PDF vector')
+  assert.equal(manifest.illustration.usedForAnalysis, false)
+  const pngs = Object.keys(files).filter((key) => key.endsWith('.png'))
+  assert.equal(pngs.length, 5)
+  for (const name of pngs) {
+    const png = Buffer.from(files[name])
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [4961, 3508])
+    const pos = png.indexOf('pHYs')
+    assert.ok(pos > 0)
+    assert.equal(png.readUInt32BE(pos + 4), 11811)
+    assert.equal(png.readUInt32BE(pos + 8), 11811)
+  }
   const doc = await PDFDocument.load(files['maps.pdf'])
   assert.equal(doc.getPageCount(), 5)
   for (const page of doc.getPages()) {

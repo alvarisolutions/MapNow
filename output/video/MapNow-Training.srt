@@ -1,133 +1,135 @@
 1
-00:00:00,350 --> 00:00:04,750
+00:00:00,350 --> 00:00:03,570
 A designer moves the works
 boundary during a meeting.
 
 2
-00:00:05,050 --> 00:00:09,400
-Which maps need changing, and can you
-still use the figures in your report?
+00:00:05,050 --> 00:00:09,720
+Which maps need changing, and can you still
+use the figures in your report?
 
 3
-00:00:10,000 --> 00:00:14,600
-In MapNow, open the Example
+00:00:10,000 --> 00:00:13,815
+In MapNow, open the Redwood
 Road sample from Projects.
 
 4
-00:00:15,000 --> 00:00:18,350
+00:00:15,000 --> 00:00:18,220
 Everything in this exercise is fictional.
 
 5
-00:00:19,300 --> 00:00:23,400
+00:00:19,300 --> 00:00:22,625
 Start on the map with revision A selected.
 
 6
-00:00:23,800 --> 00:00:28,100
+00:00:23,800 --> 00:00:27,760
 Check the site, the proposed
 works, and the survey boundary.
 
 7
-00:00:28,500 --> 00:00:33,400
+00:00:28,500 --> 00:00:33,240
 The works overlap 1.05
 hectares of native vegetation.
 
 8
-00:00:33,900 --> 00:00:37,300
-Choose Generate 5 drafts, and open the sheets.
+00:00:33,340 --> 00:00:38,160
+Choose Generate 5 drafts. MapNow draws the
+maps automatically.
 
 9
-00:00:38,250 --> 00:00:43,400
-Check the design letter, the scale, and the
+00:00:38,260 --> 00:00:43,716
+Open a sheet. Check the design, scale and
 draft marking before downloading the bundle.
 
 10
-00:00:43,850 --> 00:00:48,400
-Keep this first set. Now return
-to Map, and select revision B.
+00:00:43,850 --> 00:00:48,108
+Keep this first set. Now return to Map, and
+select revision B.
 
 11
-00:00:48,900 --> 00:00:53,200
+00:00:48,900 --> 00:00:52,460
 The works have moved 30 metres
 east, on the same survey.
 
 12
-00:00:53,800 --> 00:00:57,350
-Generate the revised set, then open Compare.
+00:00:53,800 --> 00:00:57,059
+Generate the revised
+set, then open Compare.
 
 13
-00:00:58,350 --> 00:01:02,950
+00:00:58,350 --> 00:01:02,610
 Both designs cover 2.40
 hectares. Look at the edges.
 
 14
-00:01:03,250 --> 00:01:08,750
+00:01:03,250 --> 00:01:08,551
 The strip added on the right crosses more
 vegetation than the strip removed on the left.
 
 15
-00:01:09,200 --> 00:01:13,850
-Open Footprints and condition classes.
-The increase is all in Degraded.
+00:01:09,000 --> 00:01:14,150
+Open Footprints and condition classes. The
+increase is all in the degraded class.
 
 16
-00:01:14,250 --> 00:01:17,300
+00:01:14,250 --> 00:01:17,470
 Check which two maps were redrawn.
 
 17
-00:01:18,300 --> 00:01:24,100
+00:01:18,300 --> 00:01:24,300
 Select Check extract. The old area appears
 twice, in hectares and in square metres.
 
 18
-00:01:24,400 --> 00:01:28,100
+00:01:24,400 --> 00:01:27,620
 Show the context before
 you decide what to change.
 
 19
-00:01:28,500 --> 00:01:34,300
+00:01:28,500 --> 00:01:33,039
 The current sentence needs
 the new value, 1.29 hectares.
 
 20
-00:01:34,700 --> 00:01:37,550
+00:01:34,700 --> 00:01:37,920
 Keep the earlier options table as history.
 
 21
-00:01:38,300 --> 00:01:42,300
+00:01:38,300 --> 00:01:42,407
 Back on the map, switch to
 revision C. Look at the hatching.
 
 22
-00:01:42,800 --> 00:01:47,000
+00:01:42,800 --> 00:01:46,020
 Part of the footprint now
 lies outside the survey.
 
 23
-00:01:47,350 --> 00:01:52,700
+00:01:47,350 --> 00:01:52,709
 MapNow holds the potential clearing sheet.
-The missing total is unknown, never zero.
+The overlap is unknown, never zero.
 
 24
-00:01:53,100 --> 00:01:57,450
+00:01:53,100 --> 00:01:57,606
 Read the omission, tick the acknowledgement,
 and generate 4 ready drafts.
 
 25
-00:01:58,300 --> 00:02:03,500
-In Drafts, select the held figure
-and request an ecology review.
+00:01:58,300 --> 00:02:02,257
+In Drafts, select the held figure and
+request an ecology review.
 
 26
-00:02:03,900 --> 00:02:08,000
-Ask whether the survey covers the
-eastern edge of the new design.
+00:02:03,900 --> 00:02:07,816
+Ask whether the survey covers the eastern
+edge of the new design.
 
 27
-00:02:08,400 --> 00:02:13,300
-A comment alone can't fill that
-gap. Rerun with corrected evidence.
+00:02:08,400 --> 00:02:13,366
+A comment alone can't fill that gap. Rerun
+with corrected evidence.
 
 28
-00:02:13,800 --> 00:02:18,200
+00:02:13,800 --> 00:02:18,852
 Keep the original hold with the earlier
 set. These maps are internal drafts.

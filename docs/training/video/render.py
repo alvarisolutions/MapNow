@@ -1,4 +1,4 @@
-"""Build the Example Road lesson from a recorded app run and approved narration.
+"""Build the Redwood Road lesson from a recorded app run and approved narration.
 
 Run at project root after capture-training.mjs and docs/sales/build.py.
 Pass --stills to inspect the cut before encoding. Supply a WAV path with
@@ -44,15 +44,15 @@ CHAPTERS = [(0, 'Start a sample project'), (19, 'Generate the first set'),
 # Each shot uses coordinates from the recorded screen, never recreated controls.
 # (in, screenshot, source crop, target, label, heading, detail, focus label)
 CUT = [
- (0,'B',(454,230,1192,802),None,'EXAMPLE ROAD','A boundary\nmoves.','Which maps and report figures need to change?','MapNow training'),
+ (0,'B',(454,230,1192,802),None,'REDWOOD ROAD','A boundary\nmoves.','Which maps and report figures need to change?','MapNow training'),
  (5,'compare',(210,158,1740,895),None,'THE TASK','Check both\nversions.','Follow the changed area from the map to the report.','Fictional example'),
  (9.75,'projects',(825,84,1160,630),'open','PROJECTS','Open the\nsample.','Choose Open sample on the Projects page.','Open sample'),
- (12.9,'sample',(207,92,1745,952),'entry','NEW PROJECT','Name it\nExample Road.','Select MN00, the first example in the list.','MN00'),
- (15.85,'A',(412,205,1260,845),None,'EXAMPLE ROAD','Practise with\nfictional data.','Use only the training brief and its survey.','Synthetic project'),
+ (12.9,'sample',(207,92,1745,952),'entry','NEW PROJECT','Name it\nRedwood Road.','Select MN00, the first example in the list.','MN00'),
+ (15.85,'A',(412,205,1260,845),None,'REDWOOD ROAD','Practise with\nfictional data.','Use only the training brief and its survey.','Synthetic project'),
  (19,'A',(1322,86,838,540),'design','MAP','Begin with\nrevision A.','Check the design letter before reading the map.','Revision A'),
  (23.55,'A',(16,257,1585,809),(1294,466,93,488),'LAYERS','Check the\nboundaries.','Find the site, the orange works outline and the dashed survey limit.','Survey S1'),
  (28.25,'A',(1246,506,914,611),'overlap','AREA SUMMARY','Read the\noverlap.','The works cover 2.40 ha. Only part of that area overlaps native vegetation.','1.05 ha'),
- (33.55,'A',(1182,767,978,628),'generate','DRAFT SET','Create the\nfirst set.','All five figures are eligible. Keep this version for comparison.','Generate 5 drafts'),
+ (33.25,'A',(1182,767,978,628),'generate','DRAFT SET','Create the\nfirst set.','MapNow automatically draws five maps from the confirmed brief.','Generate 5 drafts'),
  (36.45,'draftA',(0,78,1220,845),'sheet','DRAFTS','Open a sheet.','Choose F05 to inspect the potential clearing figure.','F05'),
  (38,'draftA',(482,111,1645,1090),None,'PRINT PREVIEW','Check the\ndraft.','Read the title block, design letter and scale. Confirm the internal draft mark.','Design A'),
  (41.3,'bundleA',(490,700,1110,682),'download','DRAFTS','Save the\nbundle.','Keep the maps, table and source record together.','Download bundle'),
@@ -84,7 +84,7 @@ CUT = [
  (128.25,'task',(177,157,1726,685),'attach','REVIEWS','Require new\nevidence.','A reply cannot fill a coverage gap. Attach a checked replacement survey.','Attach source'),
  (131.2,'task',(194,327,1060,586),'run','REVIEWS','Rerun the\nsame design.','Check revision C with the corrected source in a new set.','Prepare rerun'),
  (133.65,'held',(527,170,1589,1106),None,'REVIEW RECORD','Preserve the\noriginal hold.','Keep the earlier set with survey S1 and its recorded omission.','Internal drafts'),
- (136.3,'C',(445,202,1205,837),None,'EXAMPLE ROAD','Review before\nexternal use.','A mapped overlap alone cannot establish permission to clear.','Internal drafts')
+ (136.3,'C',(445,202,1205,837),None,'REDWOOD ROAD','Review before\nexternal use.','A mapped overlap alone cannot establish permission to clear.','Internal drafts')
 ]
 
 @lru_cache(None)
@@ -133,7 +133,7 @@ def poster():
     d = ImageDraw.Draw(im)
     logo(im,95,94,True)
     d.rectangle((96,324,149,327),fill=LIME)
-    d.text((170,312),'EXAMPLE ROAD',fill=LIME,font=font('B',31),anchor='lt')
+    d.text((170,312),'REDWOOD ROAD',fill=LIME,font=font('B',31),anchor='lt')
     d.text((92,391),'A boundary',fill=WHITE,font=font('B',104),anchor='lt')
     d.text((92,519),'moves.',fill=LIME,font=font('B',104),anchor='lt')
     d.text((98,706),'Follow a design revision',fill=WHITE,font=font('M',46),anchor='lt')
@@ -153,7 +153,7 @@ def shot(spec,idx):
     d = ImageDraw.Draw(im)
     logo(im,76,56)
     d.line((379,62,379,102),fill=LINE,width=2)
-    d.text((417,70),'Example Road',fill=BODY,font=font('M',31),anchor='lt')
+    d.text((417,70),'Redwood Road',fill=BODY,font=font('M',31),anchor='lt')
     d.text((1828,70),CHAPTERS[chapter][1],fill=INK,font=font('M',31),anchor='rt')
     for n in range(5):
         s = 78+n*355
@@ -272,4 +272,4 @@ if __name__=='__main__':
     if not a.encode:
         render_stills()
     if not a.stills:
-        encode(a.audio or next(Path('tmp/launch-sound/part-7').glob('*.wav')))
+        encode(a.audio or BUILD/'redwood.wav')

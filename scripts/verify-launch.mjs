@@ -11,6 +11,23 @@ const out = 'output/launch'
 const scratch = await mkdtemp('tmp/kit-qa-')
 const name = 'MapNow/05 Facilitator/Pilot results.html'
 const data = unzipSync(await readFile(out + '/MapNow-Launch-Kit.zip'))
+const participant = unzipSync(data['MapNow/04 Participant/MapNow-Consultant-Exercise.zip'])
+const baseline = unzipSync(await readFile('output/MapNow-Consultant-Exercise.zip'))
+assert.deepEqual(Object.keys(participant).sort(), Object.keys(baseline).sort())
+for (const [name, file] of Object.entries(baseline)) {
+  if (name === 'Consultant/Consultant_Brief.pdf') {
+    const brief = await PDFDocument.load(participant[name])
+    assert.equal(brief.getPageCount(), 1)
+    assert.equal(brief.getTitle(), 'MapNow | Redwood Road consultant exercise')
+  } else assert.deepEqual(participant[name], file)
+}
+const proof = await PDFDocument.load(data['MapNow/05 Facilitator/MapNow-Print-Review.pdf'])
+assert.equal(proof.getPageCount(), 6)
+for (const page of proof.getPages()) {
+  assert.ok(Math.abs(page.getWidth() * 25.4 / 72 - 420) < 0.02)
+  assert.ok(Math.abs(page.getHeight() * 25.4 / 72 - 297) < 0.02)
+}
+assert.equal(proof.getForm().getFields().length, 24)
 const costs = unzipSync(data['MapNow/05 Facilitator/MapNow-Pilot-Costs.xlsx'])
 const sheetNames = Object.keys(costs).filter((p) => /^xl\/worksheets\/sheet\d+\.xml$/.test(p))
 assert.equal(sheetNames.length, 2)
@@ -21,11 +38,11 @@ for (const sheet of sheetNames) {
   assert.match(xml, /dataValidations/)
   assert.match(xml, /conditionalFormatting/)
 }
-const gis = unzipSync(data['MapNow/03 Training/MapNow-Example-Road-GIS.zip'])
+const gis = unzipSync(data['MapNow/03 Training/MapNow-Redwood-Road-GIS.zip'])
 assert.deepEqual(Object.keys(gis).sort(), [
-  'Example-Road-B-DRAFT.qgs',
-  'Example-Road-B.gpkg',
   'README.txt',
+  'Redwood-Road-B-DRAFT.qgs',
+  'Redwood-Road-B.gpkg',
   'SHA256SUMS.txt',
   'source.json',
 ])
@@ -33,7 +50,7 @@ const source = JSON.parse(Buffer.from(gis['source.json']).toString('utf8'))
 assert.equal(source.approvedForLive, false)
 assert.equal(
   source.mapsPdfSHA256,
-  createHash('sha256').update(data['MapNow/01 Share/Example-Road-B.pdf']).digest('hex'),
+  createHash('sha256').update(data['MapNow/01 Share/Redwood-Road-B.pdf']).digest('hex'),
 )
 assert.deepEqual(Object.keys(source.layers).sort(), ['overlap_b', 'study_site', 'works_a', 'works_b'])
 for (const row of Buffer.from(gis['SHA256SUMS.txt']).toString('utf8').trim().split(/\r?\n/)) {
@@ -70,7 +87,7 @@ assert.deepEqual(
   new Set(['site', 'water', 'survey', 'clearing', 'report', 'review']),
 )
 const allowed = [
-  'Example-Road-B.pdf',
+  'Redwood-Road-B.pdf',
   'MapNow-Demo.pdf',
   'MapNow-Overview.pdf',
   'MapNow-Training.mp4',
@@ -81,7 +98,7 @@ const allowed = [
 ]
 assert.deepEqual(
   Object.keys(share).sort(),
-  allowed.map((n) => 'MapNow/' + n),
+  allowed.map((n) => 'MapNow/' + n).sort(),
 )
 for (const file of allowed) assert.deepEqual(share['MapNow/' + file], data['MapNow/01 Share/' + file])
 for (const [key, bytes] of Object.entries(data)) {

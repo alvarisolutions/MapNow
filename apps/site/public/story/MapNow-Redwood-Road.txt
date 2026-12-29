@@ -1,0 +1,85 @@
+MapNow   /   Generate routine maps in minutes
+
+For environmental consultants.
+
+Maya and the Redwood Road project are fictional. The office and field scenes and aerial background use AI-generated imagery. The illustrative lot layout is excluded from measurements. MapNow generated the maps and area figures from fictional survey and design data.
+
+0:00   Get ahead of your report workload
+
+What if you started your next environmental report with the draft maps already on your desk?
+With MapNow, your team can generate routine maps in minutes, in-house.
+MapNow automates the drafting a cartographer would usually do by hand. It sets the scale, draws the layers, and adds labels and a legend.
+You can check the maps as you write, keeping routine mapping off the critical path.
+One confirmed brief produces five draft maps, an area table and a change log.
+When the design changes, only the affected maps need redrawing. That can shorten lead times and save money on repeat drafting.
+
+0:42   Maya’s project brief
+
+Meet Maya. She’s writing the environmental report for a fictional subdivision on Redwood Road.
+The team wants to shift the works east. Would that increase the overlap with native vegetation?
+Maya checks the site boundary, the design version and the survey that covers the works.
+
+1:01   Generate five drafts
+
+She selects the five figures and checks the print layouts.
+Watch what happens when Maya clicks Generate.
+MapNow prepares each sheet automatically. It chooses a scale to fit the site, draws the relevant features, then adds the road names, legend and source details.
+The software measures the overlap and packages the maps with a table that Maya can use in her report.
+There’s the first set, ready for review. In this local demonstration, the timer includes the download and file checks.
+The inputs were already loaded. Maya still needs to check the maps.
+
+1:40   Site and footprint
+
+First, the location map confirms the site at the corner of Redwood Road and Smith Street.
+The orange outline shows the proposed works. Just 2.40 ha of the wider site.
+
+1:54   Wetlands and drainage
+
+Where does water move through the site?
+Maya follows the drainage line past the wetlands. This sheet leaves the works out.
+Back on the map, she can see both layers together.
+
+2:07   Vegetation and survey limits
+
+The vegetation map shows condition. The purple hatching marks land outside the survey.
+
+2:13   Potential clearing
+
+On the clearing map, green hatching shows where the works overlap native vegetation. For Design A, that’s 1.05 ha.
+Maya can compare options with that figure. Clearing approval is a separate question.
+
+2:31   Compare two designs
+
+Now the team moves the works 30 metres east.
+Maya compares Design B with the original. The footprint stays the same size.
+But the overlap rises to 1.29 ha.
+The extra 2,400 m² all fall in the degraded class.
+The original design overlaps less native vegetation. Now the team can see the trade-off.
+Only the footprint and potential clearing maps need redrawing. MapNow reuses the other three.
+
+3:02   Check the report
+
+Maya also needs to describe Option B in the report. She checks the text and finds the old area twice.
+She updates the current figure and keeps the historical reference in the options table.
+On the next check, only that historical match remains.
+
+3:21   Resolve a survey gap
+
+A third option goes further east. This time, part of the footprint falls outside the survey.
+MapNow withholds the overlap. Four other maps can still go to internal review.
+Maya asks the ecologist to check the strip along the eastern edge.
+The ecologist checks the field records and supplies a corrected survey and vegetation inventory.
+Maya reruns Design C. With coverage confirmed, the overlap is 1.53 ha.
+The original hold stays on record. The survey changed, so the team can’t compare those totals directly.
+
+3:58   The design meeting
+
+Maya can walk into the meeting with the maps, the figures and a clear answer for her team.
+Routine drafts stay in-house. Cartographers handle complex maps, and ecologists interpret the survey.
+Get ahead of your next report. Book a MapNow demo and see how it works with sample data.
+
+About the timing
+One local run on fictional Redwood Road. From a loaded Design A to a downloaded package with file hashes and five-page PDF count checked, 18.25 seconds. Excludes input preparation, professional review and approval. Customer turnaround and cost savings have not been measured.
+
+Watch   https://mapnow-five.vercel.app/watch
+Request a demonstration   https://mapnow-five.vercel.app/#demo

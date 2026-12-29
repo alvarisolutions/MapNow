@@ -1,4 +1,5 @@
 import { openFragments } from './fragments'
+import index from './stream.json'
 
 // The modal and standalone player share one native control surface. All
 // requests stay on this origin. A lost connection may retry once per selection.
@@ -64,7 +65,7 @@ export function installFilm(root: HTMLElement, video: HTMLVideoElement) {
     wanted = true
     if (!selected) {
       selected = true
-      stream = openFragments(video, () => pending ?? video.currentTime, fail)
+      stream = openFragments(video, () => pending ?? video.currentTime, fail, index, 'story')
     }
     seek()
     stream?.fill()

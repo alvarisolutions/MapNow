@@ -28,9 +28,9 @@ from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor
 from verify_example import digest, fixture, root, records, union, verify
 
-ARCHIVE = "MapNow-Example-Road-GIS.zip"
-WORK = "Example-Road-B-DRAFT.qgs"
-DATA = "Example-Road-B.gpkg"
+ARCHIVE = "MapNow-Redwood-Road-GIS.zip"
+WORK = "Redwood-Road-B-DRAFT.qgs"
+DATA = "Redwood-Road-B.gpkg"
 FILES = (WORK, DATA, "README.txt", "source.json", "SHA256SUMS.txt")
 HASH = "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
 TARGET = root / "output/internal" / ARCHIVE
@@ -40,12 +40,12 @@ LAYERS = {
     "works_b": ("01   Works B   /   current", "#12533e", "no", "solid", "0.85", 24000),
     "works_a": ("02   Works A   /   previous", "#905522", "no", "dash", "0.6", 24000),
     "overlap_b": ("03   Native overlap B   /   clipped", "#19724a", "b_diagonal", "solid", "0.4", 12900),
-    "study_site": ("04   Example Road   /   site", "#566d62", "solid", "dash", "0.5", 79200),
+    "study_site": ("04   Redwood Road   /   site", "#566d62", "solid", "dash", "0.5", 79200),
 }
-README = """MAPNOW    /    SPECIALIST TRAINING    /    EXAMPLE ROAD
+README = """MAPNOW    /    SPECIALIST TRAINING    /    REDWOOD ROAD
 Internal draft   ·   Design B   ·   Survey S1   ·   Fictional data only
 
-Extract all files to one folder. Open Example-Road-B-DRAFT.qgs in QGIS.
+Extract all files to one folder. Open Redwood-Road-B-DRAFT.qgs in QGIS.
 Keep the GeoPackage beside it. The project uses relative paths. No online
 basemap, supplier login, plugin or remote database is required. Work on a
 copy if editing. Changes do not update the original MapNow run.
@@ -125,7 +125,7 @@ def project_file(folder):
     crs = QgsCoordinateReferenceSystem(GRID)
     destination = folder / WORK
     project.setCrs(crs)
-    project.setTitle("MapNow   /   Example Road B   /   FICTIONAL INTERNAL DRAFT")
+    project.setTitle("MapNow   /   Redwood Road B   /   FICTIONAL INTERNAL DRAFT")
     project.setFileName(str(destination))
     project.setFilePathStorage(Qgis.FilePathType.Relative)
     for name in reversed(list(LAYERS)):
@@ -178,7 +178,7 @@ def build(record):
             "layers": {name: {"m2": item[-1], "label": item[0]} for name, item in LAYERS.items()},
             "omitted": ["raw vegetation", "survey inventory", "imagery", "roads", "report", "contact details"],
         }
-        require(digest(root / "apps/site/public/example/Example-Road-B.pdf") == manifest["mapsPdfSHA256"],
+        require(digest(root / "apps/site/public/example/Redwood-Road-B.pdf") == manifest["mapsPdfSHA256"],
                 "Example PDF has changed")
         (folder / "source.json").write_text(json.dumps(manifest, indent=2) + "\n", "utf8")
         (folder / FILES[-1]).write_text("".join(f"{digest(folder / f)}  {f}\n" for f in FILES[:-1]), "utf8")

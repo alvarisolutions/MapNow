@@ -1,4 +1,4 @@
-"""Independent headless check of the synthetic Example Road release.
+"""Independent headless check of the synthetic Redwood Road release.
 Run with the QGIS Python environment and --record pointing at a fresh project
 from scripts/example-assets.mjs. No source is edited and no live gate is set.
 """
@@ -80,7 +80,7 @@ def verify(record):
     out['newBM2']=drawings['B'].difference(drawings['A']).area()
     out['removedAM2']=drawings['A'].difference(drawings['B']).area()
     out['correctedSurveyC']=measure(site,drawings['C'],correction)
-    pdf=root/'apps/site/public/example/Example-Road-B.pdf'
+    pdf=root/'apps/site/public/example/Redwood-Road-B.pdf'
     if digest(pdf)!=doc['runs'][1]['manifest']['maps.pdf']:
         raise ValueError('Released PDF differs from checked run')
     out['examplePdfSha256']=digest(pdf)

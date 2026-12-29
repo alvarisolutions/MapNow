@@ -397,7 +397,7 @@ function ReportCheck({
       {!text.trim() && (
         <small>
           Paste a synthetic extract
-          {p.caseId === 'MN00' ? ' or use the supplied Example Road text' : ''}.
+          {p.caseId === 'MN00' ? ' or use the supplied Redwood Road text' : ''}.
         </small>
       )}
       <button className="outline" disabled={busy || !text.trim()} onClick={check}>

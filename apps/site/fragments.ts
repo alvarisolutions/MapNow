@@ -1,9 +1,22 @@
-import index from './stream.json'
+interface FragmentIndex {
+  name: string
+  mime: string
+  head: string
+  bytes: number
+  segments: number[][]
+}
 
 // Native range readers sometimes download the entire gap between chapters.
 // Use small, independently decodable sections on compatible browsers. This
 // leaves the original MP4 available for native playback, offline use and saving.
-export function openFragments(video: HTMLVideoElement, time: () => number, fallback: () => void) {
+export function openFragments(
+  video: HTMLVideoElement,
+  time: () => number,
+  fallback: () => void,
+  index: FragmentIndex,
+  directory: 'story' | 'tour',
+  assemble?: (data: ArrayBuffer, first: number, last: number) => ArrayBuffer,
+) {
   if (location.protocol === 'file:' || !window.MediaSource?.isTypeSupported?.(index.mime)) return
   const media = new MediaSource()
   const url = URL.createObjectURL(media)
@@ -38,7 +51,7 @@ export function openFragments(video: HTMLVideoElement, time: () => number, fallb
     task = { first, last, stop }
     const deadline = window.setTimeout(() => stop.abort(), 11000)
     try {
-      const res = await fetch('/story/' + index.name, {
+      const res = await fetch('/' + directory + '/' + index.name, {
         headers: { Range: 'bytes=' + from + '-' + to },
         signal: stop.signal,
         credentials: 'omit',
@@ -54,7 +67,7 @@ export function openFragments(video: HTMLVideoElement, time: () => number, fallb
       const data = await res.arrayBuffer()
       if (signal.aborted || task?.stop !== stop) return
       if (!buffer || data.byteLength !== to - from + 1) throw new Error('Incomplete section')
-      buffer.appendBuffer(data)
+      buffer.appendBuffer(assemble ? assemble(data, first, last) : data)
       for (let i = first; i <= last; i++) loaded.add(i)
     } catch {
       if (task?.stop !== stop || signal.aborted || (video.paused && !video.seeking)) return

@@ -16,7 +16,7 @@ const out = 'apps/site/public/example'
 mkdirSync(out, { recursive: true })
 await init()
 try {
-  const p = create('MN00', { name: 'Example Road' })
+  const p = create('MN00', { name: 'Redwood Road' })
   const a = await generate(p, p.plan)
   const b = await generate(p, { ...p.plan, revision: 'B', source: 'works_b' })
   const c = await generate(p, { ...p.plan, revision: 'C', source: 'works_c' })
@@ -49,7 +49,7 @@ try {
         '-i',
         checkFile(key),
         '-vf',
-        'scale=1240:-1:flags=lanczos',
+        'format=rgb24,scale=1240:-1:flags=lanczos',
         '-c:v',
         'libwebp',
         '-quality',
@@ -60,7 +60,7 @@ try {
     )
     if (conv.status !== 0) throw Error(conv.stderr || 'Install FFmpeg to build the example gallery.')
   }
-  copyFileSync(pdf, join(out, 'Example-Road-B.pdf'))
+  copyFileSync(pdf, join(out, 'Redwood-Road-B.pdf'))
   console.log(
     'Verified measured A, B and C. Exported the five synthetic revision B sheets.',
     process.env.MAPNOW_HOME,

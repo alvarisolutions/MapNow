@@ -82,6 +82,7 @@ export type Assessment = {
   }
 }
 export type Run = Assessment & {
+  profile?: string
   id: string
   date: string
   plan: Plan

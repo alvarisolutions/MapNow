@@ -20,7 +20,7 @@ const story = await json('../../../apps/site/story.json')
 const example = (slug) => {
   assert(
     story.chapters.some((chapter) => chapter.id === slug),
-    'Missing Example Road chapter ' + slug,
+    'Missing Redwood Road chapter ' + slug,
   )
   return origin + '/watch#' + slug
 }
@@ -57,7 +57,7 @@ const csv = [
     'Original',
     'Library',
     'Film link',
-    'Example Road chapter',
+    'Redwood Road chapter',
   ],
 ]
 const lines = [
@@ -122,7 +122,7 @@ for (const { g, items } of rows) {
     '',
     '**Ask the team** — ' + g.ask,
     '',
-    '[See the Example Road chapter](' +
+    '[See the Redwood Road chapter](' +
       example(g.slug) +
       ') · [Play the separate follow-up](' +
       film(g.slug) +

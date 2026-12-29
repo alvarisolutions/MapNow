@@ -28,7 +28,7 @@ app.disable('x-powered-by')
 const port = Number(process.env.PORT || 5173)
 const prod = process.argv.includes('--production')
 await init()
-if (!projects().some((p) => !p.studio)) create('MN00', { name: 'Example Road' })
+if (!projects().some((p) => !p.studio)) create('MN00', { name: 'Redwood Road' })
 app.use((req, res, next) => {
   const hosts = ['127.0.0.1:' + port, 'localhost:' + port]
   if (

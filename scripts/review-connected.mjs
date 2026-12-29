@@ -137,7 +137,7 @@ try {
         return route.fulfill({
           json: {
             projects: reviewMode ? [sample] : [],
-            cases: [{ id: 'MN00', name: 'Example Road', objective: 'Compare the revised works' }],
+            cases: [{ id: 'MN00', name: 'Redwood Road', objective: 'Compare the revised works' }],
             engine: 'Test',
             ...(managed ? { inbox: true, pending: requests.filter((v) => !v.contacted_at).length } : {}),
           },
@@ -200,7 +200,7 @@ try {
   await page.getByText(/No active projects/).waitFor()
   assert.equal(await action('Demo enquiries', false).count(), 0)
   await action('Open sample').click()
-  await page.getByText(/fictional Example Road project/).waitFor()
+  await page.getByText(/fictional Redwood Road project/).waitFor()
   await fit()
   await page.screenshot({ path: output + '/new.png' })
   reviewMode = true

@@ -1,5 +1,8 @@
 // Generate the static, first-party film player. No production build needs private production source.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { resolve } from 'node:path'
+import { build } from 'esbuild'
 import { readFile, writeFile, copyFile, stat, mkdir } from 'node:fs/promises'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -131,7 +134,7 @@ const shared = {
   master: stem,
   firstTitle: esc(chapters[0].label),
   firstDesc: esc(chapters[0].description),
-  length: clock(facts.frames / fps),
+  length: clock(Math.round(facts.frames / fps)),
   words,
   access,
   captions: facts.openCaptions
@@ -139,7 +142,41 @@ const shared = {
     : '<track kind="captions" srclang="en-AU" label="English" src="./tour/' + stem + '.vtt">',
 }
 const template = await read('apps/site/film-page.html')
-const controls = await read('apps/site/film-controls.js')
+const stream = JSON.parse(await read('apps/site/tour-stream.json'))
+assert.equal(stream.name, stem + '.mp4')
+const mp4 = await readFile(site + '/tour/' + stream.name)
+assert.equal(mp4.length, stream.bytes)
+assert.equal(createHash('sha256').update(mp4).digest('hex'), stream.sha256)
+assert.equal(stream.headers.length, stream.segments.length - 1)
+assert.equal(stream.runs.length, stream.headers.length)
+assert.deepEqual(stream.segments.at(-1), [facts.frames / fps, mp4.length])
+for (const chapter of chapters) assert(stream.segments.some(([t]) => t === chapter.start))
+
+// Generate classic scripts for direct file use. Only the web player includes
+// the bounded reader. Offline links need no server and make no HTTP requests.
+async function controls(local, label) {
+  const result = await build({
+    stdin: {
+      resolveDir: resolve('apps/site'),
+      contents: [
+        "import { setupTour } from './film-controls.js'",
+        local ? '' : "import { openTour } from './tour-media.ts'",
+        'setupTour(' + JSON.stringify(label) + (local ? ')' : ', openTour)'),
+      ].join('\n'),
+    },
+    format: 'iife',
+    platform: 'browser',
+    bundle: true,
+    target: 'es2022',
+    charset: 'utf8',
+    minifyWhitespace: !local,
+    write: false,
+  })
+  assert.equal(result.outputFiles.length, 1)
+  const code = result.outputFiles[0].text
+  assert.equal(code.includes('MediaSource'), !local)
+  return code
+}
 async function emit(filename, data) {
   if (check) assert.equal((await read(filename)).replaceAll('\r\n', '\n'), data.replaceAll('\r\n', '\n'))
   else await writeFile(filename, data)
@@ -150,6 +187,7 @@ async function generate(root, file) {
   const data = {
     ...shared,
     list: list(local),
+    preload: local ? 'metadata' : 'none',
     mb: Math.ceil(size / 1e6),
     fileAction: local ? newTab : 'download',
     external: local ? ' ' + newTab : '',
@@ -163,8 +201,7 @@ async function generate(root, file) {
     return data[key]
   })
   assert.doesNotMatch(result, /\{\{|\}\}|coterra|sb_secret_|sk_[a-f0-9]+/i)
-  assert.equal(controls.split('{{clipLabel}}').length, 2)
-  await emit(root + '/films.js', controls.replace('{{clipLabel}}', data.clipLabel))
+  await emit(root + '/films.js', await controls(local, data.clipLabel))
   await emit(root + '/' + file, result)
 }
 if (process.argv.includes('--sync'))
@@ -188,6 +225,6 @@ console.log(
   'Checked ' +
     chapters.length +
     ' chapters and six report groups for ' +
-    clock(facts.frames / fps) +
+    clock(Math.round(facts.frames / fps)) +
     ' of footage.',
 )

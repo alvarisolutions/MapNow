@@ -11,7 +11,7 @@ import { inspectPublic, validateNames } from './public-inventory.mjs'
 const site = await inspectPublic('dist-site')
 const connected = await inspectPublic('.release/connected/public', true)
 assert.equal(site.length, 64)
-assert.equal(connected.length, 81)
+assert.equal(connected.length, 84)
 for (const list of [site, connected]) {
   for (const name of [
     '.env.production',
@@ -31,6 +31,8 @@ for (const list of [site, connected]) {
     'map-library.pdf',
     'example/raw.gpkg',
     'pilot-assets/debug.js',
+    'pilot-assets/redwood-00000000.jpg',
+    'pilot-assets/client-12345678.jpg',
     'assets/index-XyZ00000.js',
   ]) {
     assert.throws(() => validateNames([...list, name], list === connected))

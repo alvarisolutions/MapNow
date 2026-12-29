@@ -709,6 +709,9 @@ figure a:hover img {
   .report img {
     max-height: 322px;
   }
+  #gap .pair img {
+    max-height: 211px;
+  }
   .partial img {
     max-height: 211px;
   }

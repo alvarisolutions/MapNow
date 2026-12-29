@@ -1,21 +1,21 @@
 // Only these generated site assets may be published. Restrict the training
 // shell to its own built chunks. Local guide, account and workspace files fail closed.
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import stream from '../apps/site/stream.json' with { type: 'json' }
 
-assert.match(stream.name, /^Example-Road-[a-f0-9]{10}\.mp4$/)
+assert.match(stream.name, /^Redwood-Road-[a-f0-9]{10}\.mp4$/)
 
 const films = ['overview', 'site', 'water', 'survey', 'clearing', 'report', 'review']
 const allowed = [
   'index.html',
   'watch.html',
   'practice.html',
-  'story/MapNow-Example-Road.mp4',
+  'story/MapNow-Redwood-Road.mp4',
   'story/' + stream.name,
-  'story/MapNow-Example-Road.vtt',
-  'story/MapNow-Example-Road.txt',
+  'story/MapNow-Redwood-Road.vtt',
+  'story/MapNow-Redwood-Road.txt',
   'story/aerial.webp',
   'story/fieldwork.webp',
   'story/workspace.webp',
@@ -46,10 +46,13 @@ const allowed = [
   'walkthrough.mp4',
   'walkthrough.webp',
   'walkthrough.vtt',
-  'example/Example-Road-B.pdf',
+  'example/Redwood-Road-B.pdf',
   ...[1, 2, 3, 4, 5].map((i) => 'example/F0' + i + '.webp'),
 ]
 
+// Vite emits the shared map viewer’s three fictional context plates even
+// when the connected training service only accepts an MN00 exercise.
+const pilotPlates = ['redwood', 'coast', 'reserve']
 const pilotFonts = [
   'latin',
   'latin-ext',
@@ -73,6 +76,7 @@ export function validateNames(names, connected = false) {
     for (const feature of ['index', 'Geographic', 'SignIn', 'Enquiries']) {
       chunks.push('pilot-assets/' + feature + '-*.js', 'pilot-assets/' + feature + '-*.css')
     }
+    for (const plate of pilotPlates) chunks.push('pilot-assets/' + plate + '-*.jpg')
     for (const family of pilotFonts) chunks.push('pilot-assets/inter-' + family + '-wght-normal-*.woff2')
   }
   const waiting = new Set(names)
@@ -102,5 +106,13 @@ export async function inspectPublic(directory, connected = false) {
     .filter((d) => d.isFile())
     .map((d) => relative(resolve(directory), resolve(d.parentPath, d.name)).replaceAll('\\', '/'))
   validateNames(names, connected)
+  if (connected) {
+    for (const plate of pilotPlates) {
+      const name = names.find((file) => file.startsWith('pilot-assets/' + plate + '-'))
+      const original = new URL('../packages/brand/print/' + plate + '.jpg', import.meta.url)
+      const image = await readFile(resolve(directory, name))
+      assert.ok(image.equals(await readFile(original)), 'Unexpected exercise illustration')
+    }
+  }
   return names
 }

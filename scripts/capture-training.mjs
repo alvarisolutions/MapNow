@@ -10,7 +10,8 @@ import assert from 'node:assert/strict'
 
 const timedClip = process.argv.includes('--film-clock')
 const timing = timedClip || process.argv.includes('--time-example')
-const sales = timing || process.argv.includes('--films')
+const studio = process.argv.includes('--studio')
+const sales = studio || timing || process.argv.includes('--films')
 if (timing) await mkdir('tmp/films', { recursive: true })
 const frames = timing ? await mkdtemp('tmp/films/timing-') : sales ? 'tmp/films/screens' : 'tmp/frames'
 const scale = sales ? 2 : 1.5
@@ -182,31 +183,52 @@ try {
       .evaluate((el) => (el.scrollTop = 0))
     await snap('F0' + number + rev, { sheet, title: page.locator('.outputs h2') })
   }
-  await page.goto('/projects')
-  await button('Open sample').waitFor()
-  await snap('projects', { open: button('Open sample') })
-  if (sales) {
-    await page.goto('/projects/new')
-    const finder = page.getByPlaceholder('10 Example Road or Lot 1 T100')
-    await finder.fill('10 Example Road')
-    await button('Search').click()
-    const choices = page.getByRole('checkbox')
-    await choices.nth(1).waitFor()
-    assert.equal(await choices.count(), 2)
-    assert.equal(await choices.first().isChecked(), false)
-    await snap('search', { first: choices.first(), second: choices.last(), query: finder })
-    await page.goto('/projects')
-  }
-  await button('Open sample').click()
-  await page.getByLabel('Project name').fill('Example Road')
-  const sample = page.getByRole('button', { name: /MN00/ })
-  await snap('sample', { entry: sample })
-  await sample.click()
-  await text('1.05 ha').waitFor()
   const design = page.getByLabel('Design', { exact: true })
-  await snap('A', { design, generate: button('Generate 5 drafts'), overlap: text('1.05 ha') })
-  if (timing) await measureExample()
-  else await captureTraining()
+  if (!studio) {
+    await page.goto('/projects')
+    await button('Open sample').waitFor()
+    await snap('projects', { open: button('Open sample') })
+    if (sales) {
+      await page.goto('/projects/new')
+      const finder = page.getByPlaceholder('10 Redwood Road or Lot 1 T100')
+      await finder.fill('10 Redwood Road')
+      await button('Search').click()
+      const choices = page.getByRole('checkbox')
+      await choices.nth(1).waitFor()
+      assert.equal(await choices.count(), 2)
+      assert.equal(await choices.first().isChecked(), false)
+      await snap('search', { first: choices.first(), second: choices.last(), query: finder })
+      await page.goto('/projects')
+    }
+    await button('Open sample').click()
+    await page.getByLabel('Project name').fill('Redwood Road')
+    const sample = page.getByRole('button', { name: /MN00/ })
+    await snap('sample', { entry: sample })
+    await sample.click()
+    await text('1.05 ha').waitFor()
+    await snap('A', { design, generate: button('Generate 5 drafts'), overlap: text('1.05 ha') })
+    if (timing) await measureExample()
+    else await captureTraining()
+  }
+  if (studio || (sales && !timing)) {
+    await page.goto('/test-studio')
+    await page.getByTestId('scenario-S03').click()
+    await button('Run automatically').click()
+    await page.getByTestId('scenario-status').filter({ hasText: /^Passed$/ }).waitFor({ timeout: 720000 })
+    assert.equal(await page.getByTestId('survey-gap').textContent(), '0.19 ha')
+    assert.equal(await page.getByTestId('overlap-total').textContent(), 'Withheld')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      document.querySelector('main.scroll').scrollTop = 0
+      await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()))
+    })
+    const top = await page.locator('main.scroll > div').first().boundingBox()
+    const end = await page.locator('main .evidence').boundingBox()
+    const clip = { ...top, height: end.y + end.height - top.y }
+    assert.ok(clip.height + clip.y <= page.viewportSize().height)
+    await page.screenshot({ path: frames + '/S03.png', clip })
+    console.log('Checked Studio S03, survey hold and redrawn map')
+  }
 
   async function captureTraining() {
     if (sales) {

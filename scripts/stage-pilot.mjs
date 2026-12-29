@@ -66,7 +66,8 @@ const paths = [
   'docs/training/inputs/MN00_S2.gpkg',
 ]
 for (const name of paths) await cp(name, dest + '/' + name)
-for (const name of ['R.ttf', 'B.ttf']) await cp('tmp/press/' + name, dest + '/fonts/' + name)
+for (const name of ['R.ttf', 'B.ttf', 'redwood.jpg', 'coast.jpg', 'reserve.jpg'])
+  await cp('packages/brand/print/' + name, dest + '/fonts/' + name)
 await cp('apps/site/public/Inter-LICENSE.txt', dest + '/fonts/LICENSE.txt')
 await mkdir(dest + '/api', { recursive: true })
 const func = await build({
@@ -138,7 +139,10 @@ Object.assign(config, {
       maxDuration: 90,
     },
   },
-  rewrites: [...(config.rewrites || []), ...routes.map((source) => ({ source, destination: '/pilot.html' }))],
+  rewrites: [
+    ...(config.rewrites || []),
+    ...routes.map((source) => ({ source, destination: '/pilot.html' })),
+  ],
 })
 await writeFile(dest + '/vercel.json', JSON.stringify(config, null, 2))
 await writeFile(dest + '/.vercelignore', checking ? '**/*\n' : '.env*\n.gitignore\n')

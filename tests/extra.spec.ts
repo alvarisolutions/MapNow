@@ -30,7 +30,7 @@ test('guided scenario and independent reset', async ({ page }) => {
 })
 test('search leaves both candidates unselected', async ({ page }) => {
   await page.goto('/projects/new')
-  await page.getByPlaceholder('10 Example Road or Lot 1 T100').fill('10 Example Road')
+  await page.getByPlaceholder('10 Redwood Road or Lot 1 T100').fill('10 Redwood Road')
   await page.getByRole('button', { name: 'Search' }).click()
   await expect(page.getByRole('checkbox')).toHaveCount(2)
   await expect(page.getByRole('checkbox').first()).not.toBeChecked()

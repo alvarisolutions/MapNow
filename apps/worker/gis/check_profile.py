@@ -81,7 +81,7 @@ def main():
         layout.addLayoutItem(label)
         label.attemptResize(QgsLayoutSize(285 if x < 100 else 100, 13 if y < 100 else 8))
         label.attemptMove(QgsLayoutPoint(x, y))
-    label_at("MapNow    /    Example Road     ·     Design A", 10, 7, 20, "#143c31", True)
+    label_at("MapNow    /    Redwood Road     ·     Design A", 10, 7, 20, "#143c31", True)
     label_at("INTERNAL DRAFT    /    SYNTHETIC MN00", 305, 9, 12, "#8a331a", True)
     label_at("Test profile only   /   Site outline   ·   Hatched works   ·   Shaded vegetation   ·   Dashed survey extent", 10, 286, 10, "#143c31")
     label_at("Grid north up     /     EPSG 7850     /     1:2,000 at A3", 314, 286, 10, "#143c31")

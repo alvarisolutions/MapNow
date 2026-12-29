@@ -148,7 +148,7 @@ export function LayoutFields({
           Scale
           <select value={value.scale ?? 0} onChange={(e) => update({ scale: Number(e.target.value) })}>
             <option value={0}>Auto fit</option>
-            {[1000, 2000, 2500, 5000, 6000, 7500, 10000].map((n) => (
+            {[1000, 1500, 2000, 2500, 3000, 5000, 6000, 7500, 10000].map((n) => (
               <option value={n} key={n}>
                 1:{n.toLocaleString()}
               </option>
@@ -477,7 +477,7 @@ export function Workspace({ p, setProject }: Props) {
                     {!fold.includes(group) &&
                       rows.map((k) => {
                         const [label, stroke, fill] = palette[k] || [
-                          'Schematic base',
+                          'AI aerial · fictional',
                           '#97ae8c',
                           '#d6e6cb',
                         ]

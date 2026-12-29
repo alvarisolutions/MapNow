@@ -1,20 +1,20 @@
 MapNow by Catalise
-Example Road • A design revision and a survey gap
+Redwood Road • A design revision and a survey gap
 Training transcript  |  2 min 19 sec  |  English (Australia)
 
-This is an internal drafting exercise with fictional sites and surveys. The screen sequence condenses waiting time. The narration is generated.
+This is an internal drafting exercise with fictional sites and surveys. The aerial illustration is AI-generated. The calculations use the training polygons. The screen sequence condenses waiting time. ElevenLabs generated the narration.
 
 00:00  Start a sample project
 
-A designer moves the works boundary during a meeting. Which maps need changing, and can you still use the figures in your report? In MapNow, open the Example Road sample from Projects. Everything in this exercise is fictional.
+A designer moves the works boundary during a meeting. Which maps need changing, and can you still use the figures in your report? In MapNow, open the Redwood Road sample from Projects. Everything in this exercise is fictional.
 
 00:19  Generate the first set
 
-Start on the map with revision A selected. Check the site, the proposed works, and the survey boundary. The works overlap 1.05 hectares of native vegetation. Choose Generate 5 drafts, and open the sheets.
+Start on the map with revision A selected. Check the site, the proposed works, and the survey boundary. The works overlap 1.05 hectares of native vegetation. Choose Generate 5 drafts. MapNow draws the maps automatically.
 
 00:38  Compare designs A and B
 
-Check the design letter, the scale, and the draft marking before downloading the bundle. Keep this first set. Now return to Map, and select revision B. The works have moved 30 metres east, on the same survey. Generate the revised set, then open Compare. Both designs cover 2.40 hectares. Look at the edges. The strip added on the right crosses more vegetation than the strip removed on the left. Open Footprints and condition classes. The increase is all in Degraded. Check which two maps were redrawn.
+Open a sheet. Check the design, scale and draft marking before downloading the bundle. Keep this first set. Now return to Map, and select revision B. The works have moved 30 metres east, on the same survey. Generate the revised set, then open Compare. Both designs cover 2.40 hectares. Look at the edges. The strip added on the right crosses more vegetation than the strip removed on the left. Open Footprints and condition classes. The increase is all in the degraded class. Check which two maps were redrawn.
 
 01:18  Check a report extract
 
@@ -22,7 +22,7 @@ Select Check extract. The old area appears twice, in hectares and in square metr
 
 01:38  Refer a survey gap
 
-Back on the map, switch to revision C. Look at the hatching. Part of the footprint now lies outside the survey. MapNow holds the potential clearing sheet. The missing total is unknown, never zero. Read the omission, tick the acknowledgement, and generate 4 ready drafts. In Drafts, select the held figure and request an ecology review. Ask whether the survey covers the eastern edge of the new design. A comment alone can't fill that gap. Rerun with corrected evidence. Keep the original hold with the earlier set. These maps are internal drafts.
+Back on the map, switch to revision C. Look at the hatching. Part of the footprint now lies outside the survey. MapNow holds the potential clearing sheet. The overlap is unknown, never zero. Read the omission, tick the acknowledgement, and generate 4 ready drafts. In Drafts, select the held figure and request an ecology review. Ask whether the survey covers the eastern edge of the new design. A comment alone can't fill that gap. Rerun with corrected evidence. Keep the original hold with the earlier set. These maps are internal drafts.
 
 On-screen results
 

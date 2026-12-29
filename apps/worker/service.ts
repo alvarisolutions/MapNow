@@ -21,7 +21,7 @@ import {
   replacementSite,
 } from './data'
 import { analyse } from './db'
-import { publish, scaleFor } from './render'
+import { publish, scaleFor, sheetProfile } from './render'
 import { z } from 'zod'
 const polygon = z.object({
   type: z.enum(['Polygon', 'MultiPolygon']),
@@ -148,7 +148,7 @@ export async function assess(p: Project, plan: Plan, old = p.runs.at(-1)): Promi
   if (plan.site || plan.disturbance || plan.concept) issues.F05 ??= 'HOLD_REVIEW'
   if (a.reason) issues.F05 ??= a.reason
   const affected = (id: Figure) => {
-    if (!old?.ready.includes(id)) return true
+    if (!old?.ready.includes(id) || old.profile !== sheetProfile) return true
     const prev = old.plan
     if (
       !same(prev.layouts[id], plan.layouts[id]) ||
@@ -247,6 +247,7 @@ export async function generate(
         old.ready.includes(onlyTitle),
     )
   // A stale or incomplete source must never revive a previous total via title-only reuse.
+  if (old?.profile !== sheetProfile) onlyTitle = undefined
   if (onlyTitle && plan.survey && !verifiedInventory(p, plan, visible(p, plan))) onlyTitle = undefined
   const a =
     onlyTitle && old
@@ -267,6 +268,7 @@ export async function generate(
       : await assess(p, plan)
   const r: Run = {
     ...a,
+    profile: sheetProfile,
     plan,
     id: jobId || randomUUID(),
     previous: old?.id,

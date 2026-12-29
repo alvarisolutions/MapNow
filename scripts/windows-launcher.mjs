@@ -15,7 +15,7 @@ const data = checking
   ? mkdtempSync(join(tmpdir(), 'mapnow-check-'))
   : join(process.env.LOCALAPPDATA || location, 'MapNow', 'Training')
 mkdirSync(data, { recursive: true })
-console.log('\n   MapNow    /    Example Road training\n')
+console.log('\n   MapNow    /    Redwood Road training\n')
 console.log('   Fictional data only. Keep this window open while you work.')
 console.log('   Loading the local map engine. First launch may take a few minutes.\n')
 const app = spawn(

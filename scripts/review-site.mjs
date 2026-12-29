@@ -84,6 +84,66 @@ try {
     await document.fonts.ready
     await document.querySelector('.field img').decode()
   })
+  // Check the actual dot (not the text box) against the plotted centre in metres.
+  const mapWidths = [
+    320, 321, 330, 340, 350, 355, 356, 358, 360, 365, 369, 374, 375, 380, 390, 400, 414, 420,
+    440, 460, 480, 485, 486, 490, 500, 512, 520, 544, 560, 576, 600, 629, 640, 675, 680, 681,
+    720, 768, 795, 796, 880, 881, 944, 970, 971, 1024, 1100, 1140, 1141, 1280, 1440, 1920,
+  ]
+  let smallestStreet = Infinity
+  let tightestGap = Infinity
+  for (const width of mapWidths) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const [design, east] of [['A', 264.375], ['B', 279.375], ['C', 380.5]]) {
+      const result = await page.evaluate((design) => {
+        document.querySelector('[data-rev="' + design + '"]').click()
+        const box = (sel) => document.querySelector(sel).getBoundingClientRect()
+        const field = box('.field')
+        // Firefox includes the 2.2 m stroke in the client rectangle. Measure
+        // the projected path itself, including its live design transform.
+        const outline = document.querySelector('.outline rect')
+        const path = outline.getBBox()
+        const matrix = outline.getScreenCTM()
+        const nw = new DOMPoint(path.x, path.y).matrixTransform(matrix)
+        const se = new DOMPoint(path.x + path.width, path.y + path.height).matrixTransform(matrix)
+        const road = document.querySelector('.street-names text')
+        const vertical = box('.street-names text:last-child')
+        const compass = box('.compass')
+        const label = box('.data-pin')
+        const dot = getComputedStyle(document.querySelector('.data-pin'), '::after')
+        const obstructed = (a, b) =>
+          a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left
+        return {
+          west: ((nw.x - field.left) * 480) / field.width,
+          east: ((se.x - field.left) * 480) / field.width,
+          north: ((nw.y - field.top) * 320) / field.height,
+          south: ((se.y - field.top) * 320) / field.height,
+          x: ((label.left + parseFloat(dot.left) - field.left) * 480) / field.width,
+          y: ((label.top + parseFloat(dot.top) - field.top) * 320) / field.height,
+          street: (parseFloat(getComputedStyle(road).fontSize) * field.width) / 480,
+          gap: box('.map-key').top - road.getBoundingClientRect().bottom,
+          clear:
+            !obstructed(label, box('.geo-label')) &&
+            !obstructed(label, compass) &&
+            !obstructed(vertical, compass) &&
+            !obstructed(label, vertical) &&
+            box('.map-key').right <= field.right &&
+            label.right <= field.right,
+        }
+      }, design)
+      const name = design + ' at ' + width + 'px ' + JSON.stringify(result)
+      assert.ok(Math.abs(result.x - east) < 1 && Math.abs(result.y - 190) < 1, name)
+      const west = { A: 90, B: 120, C: 150 }[design]
+      assert.ok(Math.abs(result.west - west) < 0.1 && Math.abs(result.east - west - 240) < 0.1, name)
+      assert.ok(Math.abs(result.north - 140) < 0.1 && Math.abs(result.south - 240) < 0.1, name)
+      assert.ok(result.street >= 10 && result.gap >= 1 && result.clear, name)
+      smallestStreet = Math.min(smallestStreet, result.street)
+      tightestGap = Math.min(tightestGap, result.gap)
+    }
+  }
+  console.log('Verified A/B/C across', mapWidths.length, 'widths. Minimum street size and key gap in px',
+    smallestStreet.toFixed(2), tightestGap.toFixed(2))
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.locator('[data-rev="A"]').click()
   await page.locator('[data-design="A"]').waitFor()
   await page.locator('#specialists a[href="#survey-gap"]').click()
@@ -220,7 +280,7 @@ try {
     for (const p of [
       '/MapNow-Overview.pdf',
       '/transcript.txt',
-      '/example/Example-Road-B.pdf',
+      '/example/Redwood-Road-B.pdf',
       '/walkthrough.webp',
       '/social.png',
     ]) {

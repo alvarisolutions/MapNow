@@ -6,7 +6,7 @@
 
 1. Follow [local setup](../../README.md#start-locally). Check the workspace on the same computer at [127.0.0.1:5173](http://127.0.0.1:5173). Use one server per workspace. Set `MAPNOW_HOME` to a separate folder before starting if running an isolated class. Keep the input limit at 12 MB per file until representative files have been assessed.
 2. Check that a fresh MN00 sample has the fictional site, S1 and its inventory. Use a separate sample for the demonstration. Leave every participant's project untouched.
-3. Choose a teaching session or a baseline observation. For an unaided baseline, **observe before demonstrating**. Give access only to the [Consultant folder](Consultant/) or its [participant ZIP](../../output/MapNow-Consultant-Exercise.zip). Extract it locally to find the brief, passage and individual files. Keep all outputs local. Do not upload a ZIP, the key or the log to MapNow.
+3. Choose a teaching session or a baseline observation. For an unaided baseline, **observe before demonstrating**. For the current trial give access only to the exercise ZIP in the launch kit’s 04 Participant folder. It contains the Redwood Road brief and unchanged original data. To reproduce an earlier session, use the [original participant ZIP](../../output/MapNow-Consultant-Exercise.zip). Record which edition you used. Extract it locally to find the brief, passage and individual files. Keep all outputs local. Do not upload a ZIP, the key or the log to MapNow.
 
 ## A 12-minute demonstration
 
@@ -39,8 +39,10 @@ Score the participant as independent, assisted or incorrect. Score the build sep
 
 ## Print and evidence checks
 
+After the unaided attempt, use the six-page `MapNow-Print-Review.pdf` in the private facilitator folder. Keep the printed set ID and a separate copy of the review form. Unchecked items need a decision before a quality claim.
+
 - Download each of A, B and C twice. Repeat in a second fresh project named MN00. A repeated download should match its original bytes. A different run should have a different name. Match each filename to the index and manifest. Check the origins of reused sheets.
-- Inspect all five PDFs and the combined pages. Print A3 landscape F05 at actual size on A3. At 1:2,000 the 100 m bar should measure 50 mm. Check text, key, clipping, north arrow, scale, credits, revision, dates and draft marking. Repeat with a cartographer on an authorised dense layout before relying on print quality. Do not combine GDA94 / MGA zone 50 with GDA2020 / MGA zone 50 without checking the transformation.
+- Inspect all five PDFs and the combined pages. Print A3 landscape F05 at actual size on A3. On the current MN00 A3 F05 default at 1:1,500 the 60 m bar should measure 40 mm. Confirm the printed denominator first on other layouts. Check text, key, clipping, north arrow, scale, credits, revision, dates and draft marking. Repeat with a cartographer on an authorised dense layout before relying on print quality. Do not combine GDA94 / MGA zone 50 with GDA2020 / MGA zone 50 without checking the transformation.
 - Keep `areas.csv`, `changes.csv`, `index.txt`, `change-log.txt`, `review-summary.txt` and `manifest.json` with the sheets. The review summary is a snapshot at generation. Later comments and decisions remain in the workspace. A partial set must have an omission and no held PDF or PNG.
 - **Save report** downloads the current Studio execution results. **Save evidence** refers to the latest completed execution of the selected scenario, identified on screen. **Reset example** clears the displayed attempt. Each new run has an independent project. Studio records live in `scenarios`, project sources and generated artifacts in `projects`, and queued work in `jobs` under `MAPNOW_HOME` (default `.mapnow`). They remain until removed. Browser downloads are separate copies. Archiving retains files. Neither archive nor reset is a secure deletion operation.
 

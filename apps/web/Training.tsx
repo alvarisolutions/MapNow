@@ -36,7 +36,7 @@ export function Training() {
         </button>
       </div>
       <div className={styles.intro}>
-        <span>Training &nbsp; / &nbsp; Example Road</span>
+        <span>Training &nbsp; / &nbsp; Redwood Road</span>
         <h1>Follow a design change from map to report.</h1>
         <p>
           Start with the fictional MN00 sample. Compare two works boundaries and decide when to hold a
@@ -50,7 +50,7 @@ export function Training() {
             controls
             playsInline
             preload="none"
-            aria-label="Training on the Example Road sample"
+            aria-label="Training on the Redwood Road sample"
             poster="/walkthrough.webp"
             width="1920"
             height="1080"

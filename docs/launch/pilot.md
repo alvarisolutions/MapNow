@@ -2,7 +2,7 @@
 
 ## What the release can handle
 
-[The hosted workspace](https://mapnow-five.vercel.app/sign-in) runs Example Road with design revisions A, B and C and the supplied S2 replacement survey. Each user has their own projects. A specialist referral is a saved exercise within the same account. It does not send an email or grant someone else access. Use the Windows edition for Test Studio and practice imports. Keep client information out of both.
+[The hosted workspace](https://mapnow-five.vercel.app/sign-in) runs Redwood Road with design revisions A, B and C and the supplied S2 replacement survey. Each user has their own projects. A specialist referral is a saved exercise within the same account. It does not send an email or grant someone else access. Use the Windows edition for Test Studio and practice imports. Keep client information out of both.
 
 A user can create up to eight samples, including archived ones. Each sample holds up to sixteen saved sets. Stored project text has a 384,000-byte limit and each archive is at most 4,200,000 bytes. The hosted function reconstructs a private working directory for each command, verifies previous files, calculates through Supabase PostGIS and saves state with a checked version. It cleans up scratch files at the end of the request. The pilot uses bounded requests and private database archives. Large imports, durable production queues and a separate GIS worker still require the work listed in [implementation](../implementation.md).
 

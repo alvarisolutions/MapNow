@@ -1,4 +1,5 @@
 import { init, close, engine, root } from '../apps/worker/db'
+import { sheetProfile } from '../apps/worker/render'
 import { rpc } from '../apps/worker/scenarios'
 import { localAdapter } from '../packages/scenarios/local.mjs'
 import { runScenario } from '../test-kit/studio-runner.mjs'
@@ -46,8 +47,19 @@ try {
         date: new Date(),
         engine,
         workerHash: hash(readFileSync('apps/worker/service.ts')),
-        profileHash: hash(readFileSync('apps/worker/render.ts')),
-        renderer: 'resvg',
+        profileHash: hash(
+          JSON.stringify(
+            [
+              'apps/worker/render.ts',
+              'apps/worker/sheet.ts',
+              'apps/worker/print-page.ts',
+              'apps/worker/print-png.ts',
+              'packages/contracts/redwood.ts',
+            ].map((file) => [file, hash(readFileSync(file))]),
+          ),
+        ),
+        profile: sheetProfile,
+        renderer: 'pdf-lib (vector PDF) and resvg (300 dpi PNG)',
         provider: 'fictional directory',
         parser: 'deterministic',
         results,

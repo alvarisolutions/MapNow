@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Example Road practice | MapNow</title>
+  <title>Redwood Road practice | MapNow</title>
   <meta name="robots" content="noindex, follow">
   <meta name="description" content="Compare designs, explore five fictional draft maps and follow the original MapNow training lesson.">
   <link rel="canonical" href="https://mapnow-five.vercel.app/practice">
@@ -34,7 +34,7 @@
     <div class="wrap hero" id="workflow">
       <div class="intro">
         <p class="kicker"><span class="bar"></span>Practice with fictional data</p>
-        <h1>Example Road.<br> <em>Three designs.</em></h1>
+        <h1>Redwood Road.<br> <em>Three designs.</em></h1>
         <p class="lead">Keep the works at 2.40 ha and move the boundary east. Compare A and B, then see what happens when C extends beyond the survey.</p>
         <div class="actions">
           <a class="btn" href="#example">Try a design change {{ArrowRight}}</a>
@@ -57,7 +57,7 @@
                 <path d="M1 0V6" stroke="#fff2d9" stroke-width="1.5"/>
               </pattern>
             </defs>
-            <g transform="translate(94 249) rotate(-9)">
+            <g transform="translate(90 240)">
               <rect x="-30" y="-190" width="360" height="220" stroke="#fff" stroke-width="1.2" stroke-dasharray="4 4" opacity=".8"/>
               <rect x="108.75" y="-90" width="172.25" height="80" fill="#8fed63" fill-opacity=".16" stroke="#dafdae" stroke-width=".9" stroke-dasharray="3 2"/>
               <rect class="prior" x="0" y="-100" width="240" height="100" stroke="white" stroke-width="1.8" stroke-dasharray="5 3"/>
@@ -70,8 +70,12 @@
               </g>
               <g class="gap-mark"><rect x="281" y="-100" width="19" height="100" fill="url(#gap)"/><path d="M281 -190V30" stroke="#ffebda" stroke-width="1.5"/></g>
             </g>
+            <g class="street-names" fill="#132c2c" stroke="#ffffff" stroke-width="2.7" paint-order="stroke" text-anchor="middle" font-size="10" font-weight="700">
+              <text x="240" y="282.5">Redwood Road</text>
+              <text transform="translate(437 157) rotate(-90)">Smith Street</text>
+            </g>
           </svg>
-          <div class="geo-label">{{MapPin}} Example Road <b>Fictional site</b></div>
+          <div class="geo-label">{{MapPin}} Redwood Road <b>Fictional AI aerial</b></div>
           <div class="compass" aria-hidden="true">N<svg viewBox="0 0 22 26" fill="currentColor"><path d="M11 1L1 25l10-6z"/><path d="M11 1l10 24-10-6z" opacity=".6"/></svg></div>
           <div class="data-pin" aria-hidden="true">
             <span id="pin-title">Native overlap</span>
@@ -100,15 +104,15 @@
       <div class="catalogue">
         <p class="kicker"><span class="bar"></span>Draft maps</p>
         <h2>Five figures from one brief.</h2>
-        <p class="description">Explore the five internal drafts for Example Road, a fictional site. MapNow also produces a hectare table, a change log and a record of the sources used.</p>
+        <p class="description">MapNow automatically drafted these five maps for the fictional site at Redwood Road and Smith Street. Open the PDF to check the linework, labels, legend and print scale. The AI aerial and illustrative lot lines play no part in the calculations.</p>
         <div class="chooser" role="group" aria-label="Preview a draft map">
           {{SHEETS}}
         </div>
-        <a class="filelink" href="/example/Example-Road-B.pdf" download>{{Download}} Download the example set <span>PDF · 5 pages</span></a>
+        <a class="filelink" href="/example/Redwood-Road-B.pdf" download>{{Download}} Download the example set <span>PDF · 5 pages</span></a>
       </div>
       <figure class="paper">
-        <a href="/example/Example-Road-B.pdf#page=5" target="_blank" rel="noopener" aria-label="Open selected draft in the example PDF, new tab">
-          <img id="preview" src="/example/F05.webp" loading="lazy" width="1240" height="877" alt="Potential clearing internal draft for fictional Example Road">
+        <a href="/example/Redwood-Road-B.pdf#page=5" target="_blank" rel="noopener" aria-label="Open selected draft in the example PDF, new tab">
+          <img id="preview" src="/example/F05.webp" loading="lazy" width="1240" height="877" alt="Potential clearing internal draft for fictional Redwood Road">
           <span>{{Maximize2}}</span>
         </a>
         <figcaption aria-live="polite"><strong>F05 · Potential clearing</strong><p>See where the works overlap surveyed native vegetation. A mapped overlap alone cannot establish permission to clear.</p></figcaption>
@@ -143,7 +147,7 @@
         <div class="chapters">
           <p class="kicker"><span class="bar"></span>Training</p>
           <h2>From first draft to specialist review.</h2>
-          <p>Follow a consultant through Example Road. See how to prepare the maps, check a revision and flag a survey gap.</p>
+          <p>Follow a consultant through Redwood Road. See how to prepare the maps, check a revision and flag a survey gap.</p>
           <ol aria-label="Video chapters">
             <li><button data-play="0">{{Play}} Start a sample project <span>0:00</span></button></li>
             <li><button data-play="19">{{Play}} Generate the first set <span>0:19</span></button></li>
@@ -153,7 +157,7 @@
           </ol>
         </div>
         <div class="player">
-          <video id="walkthrough" controls playsinline preload="none" poster="/walkthrough.webp" aria-label="MapNow training on Example Road" width="1920" height="1080">
+          <video id="walkthrough" controls playsinline preload="none" poster="/walkthrough.webp" aria-label="MapNow training on Redwood Road" width="1920" height="1080">
             <source src="/walkthrough.mp4" type="video/mp4">
             <track label="English" kind="captions" src="/walkthrough.vtt" srclang="en" default>
             <a href="/walkthrough.mp4">Download the training video</a>

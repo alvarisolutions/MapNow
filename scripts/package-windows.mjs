@@ -57,6 +57,7 @@ for (const path of [
   await add('node_modules/' + path)
 for (const file of [
   'apps/worker/spatial.sql',
+  'packages/brand/print',
   'dist',
   'test-kit/fixtures',
   'output/pdf/MapNow-Training-Guide.pdf',

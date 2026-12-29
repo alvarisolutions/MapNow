@@ -4,19 +4,19 @@ MapNow is an environmental mapping workspace for internal drafts. This checkout 
 
 ## Release entry points
 
-- [MapNow](https://mapnow-five.vercel.app) explains how consultants can draft routine maps in minutes from confirmed inputs, reduce the wait for reports and avoid repeat work. [Watch the 4:05 film](https://mapnow-five.vercel.app/watch) for one fictional project from brief to design meeting. [Explore the original training exercise](https://mapnow-five.vercel.app/practice) or open the [example sheets](https://mapnow-five.vercel.app/example/Example-Road-B.pdf).
-- The hosted training profile uses invitation-only Supabase authentication and the supplied Example Road files. The desktop edition adds the other training cases, local upload and Test Studio. Keep client material out of both.
+- [MapNow](https://mapnow-five.vercel.app) shows consultants how to automate routine cartography and prepare the maps alongside the report. See the [print comparison](docs/research/coterra-mapping/sheet-quality.md) before assessing draft quality. [Watch the 4:22 film](https://mapnow-five.vercel.app/watch) for one fictional project from brief to design meeting. [Try the training exercise](https://mapnow-five.vercel.app/practice) or open the [example sheets](https://mapnow-five.vercel.app/example/Redwood-Road-B.pdf).
+- The hosted training profile uses invitation-only Supabase authentication and the supplied Redwood Road files. The desktop edition adds the other training cases, local upload and Test Studio. Keep client material out of both.
 - Read the [product brief](PRODUCT.md), [current status](STATUS.md), [release operations](docs/launch/README.md) and [private pilot operations](docs/launch/pilot.md). A public page does not authorise real projects.
 
-The private launch kit on the release workstation opens at `output/launch/MapNow/Start here.html`. It separates the editable presentation and facilitator resources from the prospect materials. Extract `MapNow-Example-Road.zip` and open `Start here.html` for the film, 57-second introduction, captions, overview and example sheets. `MapNow-Share.zip` contains training and meeting handouts. `MapNow-Films.zip` holds the separate follow-up clips. See [STATUS](STATUS.md) for the unlisted narrated tour and meeting materials. Present the exercise only after any unaided baseline.
+The private launch kit on the release workstation opens at `output/launch/MapNow/Start here.html`. It separates the editable presentation and facilitator resources from the prospect materials. Extract `MapNow-Redwood-Road.zip` and open `Start here.html` for the film, 59-second introduction, captions, overview and example sheets. `MapNow-Share.zip` contains training and meeting handouts. `MapNow-Films.zip` holds the separate follow-up clips. See [STATUS](STATUS.md) for the unlisted narrated tour and meeting materials. Present the exercise only after any unaided baseline.
 
 ## Training guide
 
-Start with the [illustrated training guide (PDF)](output/pdf/MapNow-Training-Guide.pdf) or open the [browser edition](docs/training/index.html) locally for full-size screenshots. Follow Example Road from the first five maps through a design change and an ecological review. Page 13 is a quick reference for expected results and common holds.
+Start with the [illustrated training guide (PDF)](output/pdf/MapNow-Training-Guide.pdf) or open the [browser edition](docs/training/index.html) locally for full-size screenshots. Follow the fictional site at Redwood Road and Smith Street from the first five maps through a design change and an ecological review. Page 13 is a quick reference for expected results and common holds.
 
 The guide opens without an app server. To follow the exercises, start MapNow below. After editing the HTML or replacing screenshots, run `node docs/training/print.mjs` with the project dependencies and Playwright Chromium installed to rebuild the PDF.
 
-For an independent attempt, give the participant the [consultant exercise ZIP](output/MapNow-Consultant-Exercise.zip). Extract it locally before choosing individual files. The [original participant files](docs/consultant-trial/Consultant/) are also in this repository. The [facilitator notes](docs/consultant-trial/README.md) cover a 12-minute demonstration, the observation log and evidence checks. Keep the facilitator materials separate from the participant’s exercise.
+For an independent attempt, give the participant the Redwood Road exercise ZIP from the launch kit’s 04 Participant folder. The [original exercise ZIP](output/MapNow-Consultant-Exercise.zip) remains available for reproducibility. Extract it locally before choosing individual files. The [original participant files](docs/consultant-trial/Consultant/) are also in this repository. The [facilitator notes](docs/consultant-trial/README.md) cover a 12-minute demonstration, the observation log and evidence checks. Keep the facilitator materials separate from the participant’s exercise.
 
 ## Start locally
 
@@ -33,11 +33,11 @@ Open [MapNow](http://127.0.0.1:5173) or [Test Studio](http://127.0.0.1:5173/test
 
 ## Try the meeting workflow
 
-1. Open **Example Road**. Check the site and choose **Generate 5 drafts**. Download the ZIP from Drafts and inspect the page size and map scale.
+1. Open **Redwood Road**. Check the site and choose **Generate 5 drafts**. Download the ZIP from Drafts and inspect the page size and map scale.
 2. Return to **Map**, choose **Revision B**, generate the revised set and download its ZIP. Open **Compare** and check the report extract. Each footprint covers 2.40 ha, with 2.10 ha shared. All of the 0.24 ha increase in overlap is in the Degraded class.
 3. Choose **Revision C**. Inspect the hatched 0.19 ha gap. Acknowledge the omission to generate four drafts. Open F05 to request ecological review. The incomplete bundle contains an omission index and a blank overlap cell. In **Reviews**, respond, return for rerun and prepare a new set. Reopen **View evidence** to see the original C hold.
 4. Open **Test Studio** for independent, guided or automatic runs. S02 covers the revised design and S03 the gap. Each new run creates a separate test project. Reset clears the current view. Prior evidence remains local.
-5. Choose **MapNow → New project** for fictional address search, drawing, upload or a fresh example. Search for `10 Example Road`. For a complete file-based example, choose Upload and select `test-kit/fixtures/MN00/MN00.gpkg` in an empty project. Confirm the site on the map. Only a byte-identical test package can acquire the kit's predefined inventory status.
+5. Choose **MapNow → New project** for fictional address search, drawing, upload or a fresh example. Search for `10 Redwood Road`. For a complete file-based example, choose Upload and select `test-kit/fixtures/MN00/MN00.gpkg` in an empty project. Confirm the site on the map. Only a byte-identical test package can acquire the kit's predefined inventory status.
 
 ## Verify
 

@@ -15,7 +15,7 @@ const server = originOverride ? null : app.listen(0, '127.0.0.1')
 if (server) await once(server, 'listening')
 const origin = originOverride || 'http://127.0.0.1:' + server.address().port
 const engine = process.env.MAPNOW_ENGINE || 'chromium'
-const file = '/story/MapNow-Example-Road.mp4'
+const file = '/story/MapNow-Redwood-Road.mp4'
 const folder = (process.env.MAPNOW_REVIEW_DIR || 'tmp/site-review') + '/story-' + engine
 await mkdir(folder, { recursive: true })
 const browser = await { chromium, firefox, webkit }[engine].launch({
@@ -217,7 +217,9 @@ try {
   )
   await open('/')
   await open('/watch#review')
-  await page.getByRole('button', { name: 'Play from 3:00 · Resolve a survey gap' }).waitFor()
+  const review = film.chapters.find((c) => c.id === 'review')
+  const time = Math.floor(review.start / 60) + ':' + String(Math.floor(review.start % 60)).padStart(2, '0')
+  await page.getByRole('button', { name: 'Play from ' + time + ' · ' + review.title }).waitFor()
   await snap('linked')
   await page.locator('.start-film').click()
   await playing(film.chapters.find((c) => c.id === 'review').start)

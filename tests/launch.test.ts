@@ -16,7 +16,7 @@ const env = {
 test('On-demand sections match every chapter and only request the same-origin film', () => {
   const data = readFileSync('apps/site/public/story/' + stream.name)
   const id = createHash('sha256').update(data).digest('hex').slice(0, 10)
-  assert.equal(stream.name, 'Example-Road-' + id + '.mp4')
+  assert.equal(stream.name, 'Redwood-Road-' + id + '.mp4')
   assert.equal(data.length, stream.bytes)
   const parts = stream.segments
   assert.equal(parts[0][0], 0)
@@ -75,21 +75,23 @@ test('Both landing pages explain routine work, specialist decisions and the limi
     const problems = html.slice(html.indexOf('id="workflow"'), html.indexOf('id="specialists"'))
     const roles = html.slice(html.indexOf('id="specialists"'), html.indexOf('id="questions"'))
     assert.match(intro, /environmental consultants/i)
-    assert.match(intro, /<h1>.*routine.*in minutes.*<\/h1>/i)
+    assert.match(intro, /<h1>Generate maps.*in minutes.*<\/h1>/i)
     assert.match(intro, /in-house/i)
     assert.match(intro, /lead times/i)
     assert.match(intro, /save on repeat drafting/i)
     assert.equal((intro.match(/href="\/watch" data-film/g) || []).length, 1)
     assert.doesNotMatch(
       html,
-      /<video|data-rev=|data-play=|class="chooser"|walkthrough\.mp4|Example Road/,
+      /<video|data-rev=|data-play=|class="chooser"|walkthrough\.mp4|Example Road|Smith Street|Sample Avenue|Maya’s project/,
     )
-    assert.match(html, /4\.64 seconds/)
+    assert.match(html, /18\.25 seconds/)
     assert.match(html, /professional review take additional time/)
     assert.match(html, /haven’t measured customer turnaround or savings/)
     assert.match(intro, /draft maps/i)
     assert.match(intro, /fictional/i)
-    assert.match(problems, /queue/i)
+    assert.match(intro, /automates routine cartography/i)
+    assert.match(problems, /keep mapping off the critical path/i)
+    assert.match(problems, /sets the scale, draws the layers and adds labels and a legend/i)
     assert.match(problems, /affected sheets/i)
     assert.match(problems, /report extract/i)
     assert.match(roles, /cartographer.*complex maps/i)
@@ -102,8 +104,8 @@ test('The standalone story starts with business value, follows one site and pres
   const watch = storyContent(readFileSync('apps/site/watch.html', 'utf8'))
   const practice = readFileSync('apps/site/practice.html', 'utf8')
   const media = (ext: string) =>
-    readFileSync('apps/site/public/story/MapNow-Example-Road.' + ext, 'utf8')
-  assert.equal(film.seconds, 245.12)
+    readFileSync('apps/site/public/story/MapNow-Redwood-Road.' + ext, 'utf8')
+  assert.equal(film.seconds, 261.56)
   assert.deepEqual(
     film.chapters.map((c) => c.id),
     [
@@ -121,16 +123,19 @@ test('The standalone story starts with business value, follows one site and pres
     ],
   )
   assert.match(film.chapters[0].lines.join(' '), /in minutes.*lead times.*save money/i)
-  assert.match(film.chapters[1].lines.join(' '), /fictional subdivision on Example Road/)
+  assert.match(film.chapters[0].lines.join(' '), /automates the drafting.*off the critical path/i)
+  assert.doesNotMatch(JSON.stringify(film), /Example Road|Sample Avenue|overdue|due on Friday/i)
+  assert.match(JSON.stringify(film), /Redwood Road and Smith Street/)
+  assert.match(film.chapters[1].lines.join(' '), /fictional subdivision on Redwood Road/)
   assert.match(watch, /AI-generated imagery/)
-  assert.match(watch, /4:05/)
+  assert.match(watch, /4:22/)
   assert.doesNotMatch(watch, /\/films\b|map-library|\/tour\/|coterra|supabase\.co/i)
   const transcript = media('txt')
   const cues = media('vtt')
     .trim()
     .split(/\r?\n\r?\n/)
     .slice(1)
-  assert.equal(cues.length, 69)
+  assert.equal(cues.length, 74)
   assert.equal(
     cues.map((c) => c.split(/\r?\n/).slice(1).join(' ')).join(' '),
     film.chapters.flatMap((c) => c.lines).join(' '),

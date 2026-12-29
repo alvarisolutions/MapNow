@@ -47,6 +47,23 @@ async function verifyAsset(name, local) {
 }
 
 const files = await inspectPublic(directory, connected)
+// Old bookmarks, downloaded guides and forwarded links must still land on this set.
+const config = JSON.parse(await readFile(join(directory, '..', 'vercel.json'), 'utf8'))
+const legacy = config.redirects.filter(({ source }) => source.includes('Example-Road'))
+assert.equal(legacy.length, 5)
+for (const { source, destination } of legacy) {
+  assert.ok(destination.includes('Redwood-Road') && files.includes(destination.slice(1)))
+  const redirect = await request(source)
+  await redirect.body?.cancel()
+  assert.equal(redirect.status, 308, source)
+  assert.equal(new URL(redirect.headers.get('location'), origin).href, origin + destination)
+  // Follow only the known local destination. Do not re-download entire films.
+  const movie = destination.endsWith('.mp4')
+  const next = await request(destination, movie ? { headers: { Range: 'bytes=0-255' } } : {})
+  const local = await readFile(join(directory, destination.slice(1)))
+  assert.equal(next.status, movie ? 206 : 200)
+  assert.deepEqual(Buffer.from(await next.arrayBuffer()), movie ? local.subarray(0, 256) : local)
+}
 for (const name of files) {
   const local = await readFile(join(directory, name))
   const response = await verifyAsset(name, local)
@@ -77,7 +94,7 @@ for (const name of files) {
       assert.doesNotMatch(policy, /unsafe-inline|\.supabase\.co/)
     }
   }
-  if (name === 'story/MapNow-Example-Road.mp4' || name === 'story/' + stream.name) {
+  if (name === 'story/MapNow-Redwood-Road.mp4' || name === 'story/' + stream.name) {
     assert.match(response.headers.get('content-type') || '', /video\/mp4/)
     for (const at of [0, Math.floor(local.length / 2), local.length - 1024]) {
       const range = await request('/' + name, { headers: { Range: 'bytes=' + at + '-' + (at + 1023) } })
@@ -101,9 +118,9 @@ for (const name of files) {
     for (const res of [clean, response]) {
       assert.match(res.headers.get('x-robots-tag') || '', /noindex, nofollow/)
       const policy = res.headers.get('content-security-policy') || ''
-      assert.match(policy, /media-src 'self'/)
+      assert.match(policy, /media-src 'self' blob:;/)
       assert.match(policy, /frame-src 'none'/)
-      assert.match(policy, /connect-src 'none'/)
+      assert.match(policy, /connect-src 'self';/)
       assert.doesNotMatch(policy, /unsafe-inline|\.supabase\.co/)
     }
   }
@@ -176,6 +193,19 @@ for (const path of [
   '/MapNow-Pilot-Costs.xlsx',
   '/MapNow-Launch-Kit.zip',
   '/MapNow-Invited-Start.pdf',
+  '/MapNow-Redwood-Release.zip',
+  '/MapNow-Redwood-Road-B.zip',
+  '/MapNow-Redwood-Road-B-A4.zip',
+  '/MapNow-Redwood-Road-B-A4.pdf',
+  '/MapNow-Print-Review.pdf',
+  '/MapNow-Redwood-Exercise.zip',
+  '/MapNow-Redwood-Road-GIS.zip',
+  '/MapNow-Windows-Training.zip',
+  '/MapNow-Narration.zip',
+  '/MapNow-Voiceover.zip',
+  '/MapNow-Source-Index.csv',
+  '/docs/sales/films/backup-redwood.py',
+  '/docs/sales/films/tour-stream.py',
   '/docs/launch/new-member.sql',
   '/docs/research/coterra-mapping/catalogue.json',
   '/docs/research/coterra-mapping/README.md',

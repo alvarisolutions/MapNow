@@ -1,7 +1,10 @@
 // File-safe product tour. A deep link selects a chapter without playing until the viewer asks.
-;(() => {
+export function setupTour(clipLabel, openTour) {
   const find = (s) => document.querySelector(s)
   const video = find('video')
+  const original = video.getAttribute('src')
+  let stream
+  let lastTime = 0
   const jumps = Array.from(document.querySelectorAll('.jump'))
   const start = find('.start')
   const share = find('.share')
@@ -34,7 +37,7 @@
     find('#current').textContent = link.dataset.label
     find('#summary').textContent = link.dataset.description
     clip.setAttribute('href', './tour/' + link.dataset.file + '.mp4')
-    clip.setAttribute('aria-label', '{{clipLabel}}, ' + link.querySelector('.topic').textContent)
+    clip.setAttribute('aria-label', clipLabel + ', ' + link.querySelector('.topic').textContent)
     shortFilm.href = clip.href
     copy.hidden = true
     if (!playing) {
@@ -46,6 +49,7 @@
   function identify() {
     if (!playing || pending != null || video.seeking) return
     const now = video.currentTime
+    lastTime = now
     const at = jumps.findLast((link) => Number(link.dataset.seconds) <= now + 0.015) || jumps[0]
     display(at)
   }
@@ -53,12 +57,13 @@
     clearWait()
     retried = false
     display(link)
-    pending = Number(link.dataset.seconds)
+    lastTime = pending = Number(link.dataset.seconds)
     start.hidden = true
     video.controls = true
     playing = true
     if (video.readyState >= 1) seek()
     play()
+    stream?.fill()
     if (focusVideo) video.focus({ preventScroll: true })
   }
   function play() {
@@ -88,11 +93,26 @@
     if (help.contains(document.activeElement)) video.focus({ preventScroll: true })
     help.hidden = true
   }
+  // Preserve the selected chapter when a browser cannot load a bounded
+  // request. The full, directly playable MP4 and individual clips remain
+  // available even if a CDN ignores Range or MediaSource rejects a buffer.
+  function useOriginal() {
+    if (!stream) return
+    const resume = !video.paused || (playing && video.error)
+    pending = pending ?? (video.error ? lastTime : video.currentTime)
+    stream.stop()
+    stream = undefined
+    clearWait()
+    video.src = original
+    video.load()
+    if (resume) play()
+  }
   function retry() {
     pending = pending ?? video.currentTime
     retried = true
     clearWait()
     video.poster = './tour/' + active.dataset.slug + '.webp'
+    if (stream) return useOriginal()
     video.load()
     play()
   }
@@ -113,6 +133,7 @@
   }
   function failed() {
     if (!video.error) return
+    if (stream) return useOriginal()
     clearWait()
     find('.failure').hidden = false
     start.hidden = true
@@ -173,9 +194,13 @@
   })
   start.addEventListener('click', () => select(active, true))
   display(locationLink())
+  // Build the timeline from the embedded header while paused. A first
+  // chapter click can then seek without requesting the rest of the tour.
+  stream = openTour?.(video, () => pending ?? video.currentTime, useOriginal)
+  video.preload = 'metadata'
   share.hidden = false
   if (!video.error) {
     video.controls = false
     start.hidden = false
   } else failed()
-})()
+}

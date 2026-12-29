@@ -1,4 +1,5 @@
 // Capture the real rendered interface for the guides. The film build owns social.png.
+import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import express from 'express'
 import { mkdir } from 'node:fs/promises'
@@ -28,7 +29,13 @@ try {
   })
   for (const rev of ['B', 'C', 'A']) {
     await page.locator('[data-rev=' + rev + ']').click()
-    await page.locator('.field').screenshot({ path: 'tmp/press/' + rev + '.png' })
+    const extent = await page.locator('.outline rect').evaluate((rect) => {
+      const m = rect.ownerSVGElement.getScreenCTM().inverse().multiply(rect.getScreenCTM())
+      const { x, y, width, height } = rect.getBBox()
+      return [m.e + x, m.f + y, width, height].map((n) => Math.round(n * 100) / 100)
+    })
+    assert.deepEqual(extent, [{ A: 90, B: 120, C: 150 }[rev], 140, 240, 100])
+    await page.locator('.field').screenshot({ path: 'tmp/press/' + rev + '.png', animations: 'disabled' })
   }
 } finally {
   await browser.close()

@@ -15,12 +15,12 @@ function clock(seconds: number) {
 // final edit. The website never needs to call a third-party player or service.
 export function storyContent(markup: string) {
   const html = markup
-    .replaceAll('{{RUNTIME}}', clock(film.seconds))
+    .replaceAll('{{RUNTIME}}', clock(Math.round(film.seconds)))
     .replaceAll('{{SECONDS}}', String(film.seconds))
   if (!html.includes('{{STORY_CHAPTERS}}')) return html
   const anchors = film.chapters.map(
     ({ id, start, title }) =>
-      '<li><a href="/story/MapNow-Example-Road.mp4#t=' +
+      '<li><a href="/story/MapNow-Redwood-Road.mp4#t=' +
       start +
       '" data-section="' +
       escapeText(id) +

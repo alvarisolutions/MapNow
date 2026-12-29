@@ -17,7 +17,7 @@ export async function exercisePilot(db: Broker) {
   }
   await assert.rejects(call('/projects', { caseId: 'CUSTOM' }))
   await assert.rejects(call('/projects', { caseId: 'MN00', layers: {} }))
-  const sample: Project = await call('/projects', { caseId: 'MN00', name: 'Example Road' })
+  const sample: Project = await call('/projects', { caseId: 'MN00', name: 'Redwood Road' })
   const route = '/p/' + sample.id
   const get = (): Promise<Project> => call(route)
   await assert.rejects(call(route + '/upload', { data: 'unsupported' }))

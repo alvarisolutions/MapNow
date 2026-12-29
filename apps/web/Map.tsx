@@ -24,6 +24,7 @@ import {
   type Feature,
 } from '../../packages/contracts'
 import { palette, visible, titleCase, colors } from '../../packages/contracts/layers'
+import { mapIllustration, mapName, lotSketch, redwood } from '../../packages/contracts/redwood'
 import { Basemap } from './Basemap'
 export type Camera = { x: number; y: number; z: number }
 type Props = {
@@ -142,8 +143,10 @@ export function MapCanvas({
     0,
   )
   const bar = [5000, 2000, 1000, 500, 200, 100, 50, 25, 10, 5, 2, 1].find((n) => n * scale < 115) || 1
-  const [bx, by] = pos([390150, 6460080])
-  const schematic = p.caseId === 'MN00' && opacity.context !== 0
+  const plate = mapIllustration(p)
+  const [bx, by] = pos([plate?.e ?? redwood.e, plate?.n ?? redwood.n])
+  const aerial = plate && opacity.context !== 0
+  const sketch = lotSketch(p, plan)
   return (
     <div className={'canvas ' + (compact ? 'compact' : '')}>
       <svg
@@ -239,9 +242,9 @@ export function MapCanvas({
             </pattern>
           ))}
         </defs>
-        {schematic ? (
+        {aerial ? (
           <g transform={`translate(${bx} ${by}) scale(${scale})`} opacity={opacity.context ?? 1}>
-            <Basemap />
+            <Basemap asset={plate.asset} />
           </g>
         ) : (
           <rect width={w} height={h} fill={'url(#' + uid + 'grid)'} />
@@ -261,7 +264,7 @@ export function MapCanvas({
               const sw = isBoundary
                 ? 2.9
                 : isRoad
-                  ? Math.max(4, scale * 11)
+                  ? Math.max(3.3, scale * 7.5)
                   : k === 'drainage'
                     ? 2.6
                     : 1.2
@@ -276,7 +279,7 @@ export function MapCanvas({
                       fill="none"
                       stroke={isRoad ? '#c6cabd' : '#fff'}
                       strokeWidth={sw + 2.3}
-                      opacity=".92"
+                      opacity={isRoad && aerial ? 0.28 : 0.92}
                     />
                   )}
                   <path
@@ -284,6 +287,7 @@ export function MapCanvas({
                     fillRule="evenodd"
                     strokeLinejoin="round"
                     stroke={stroke}
+                    strokeOpacity={isRoad && aerial ? 0.32 : 1}
                     strokeWidth={sw}
                     strokeDasharray={dash || (k === 'parcels' ? '4 3' : undefined)}
                     fill={
@@ -302,14 +306,26 @@ export function MapCanvas({
                           : 'visiblePainted'
                     }
                   />
-                  {isRoad && f.properties.label && scale > 0.72 && (
+                  {k === 'works' && i === 0 && !compact && !overlay && !!sketch.length && (
+                    <path
+                      d={path({ type: 'MultiLineString', coordinates: sketch })}
+                      fill="none"
+                      stroke="#34332d"
+                      strokeWidth={0.95}
+                      opacity={0.74}
+                      pointerEvents="none"
+                    >
+                      <title>Illustrative lot layout · excluded from calculations</title>
+                    </path>
+                  )}
+                  {isRoad && f.properties.label && scale > 0.59 && (
                     <text
                       className="roadText"
                       textAnchor="middle"
                       transform={`translate(${(x + x1) / 2} ${(y + y1) / 2}) rotate(${vertical ? -90 : 0})`}
                       dy="4"
                     >
-                      {f.properties.label}
+                      {mapName(p.caseId, f.properties.label)}
                     </text>
                   )}
                 </g>
@@ -467,7 +483,7 @@ export function MapCanvas({
             .filter(([, v]) => v != null)
             .map(([k, v]) => (
               <div key={k}>
-                {titleCase(k)} · {String(v)}
+                {titleCase(k)} · {k === 'label' ? mapName(p.caseId, String(v)) : String(v)}
               </div>
             ))}
         </div>
@@ -482,7 +498,13 @@ export function MapCanvas({
             EPSG:{p.srid}
           </span>
         )}
-        <span>Synthetic {p.caseId} · MapNow</span>
+        <span>
+          {aerial
+            ? compact
+              ? 'Fictional AI aerial'
+              : 'Fictional site · AI aerial'
+            : 'Synthetic ' + p.caseId + ' · MapNow'}
+        </span>
       </div>
       {children}
     </div>

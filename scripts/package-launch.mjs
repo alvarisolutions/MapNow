@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { PDFDocument } from 'pdf-lib'
 import { zipSync, unzipSync } from 'fflate'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
@@ -12,7 +13,7 @@ const share = {
   'MapNow-Overview.pdf': 'apps/site/public/MapNow-Overview.pdf',
   'MapNow-Video-Guide.pdf': 'output/pdf/MapNow-Video-Guide.pdf',
   'MapNow-Demo.pdf': 'output/internal/MapNow-Demo.pdf',
-  'Example-Road-B.pdf': 'apps/site/public/example/Example-Road-B.pdf',
+  'Redwood-Road-B.pdf': 'apps/site/public/example/Redwood-Road-B.pdf',
   'MapNow-Training.mp4': 'apps/site/public/walkthrough.mp4',
   'MapNow-Training.srt': 'output/video/MapNow-Training.srt',
   'MapNow-Training.vtt': 'apps/site/public/walkthrough.vtt',
@@ -33,9 +34,10 @@ const files = {
   '03 Training/MapNow-Training-Guide.pdf': 'output/pdf/MapNow-Training-Guide.pdf',
   '03 Training/Windows instructions.txt': 'docs/launch/windows.txt',
   '03 Training/MN00_S2.gpkg': 'docs/training/inputs/MN00_S2.gpkg',
-  '03 Training/MapNow-Example-Road-GIS.zip': 'output/internal/MapNow-Example-Road-GIS.zip',
+  '03 Training/MapNow-Redwood-Road-GIS.zip': 'output/internal/MapNow-Redwood-Road-GIS.zip',
   '03 Training/Survey exercise.txt': 'docs/training/inputs/README.md',
-  '04 Participant/MapNow-Consultant-Exercise.zip': 'output/MapNow-Consultant-Exercise.zip',
+  '04 Participant/MapNow-Consultant-Exercise.zip': 'output/internal/MapNow-Redwood-Exercise.zip',
+  '05 Facilitator/MapNow-Print-Review.pdf': 'output/internal/MapNow-Print-Review.pdf',
   '05 Facilitator/Trial procedure.txt': 'docs/consultant-trial/README.md',
   '05 Facilitator/Facilitator_Key.pdf': 'docs/consultant-trial/Facilitator/Facilitator_Key.pdf',
   '05 Facilitator/Observation_log.csv': 'docs/consultant-trial/Facilitator/Observation_log.csv',
@@ -63,6 +65,22 @@ for (const [relative, source] of Object.entries(files)) {
       .replace(/\r?\n/g, '\r\n')
     bytes = Buffer.from(plain, 'utf8')
   }
+  if (relative.endsWith('MapNow-Print-Review.pdf')) {
+    const doc = await PDFDocument.load(bytes)
+    const form = doc.getForm()
+    assert.equal(form.getFields().length, 24)
+    for (const field of form.getFields()) {
+      const id = field.getName()
+      if (id.endsWith('_result'))
+        assert.deepEqual(form.getDropdown(id).getSelected(), ['Unchecked'], 'Keep reviews private')
+      else assert.ok(!form.getTextField(id).getText(), 'Keep completed reviews out of the kit')
+    }
+    // A reviewer might have filled the local copy before saving it elsewhere.
+    const previous = await readFile(resolve(folder, relative)).catch((err) => {
+      if (err.code !== 'ENOENT') throw err
+    })
+    if (previous) assert.equal(hash(previous), hash(bytes), 'Preserve the previous print record first')
+  }
   if (relative.endsWith('MapNow-Pilot-Costs.xlsx')) {
     // A facilitator might have edited the local workbook. Accept the reviewed blank file only.
     assert.equal(
@@ -88,7 +106,7 @@ for (const [relative, source] of Object.entries(files)) {
   const content = [
     bytes,
     {
-      mtime: new Date(2026, 11, 28),
+      mtime: new Date(2026, 11, 29),
       level: /\.(pdf|pptx|xlsx|mp4|zip|webp|woff2)$/.test(relative) ? 0 : 6,
     },
   ]

@@ -9,6 +9,8 @@
 /output/films/
 /docs/sales/films/
 /docs/sales/build.py
+/docs/sales/print_review.py
+/docs/sales/trial_edition.py
 /docs/sales/meeting/
 /output/video/*.mp4
 __pycache__/

@@ -1,13 +1,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { Resvg } from '@resvg/resvg-js'
-import { mapMark } from '../../packages/brand/mark'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFDict, PDFName, PDFRef } from 'pdf-lib'
+import { draw, titleFor, sheetProfile } from './sheet'
+export { scaleFor, sheetProfile } from './sheet'
+import { mapIllustration, lotSketch } from '../../packages/contracts/redwood'
 import { zipSync, strToU8 } from 'fflate'
 import {
   bundleName,
-  bounds,
-  figures,
-  hectares,
   holds,
   date,
   sameSurvey,
@@ -17,43 +15,12 @@ import {
   type Figure,
   type Project,
   type Plan,
-  type Point,
   type Run,
-  type Shape,
 } from '../../packages/contracts'
 import build from '../../package.json'
 import catalogue from '../../test-kit/fixtures/catalogue.json'
-import { colors, palette, titleCase, visible, figureKeys } from '../../packages/contracts/layers'
+import { figureKeys } from '../../packages/contracts/layers'
 import { pathFor, check, hash } from './data'
-import { requestWorkspace } from './db'
-const xml = (s: any) =>
-  String(s)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-const scales = [1000, 2000, 2500, 5000, 6000, 7500, 10000, 15000, 20000, 25000, 50000]
-function frame(p: Project, plan: Plan, id: Figure) {
-  const style = plan.layouts[id] || {}
-  let [w, h] = style.paper === 'A4' ? [297, 210] : [420, 297]
-  if (style.portrait) [w, h] = [h, w]
-  const x = style.legend === 'left' ? 81 : 10,
-    y = 25,
-    width = w - 91,
-    height = h - 59
-  const l = visible(p, plan)
-  const required = figureKeys[id].filter(
-    (k) => !['roads', 'parcels', 'wetlands', 'drainage'].includes(k),
-  )
-  const [west, south, east, north] = bounds(required.flatMap((k) => (l[k] || []).map((f) => f.geometry)))
-  const padding = id === 'F01' ? 1.8 : 1.12
-  const min = padding * 1000 * Math.max((east - west) / width, (north - south) / height)
-  const scale = scales.find((v) => v >= min && (!style.scale || v === style.scale))
-  return { w, h, x, y, width, height, scale, style, centre: [(west + east) / 2, (south + north) / 2] }
-}
-export function scaleFor(p: Project, plan: Plan, id: Figure) {
-  return frame(p, plan, id).scale
-}
 function bindings(p: Project, plan: Plan) {
   // Older local samples predate the verifiedFixture field. Their source has the kit's relative path.
   const path = catalogue.cases.find((c) => c.id === p.caseId)?.source
@@ -72,169 +39,22 @@ const sourceDate = (s: Source) =>
   s.info.sourceDate ||
   s.info.replacement?.sourceDate ||
   (s.info.verifiedFixture ? catalogue.fixtureDate : s.date)
-const titleFor = (p: Project, plan: Plan, id: Figure) =>
-  plan.layouts[id]?.title || (id === 'F03' && p.srid === 28349 ? 'Drainage' : figures[id])
-function draw(p: Project, r: Run, id: Figure, sources: ReturnType<typeof bindings>) {
-  const { w, h, x, y, width, height, scale, style, centre } = frame(p, r.plan, id)
-  check(scale, 'Invalid scale')
-  const legend = style.legend === 'left' ? 11 : w - 74
-  const project = ([a, b]: Point) => [
-    x + width / 2 + ((a - centre[0]) * 1000) / scale,
-    y + height / 2 - ((b - centre[1]) * 1000) / scale,
-  ]
-  const path = (g: Shape) => {
-    const line = (pts: Point[]) =>
-      pts.length ? 'M' + pts.map((pt) => project(pt).join(',')).join(' L') : ''
-    const poly = (rings: Point[][]) => rings.map((ring) => line(ring) + ' Z').join(' ')
-    return g.type === 'Polygon'
-      ? poly(g.coordinates)
-      : g.type === 'MultiPolygon'
-        ? g.coordinates.map(poly).join(' ')
-        : g.type === 'MultiLineString'
-          ? g.coordinates.map(line).join(' ')
-          : line(g.coordinates)
-  }
-  const title = titleFor(p, r.plan, id)
-  const label = (a: number, b: number, s: string, size = 3.4, bold = false, fill = '#183f34') =>
-    `<text x="${a}" y="${b}" font-size="${size}" font-weight="${bold ? 700 : 400}" fill="${fill}">${xml(s)}</text>`
-  const l = visible(p, r.plan, r)
-  const legendRows = new Map<string, string>()
-  let ink = '',
-    annotations = ''
-  for (const k of figureKeys[id])
-    for (const f of l[k] || []) {
-      const [name, stroke, base, dash] = palette[k]
-      const cls = f.properties.class_code,
-        fill = k === 'overlap' ? 'url(#native)' : k === 'works' ? 'url(#works)' : colors[cls] || base
-      const d = path(f.geometry)
-      if (!d) continue
-      const line = k === 'roads' ? '#93998d' : stroke
-      ink += `<path d="${d}" stroke="${line}" stroke-width="${k === 'site' || k === 'works' ? 1.05 : k === 'roads' ? 2 : 0.52}" stroke-dasharray="${dash || 'none'}" fill-rule="evenodd" fill="${fill}" fill-opacity="${k === 'works' ? 0.75 : 0.89}"/>`
-      legendRows.set(
-        cls
-          ? titleCase(cls) + (k === 'vegetation' && f.properties.is_native === 0 ? ' (non-native)' : '')
-          : name,
-        ['roads', 'drainage', 'survey_extent'].includes(k)
-          ? `<path d="M0 2h7" stroke="${line}" stroke-width="${k === 'roads' ? 1.7 : 0.7}" stroke-dasharray="${dash ? '2 1' : 'none'}"/>`
-          : `<rect width="7" height="4" stroke="${line}" stroke-dasharray="${dash ? '2 1' : 'none'}" stroke-width=".5" fill="${fill}"/>`,
-      )
-      if (id === 'F01' && ['parcels', 'roads'].includes(k) && f.properties.label) {
-        const [a, b, c, d] = bounds([f.geometry])
-        let [px, py] = project([(a + c) / 2, (b + d) / 2])
-        const vertical = d - b > 2 * (c - a)
-        px = Math.max(x + 6, Math.min(px, x + width - 6))
-        py = Math.max(y + 7, Math.min(py, y + height - 7))
-        if (k === 'roads') {
-          if (vertical) px -= 2.4
-          else py += 3.7
-        }
-        annotations += `<g transform="translate(${px} ${py}) rotate(${vertical ? -90 : 0})" text-anchor="middle">${label(0, 1.1, f.properties.label, 3.2, true)}</g>`
-      }
-    }
-  const bar = [1000, 500, 200, 100, 50, 25, 10].find((v) => (v * 1000) / scale <= width * 0.28)!
-  const bw = (bar * 1000) / scale
-  const legendItems = [...legendRows]
-    .map(
-      ([key, icon], i) =>
-        `<g transform="translate(${legend} ${41 + i * 8})">${icon}${label(10, 3.3, key, 3.1)}</g>`,
-    )
-    .join('')
-  const end = 44 + legendRows.size * 8
-  let notes = ''
-  if (id === 'F05') {
-    notes =
-      label(legend, end + 5, 'Evaluated footprint', 3.2, true) +
-      label(legend, end + 11, hectares(r.areas.evaluatedM2)) +
-      label(
-        legend,
-        end + 21,
-        r.status === 'verified_zero' ? 'Potential overlap · verified zero' : 'Potential overlap',
-        3.2,
-        true,
-      ) +
-      label(legend, end + 28, hectares(r.areas.overlapM2), 4.8, true)
-    Object.entries(r.areas.classes || {}).forEach(
-      ([k, v], i) => (notes += label(legend, end + 36 + i * 5, titleCase(k) + '   ' + hectares(v), 3)),
-    )
-  }
-  if (id === 'F03' && r.plan.provider === 'complete_empty')
-    notes =
-      label(legend, end + 6, 'Complete test coverage', 3.1) +
-      label(legend, end + 12, 'No mapped wetlands returned', 3)
-  if (id === 'F01') {
-    notes =
-      label(legend, end + 7, 'Locality · schematic', 3.6, true) +
-      `<svg x="${legend}" y="${end + 11}" width="60" height="42" viewBox="${x - width} ${y - height} ${width * 3} ${height * 3}"><rect x="-500" y="-500" width="2000" height="2000" fill="#ebf0e5"/>${ink}<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="none" stroke="#bd532c" stroke-width="6"/></svg>`
-  }
-  const works = ['F02', 'F05'].includes(id)
-  const hasSurvey = id === 'F04' || id === 'F05'
-  const seq = String(p.runs.length + 1).padStart(3, '0')
-  const sheetLabel = [
-    p.code,
-    id,
-    ...(works ? ['Design ' + r.plan.revision] : []),
-    'Sheet ' + seq,
-    'Generated ' + date(r.date),
-  ].join('  /  ')
-  const credits = [
+function credits(p: Project, id: Figure, sources: ReturnType<typeof bindings>) {
+  const works = figureKeys[id].includes('works')
+  const survey = figureKeys[id].includes('survey_extent')
+  return [
     'Synthetic ' + p.caseId,
     sources.kit ? 'Source ' + date(sourceDate(sources.kit)) : 'Concept drawing',
     ...(works && sources.works && sources.works !== sources.kit
       ? ['Works ' + date(sourceDate(sources.works))]
       : []),
-    ...(hasSurvey
-      ? [
-          'Survey ' +
-            surveyName(r.plan) +
-            (sources.survey && sources.survey !== sources.kit
-              ? ' ' + date(sourceDate(sources.survey))
-              : ''),
-        ]
+    ...(survey && sources.survey && sources.survey !== sources.kit
+      ? ['Survey ' + date(sourceDate(sources.survey))]
       : []),
-    'Test use only.',
-  ].join(' · ')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial, DejaVu Sans, sans-serif">
- <defs>
- <pattern id="native" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(43)"><path d="M.5 0v3.5" stroke="#165c3b" stroke-width=".72"/></pattern>
- <pattern id="works" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-42)"><rect width="5" height="5" fill="#fdb788" fill-opacity=".28"/><path d="M.5 0v5" stroke="#c45725" stroke-width=".45"/></pattern>
- </defs>
- <rect width="${w}" height="${h}" fill="white"/>
- <rect x="10" y="6" width="${w - 20}" height=".8" fill="#116747"/>
- <rect x="${legend - 3}" y="25" width="67" height="${height}" fill="#f5f8f6"/>
- <rect x="${legend - 3}" y="25" width="67" height=".55" fill="#116747"/>
- <rect x="10" y="${h - 30}" width="${w - 20}" height=".35" fill="#9aaca3"/>
- <g transform="translate(${w - 53} ${h - 23.75}) scale(.14)">${mapMark()}</g>
- ${label(w - 41.8, h - 16, 'MapNow', 7, true, '#082f2d')}${label(w - 52.6, h - 10, 'SYNTHETIC TEST', 3.2, true, '#9b4025')}${label(10, 16, id + '   ' + title, Math.min(6, ((w - 103) / (title.length + 6)) * 1.65), true)}
- ${label(w - 87, 15, 'INTERNAL DRAFT', 5, true, '#9b4025')}
- <clipPath id="frame"><rect x="${x}" y="${y}" width="${width}" height="${height}"/></clipPath>
- <rect x="${x}" y="${y}" width="${width}" height="${height}" stroke="#9aaca3" stroke-width=".4" fill="#f2f5ef"/>
- <g clip-path="url(#frame)">${ink}${annotations}</g>
- ${label(legend, 34, 'Map key', 4.6, true)}${legendItems}${notes}
- <g transform="translate(${x + width - 12} 36)">${label(-1.4, 0, 'N', 4, true)}<path d="M0 2 L4 16 0 13 -4 16Z" fill="#163d32"/></g>
- <g transform="translate(${x + 5} ${y + height - 9})"><rect width="${bw}" height="2" fill="#193d31"/><rect x="${bw / 2}" width="${bw / 2}" height="2" stroke="#193d31" stroke-width=".3" fill="white"/>${label(0, -2, '0')}${label(bw - 6, -2, bar + ' m')}</g>
- ${label(10, h - 24, sheetLabel, Math.min(3.6, (1.65 * (w - 65)) / sheetLabel.length), true)}
- ${label(10, h - 17, '1:' + scale.toLocaleString('en-AU') + ' at ' + (style.paper || 'A3') + '   ·   ' + (p.srid === 7850 ? 'GDA2020 / MGA 50' : 'GDA94 / MGA 49') + '   ·   EPSG:' + p.srid + '   ·   metres')}
- ${label(10, h - 10, credits, Math.min(3.1, (1.8 * (w - 65)) / credits.length))}
- </svg>`
-  const pilotFonts = requestWorkspace.getStore() && process.env.MAPNOW_PILOT_FONTS
-  const png = new Resvg(
-    pilotFonts ? svg.replace('Arial, DejaVu Sans, sans-serif', 'Inter, sans-serif') : svg,
-    {
-      fitTo: { mode: 'width', value: Math.round((w * 150) / 25.4) },
-      font: pilotFonts
-        ? {
-            defaultFontFamily: 'Inter',
-            loadSystemFonts: false,
-            fontFiles: [pilotFonts + '/R.ttf', pilotFonts + '/B.ttf'],
-          }
-        : { defaultFontFamily: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' },
-    },
-  )
-    .render()
-    .asPng()
-  check(png.readUInt32BE(16) > 1000, 'Insufficient image resolution')
-  return { w, h, png, scale }
+    'Test use only',
+  ]
 }
+
 type Cell = string | number | null | undefined
 function csv(rows: Cell[][]) {
   const escape = (cell: Cell) => {
@@ -322,6 +142,7 @@ function measurementTables(p: Project, r: Run, old: Run | undefined, set: number
       const reasons = []
       if (!old?.ready.includes(id)) reasons.push('No previous ready sheet')
       else {
+        if (old.profile !== sheetProfile) reasons.push('Print profile changed')
         if (old.plan.revision !== r.plan.revision && figureKeys[id].includes('works'))
           reasons.push('Works revision changed')
         if (surveyChanged && figureKeys[id].includes('survey_extent')) reasons.push('Survey changed')
@@ -414,6 +235,7 @@ export async function publish(p: Project, r: Run, old?: Run) {
   const full = await PDFDocument.create()
   const seq = String(set).padStart(3, '0')
   full.setTitle(archive.slice(0, -4))
+  let plate: PDFRef | undefined
   for (const id of r.eligible) {
     let pdf: Uint8Array, png: Uint8Array
     if (old && r.changes.reused.includes(id)) {
@@ -439,18 +261,26 @@ export async function publish(p: Project, r: Run, old?: Run) {
       r.scales[id] = old.scales[id]
       r.origins[id] = old.origins[id]
     } else {
-      const sheet = draw(p, r, id, sources)
+      const sheet = await draw(p, r, id, credits(p, id, sources))
       png = sheet.png
-      const doc = await PDFDocument.create(),
-        page = doc.addPage([(sheet.w * 72) / 25.4, (sheet.h * 72) / 25.4])
-      page.drawImage(await doc.embedPng(png), { x: 0, y: 0, ...page.getSize() })
-      pdf = await doc.save()
+      pdf = sheet.pdf
       r.scales[id] = sheet.scale
       r.origins[id] = seq
     }
     const parsed = await PDFDocument.load(pdf)
     check(parsed.getPageCount() === 1 && parsed.getPage(0).getWidth() > 500)
     const [page] = await full.copyPages(parsed, [0])
+    // Copy the shared background once per compiled PDF. Each individual
+    // PDF remains self contained. Only profile-matched sheets are reused.
+    const images = page.node.Resources()?.lookup(PDFName.of('XObject'), PDFDict)
+    const keyAerial = PDFName.of('Aerial'),
+      ref = images?.get(keyAerial)
+    if (images && ref instanceof PDFRef) {
+      if (plate && ref !== plate) {
+        images.set(keyAerial, plate)
+        full.context.delete(ref)
+      } else plate = ref
+    }
     full.addPage(page)
     const key = [p.code, r.plan.revision, seq, id, r.origins[id], 'DRAFT'].join('_')
     add(key + '.pdf', pdf)
@@ -571,7 +401,22 @@ export async function publish(p: Project, r: Run, old?: Run) {
           crs: 'EPSG:' + p.srid,
           transformations: [],
           rule,
-          profile: 'schematic-v1',
+          profile: r.profile,
+          print: { dpi: 300, text: 'Embedded Inter', geometry: 'PDF vector' },
+          illustration: mapIllustration(p)
+            ? {
+                image: 'Fictional AI aerial, orientation only',
+                sha256: mapIllustration(p)!.sha256,
+                lots:
+                  r.ready.some((id) => figureKeys[id].includes('works')) && lotSketch(p, r.plan).length
+                    ? {
+                        label: 'Illustrative subdivision only',
+                        sha256: hash(JSON.stringify(lotSketch(p, r.plan))),
+                      }
+                    : undefined,
+                usedForAnalysis: false,
+              }
+            : undefined,
           software: {
             mapnow: build.version,
             renderer: build.dependencies['@resvg/resvg-js'],

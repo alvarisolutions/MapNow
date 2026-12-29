@@ -147,7 +147,7 @@ function checkPlan(x: any) {
       plan.provider === 'available' &&
       ['A', 'B', 'C'].includes(plan.revision) &&
       plan.source === 'works_' + plan.revision.toLowerCase(),
-    'Use the supplied Example Road boundaries for this exercise.',
+    'Use the supplied Redwood Road boundaries for this exercise.',
   )
   return plan
 }
@@ -248,7 +248,7 @@ export async function pilotRequest(
           const { name, lead, code } = projectInput.parse(x)
           const sample = create(
             'MN00',
-            { name: name || 'Example Road', lead: lead || 'Pilot consultant', code },
+            { name: name || 'Redwood Road', lead: lead || 'Pilot consultant', code },
             false,
             id,
           )

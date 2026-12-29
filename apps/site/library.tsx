@@ -243,7 +243,7 @@ function Sheet({ sheet: s }: { sheet: (typeof sheets)[number] }) {
             {code && (
               <a
                 className="compare"
-                href={'/example/Example-Road-B.pdf#page=' + Number(code.slice(-1))}
+                href={'/example/Redwood-Road-B.pdf#page=' + Number(code.slice(-1))}
                 {...ext}
               >
                 <FileText />

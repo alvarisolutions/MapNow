@@ -72,8 +72,8 @@ choices.forEach((choice, i) =>
     const img = find<HTMLImageElement>('#preview')
     choices.forEach((btn) => btn.setAttribute('aria-pressed', String(choice === btn)))
     img.src = '/example/' + id + '.webp'
-    img.alt = title + ' internal draft for fictional Example Road'
-    find<HTMLAnchorElement>('.paper a').href = '/example/Example-Road-B.pdf#page=' + (i + 1)
+    img.alt = title + ' internal draft for fictional Redwood Road'
+    find<HTMLAnchorElement>('.paper a').href = '/example/Redwood-Road-B.pdf#page=' + (i + 1)
     find('.paper strong').textContent = id + ' · ' + title
     find('.paper p').textContent = copy
   }),

@@ -27,7 +27,7 @@ Search the fictional directory, distinguish two identically named addresses, the
 
 **Ask the team** — Bring up a job where a lot or drawing changed. Who checked the new extent?
 
-[See the Example Road chapter](https://mapnow-five.vercel.app/watch#site) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#site)
+[See the Redwood Road chapter](https://mapnow-five.vercel.app/watch#site) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#site)
 
 | Project and original page | Figure | Example and detail | Review path |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Follow the drainage line across the boundary, read three wetland classes and ins
 
 **Ask the team** — When would your team need a crossing detail in addition to this context sheet?
 
-[See the Example Road chapter](https://mapnow-five.vercel.app/watch#water) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#water)
+[See the Redwood Road chapter](https://mapnow-five.vercel.app/watch#water) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#water)
 
 | Project and original page | Figure | Example and detail | Review path |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Read five supplied condition grades and the dashed survey extent separately. Fin
 
 **Ask the team** — Who decides whether a survey edge is sufficient to support the written conclusion?
 
-[See the Example Road chapter](https://mapnow-five.vercel.app/watch#survey) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#survey)
+[See the Redwood Road chapter](https://mapnow-five.vercel.app/watch#survey) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#survey)
 
 | Project and original page | Figure | Example and detail | Review path |
 |---|---|---|---|
@@ -118,7 +118,7 @@ Compare A and B on the same survey. Check the overlay, native overlap and change
 
 **Ask the team** — Would the change prompt another design option, more field work or a discussion with the client?
 
-[See the Example Road chapter](https://mapnow-five.vercel.app/watch#clearing) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#clearing)
+[See the Redwood Road chapter](https://mapnow-five.vercel.app/watch#clearing) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#clearing)
 
 | Project and original page | Figure | Example and detail | Review path |
 |---|---|---|---|
@@ -139,7 +139,7 @@ Check an extract against an earlier area, inspect its context and keep a histori
 
 **Ask the team** — Where does the same area recur in your report, tables and appendices?
 
-[See the Example Road chapter](https://mapnow-five.vercel.app/watch#report) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#report)
+[See the Redwood Road chapter](https://mapnow-five.vercel.app/watch#report) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#report)
 
 | Project and original page | Figure | Example and detail | Review path |
 |---|---|---|---|
@@ -159,7 +159,7 @@ Attach a precise question to the draft. Review the correction, keep design C fix
 
 **Ask the team** — What evidence would help your reviewer resolve the question in one exchange?
 
-[See the Example Road chapter](https://mapnow-five.vercel.app/watch#review) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#review)
+[See the Redwood Road chapter](https://mapnow-five.vercel.app/watch#review) · [Play the separate follow-up](https://mapnow-five.vercel.app/films#review)
 
 | Project and original page | Figure | Example and detail | Review path |
 |---|---|---|---|

@@ -25,12 +25,12 @@ if (typeof cinema.showModal === 'function') {
     video.playsInline = true
     video.preload = 'none'
     video.controls = true
-    video.src = '/story/MapNow-Example-Road.mp4'
+    video.src = '/story/MapNow-Redwood-Road.mp4'
     const captions = document.createElement('track')
     captions.kind = 'captions'
     captions.label = 'English (also visible in the film)'
     captions.srclang = 'en'
-    captions.src = '/story/MapNow-Example-Road.vtt'
+    captions.src = '/story/MapNow-Redwood-Road.vtt'
     video.append(captions)
     find('.screen-rail').append(video)
     cinema.showModal()
