@@ -1,3 +1,20 @@
+# Keep launch tooling, tokens, private collateral and build outputs out of the public repository
+/dist-site/
+/dist-pilot/
+/dist-function/
+/tmp/
+/.vercel/
+/output/internal/
+/output/brand/
+/output/films/
+/docs/sales/films/
+/docs/sales/build.py
+/docs/sales/meeting/
+/output/video/*.mp4
+__pycache__/
+/output/launch/
+/.release/
+
 # Local synthetic workspaces and browser diagnostics
 .mapnow/
 test-results/

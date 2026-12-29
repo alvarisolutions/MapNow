@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type CSSProperties } from 'react'
+import swipe from './Swipe.module.css'
 import {
   Download,
   ArrowLeftRight,
@@ -22,6 +23,7 @@ import {
   type Figure,
   type Project,
   type Assessment,
+  type Shape,
 } from '../../packages/contracts'
 import { titleCase } from '../../packages/contracts/layers'
 const number = (p: Project, r: Run) => 'Set ' + (p.runs.indexOf(r) + 1) + ' · Design ' + r.plan.revision
@@ -395,7 +397,7 @@ function ReportCheck({
       {!text.trim() && (
         <small>
           Paste a synthetic extract
-          {p.caseId === 'MN00' ? ' or use test-kit/fixtures/MN00/extract.txt' : ''}.
+          {p.caseId === 'MN00' ? ' or use the supplied Example Road text' : ''}.
         </small>
       )}
       <button className="outline" disabled={busy || !text.trim()} onClick={check}>
@@ -503,14 +505,87 @@ function overlapLabel(run: Run) {
   return hectares(run.areas.overlapM2) + (run.status === 'verified_zero' ? ' · Verified zero' : '')
 }
 
+function Swipe({
+  p,
+  a,
+  b,
+  camera,
+  move,
+  extent,
+}: {
+  p: Project
+  a: Run
+  b: Run
+  camera?: Camera
+  move: (v: Camera) => void
+  extent: Shape[]
+}) {
+  const [split, setSplit] = useState(50)
+  const style = { '--divider': split + '%' } as CSSProperties
+  return (
+    <div>
+      <div className={'compareMap ' + swipe.frame} style={style}>
+        <div className={swipe.current}>
+          <MapCanvas
+            p={p}
+            plan={b.plan}
+            a={b}
+            camera={camera}
+            move={move}
+            compact
+            extent={extent}
+            swipe="current"
+          />
+        </div>
+        <div className={swipe.prior} inert aria-hidden="true">
+          <MapCanvas p={p} plan={a.plan} a={a} camera={camera} compact extent={extent} swipe="prior" />
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={split}
+          aria-label="Swipe between drafts"
+          aria-describedby="swipe-help"
+          aria-valuetext={
+            split +
+            ' percent prior design ' +
+            a.plan.revision +
+            ', ' +
+            (100 - split) +
+            ' percent current design ' +
+            b.plan.revision
+          }
+          onChange={(e) => setSplit(e.currentTarget.valueAsNumber)}
+        />
+        <span className={swipe.line} aria-hidden="true">
+          <span className={swipe.handle}>
+            <ArrowLeftRight />
+          </span>
+        </span>
+      </div>
+      <div className={swipe.caption}>
+        <strong>Prior · {a.plan.revision}</strong>
+        <span id="swipe-help">
+          Drag the divider or use the arrow keys. Pan and zoom both maps together.
+        </span>
+        <strong>Current · {b.plan.revision}</strong>
+      </div>
+    </div>
+  )
+}
+
 export function Compare({ p, setProject }: Props) {
   const [leftId, left] = useState(p.runs.at(-2)?.id),
     [rightId, right] = useState(p.runs.at(-1)?.id)
   const a = p.runs.find((r) => r.id === leftId),
     b = p.runs.find((r) => r.id === rightId)
   const [camera, move] = useState<Camera>(),
-    [overlay, toggle] = useState(false)
+    [mode, setMode] = useState<'pair' | 'overlay' | 'swipe'>('pair')
+  const overlay = mode === 'overlay'
   const [extract, write] = useState<string>()
+  const [unavailable, couldNotCompare] = useState('')
   const [comparison, save] = useState<{ pair: string; value: Assessment }>()
   const pair = leftId + '|' + rightId
   useEffect(() => {
@@ -526,12 +601,16 @@ export function Compare({ p, setProject }: Props) {
   }, [p.id])
   useEffect(() => {
     let live = true
+    couldNotCompare('')
+    save(undefined)
     if (a && b && b.previous !== a.id && a.id !== b.id)
       command(p, 'assess', { plan: b.plan, old: a.id })
         .then((value) => {
           if (live) save({ pair, value })
         })
-        .catch(error)
+        .catch(() => {
+          if (live) couldNotCompare(pair)
+        })
     return () => {
       live = false
     }
@@ -551,13 +630,26 @@ export function Compare({ p, setProject }: Props) {
     ![a.status, b.status].some((s) => s === 'withheld' || s === 'not_requested')
   const change = b.previous === a.id ? b : comparison?.pair === pair ? comparison.value : undefined
   const d = change?.changes
+  const extent = [a.shapes.site, b.shapes.site].filter((s): s is Shape => s !== null && s !== undefined)
   return (
     <main className="page">
       <div className="row between wrap">
         <h1>Compare drafts</h1>
-        <button className="outline" onClick={() => toggle(!overlay)}>
-          {overlay ? 'Side by side' : 'Overlay changes'}
-        </button>
+        <div className="row wrap" role="group" aria-label="Comparison view">
+          <button
+            className={mode === 'swipe' ? 'active outline' : 'outline'}
+            aria-pressed={mode === 'swipe'}
+            onClick={() => setMode(mode === 'swipe' ? 'pair' : 'swipe')}
+          >
+            Swipe
+          </button>
+          <button
+            className="outline"
+            onClick={() => setMode(overlay || mode === 'swipe' ? 'pair' : 'overlay')}
+          >
+            {mode === 'pair' ? 'Overlay changes' : 'Side by side'}
+          </button>
+        </div>
       </div>
       <div className="two">
         <SetSelect p={p} r={a} change={(r) => left(r.id)} />
@@ -567,23 +659,33 @@ export function Compare({ p, setProject }: Props) {
         <p className="note">Choose two different sets to compare.</p>
       ) : (
         <>
-          <div className={overlay ? '' : 'two'}>
-            {(overlay ? [b] : [a, b]).map((r) => (
-              <div className="compareMap" key={r.id}>
-                <MapCanvas
-                  p={p}
-                  plan={r.plan}
-                  a={overlay ? change : r}
-                  compact
-                  camera={camera}
-                  move={move}
-                  overlay={overlay}
-                  opacity={{ works: overlay ? 0 : 1 }}
-                />
-              </div>
-            ))}
-          </div>
-          {overlay && (
+          {unavailable === pair && (
+            <p className="reason" role="alert">
+              The changed areas could not be loaded. Reopen the comparison to try again.
+            </p>
+          )}
+          {mode === 'swipe' ? (
+            <Swipe key={pair} p={p} a={a} b={b} camera={camera} move={move} extent={extent} />
+          ) : (
+            <div className={overlay ? '' : 'two'}>
+              {(overlay ? [b] : [a, b]).map((r) => (
+                <div className="compareMap" key={r.id}>
+                  <MapCanvas
+                    p={p}
+                    plan={r.plan}
+                    a={overlay ? change : r}
+                    extent={extent}
+                    compact
+                    camera={camera}
+                    move={move}
+                    overlay={overlay}
+                    opacity={{ works: overlay ? 0 : 1 }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          {overlay && d && (
             <div className="row wrap">
               <span className="landKey gained">Added in {b.plan.revision}</span>
               <span className="landKey lost">Removed from {a.plan.revision}</span>
@@ -607,11 +709,15 @@ export function Compare({ p, setProject }: Props) {
               </div>
               <div>
                 <small>Added</small>
-                <strong>{d ? hectares(d.addedM2) : 'Pending'}</strong>
+                <strong>
+                  {d ? hectares(d.addedM2) : unavailable === pair ? 'Unavailable' : 'Pending'}
+                </strong>
               </div>
               <div>
                 <small>Removed</small>
-                <strong>{d ? hectares(d.removedM2) : 'Pending'}</strong>
+                <strong>
+                  {d ? hectares(d.removedM2) : unavailable === pair ? 'Unavailable' : 'Pending'}
+                </strong>
               </div>
             </div>
             {b.previous === a.id && (

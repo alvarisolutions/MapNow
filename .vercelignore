@@ -1,0 +1,22 @@
+# Public builds never require internal collateral, user data or the local worker.
+.env*
+.mapnow
+.release
+*.log
+tmp/
+docs/
+test-results/
+playwright-report/
+tests/
+test-kit/
+dist/
+dist-site/
+dist-pilot/
+dist-function/
+node_modules/
+output/
+supabase/
+apps/web/
+apps/worker/
+packages/
+*.md

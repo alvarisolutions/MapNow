@@ -1,0 +1,83 @@
+MapNow   /   Draft routine maps in minutes
+
+For environmental consultants.
+
+Maya and the Example Road project are fictional. The office and field scenes use AI-generated imagery. The maps and area figures come from the MapNow training build.
+
+0:00   The cost of waiting
+
+How much does it cost to wait for a map?
+Your report is due on Friday. The first five maps are still in the queue.
+Every follow-up takes time. On a fixed fee, every redraw eats into your margin.
+With MapNow, environmental consultants can turn confirmed inputs into routine draft maps in minutes, in-house.
+One brief gives you five maps, an area table and a change log.
+Fewer handovers can shorten report lead times and save money on repeat drafting.
+
+0:38   Maya’s project brief
+
+Meet Maya. She’s writing the environmental report for a fictional subdivision on Example Road.
+The team wants to shift the works east. Would that increase the overlap with native vegetation?
+Maya checks the site boundary, the design version and the survey that covers the works.
+
+0:59   Generate five drafts
+
+She selects the five figures and checks they’re ready.
+Now watch the first set come together in real time. Maya clicks Generate.
+In this local test, it took under five seconds to generate all five drafts, download them and run automated file checks.
+That’s with the inputs already loaded. Maya still needs to review each map.
+
+1:23   Site and footprint
+
+First, the location map confirms the site at the corner of Example Road and Sample Avenue.
+The orange hatching shows the proposed works. Just 2.40 ha of the wider site.
+
+1:36   Wetlands and drainage
+
+Where does water move through the site?
+Maya follows the drainage line past the wetlands. This sheet leaves the works out.
+Back on the map, she can see both layers together.
+
+1:48   Vegetation and survey limits
+
+On the vegetation map, the colours show condition. The dashed line marks the survey limit.
+
+1:55   Potential clearing
+
+The potential clearing map shows where the works overlap native vegetation. For Design A, that’s 1.05 ha.
+Maya can compare options with that figure. Clearing approval is a separate question.
+
+2:10   Compare two designs
+
+Now the team moves the works 30 metres east.
+Maya compares Design B with the original. The footprint stays the same size.
+But the overlap rises to 1.29 ha.
+The extra 2,400 m² all fall in the degraded class.
+The original design overlaps less native vegetation. Now the team can see the trade-off.
+Only the footprint and potential clearing maps need redrawing. MapNow reuses the other three.
+
+2:42   Check the report
+
+Maya also needs to describe Option B in the report. She checks the text and finds the old area twice.
+She updates the current figure and keeps the historical reference in the options table.
+On the next check, only that historical match remains.
+
+3:00   Resolve a survey gap
+
+A third option goes further east. This time, part of the footprint falls outside the survey.
+MapNow withholds the overlap. Four other maps can still go to internal review.
+Maya asks the ecologist to check the strip along the eastern edge.
+The ecologist checks the field records and supplies a corrected survey and vegetation inventory.
+Maya reruns Design C. With coverage confirmed, the overlap is 1.53 ha.
+The original hold stays on record. The survey changed, so the team can’t compare those totals directly.
+
+3:39   The design meeting
+
+Maya can walk into the meeting with the maps, the figures and a clear answer for her team.
+Routine drafts stay in-house. Cartographers handle complex maps, and ecologists interpret the survey.
+Which map holds up your report? Book a MapNow demo. We’ll work through it with you using sample data.
+
+About the timing
+One local run on fictional Example Road. From a loaded Design A to a downloaded package with file hashes and five-page PDF count checked, 4.64 seconds. Excludes input preparation, professional review and approval. Customer turnaround and cost savings have not been measured.
+
+Watch   https://mapnow-five.vercel.app/watch
+Request a demonstration   https://mapnow-five.vercel.app/#demo

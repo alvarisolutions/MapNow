@@ -1,0 +1,171 @@
+{
+  "fps": 25,
+  "frames": 9639,
+  "spoken": true,
+  "openCaptions": true,
+  "stem": "MapNow-Environmental-Mapping",
+  "chapters": [
+    {
+      "from": 0,
+      "to": 1459,
+      "label": "Bring routine mapping in-house",
+      "topic": "Overview",
+      "slug": "overview",
+      "file": "MapNow-00-overview",
+      "description": "Watch a boundary change travel from the design team to the report author.",
+      "hook": "A late design change",
+      "frames": 1459,
+      "start": 0.0,
+      "duration": 58.36,
+      "script": [
+        "Your environmental report is nearly ready. Then the design team moves the works boundary.",
+        "The footprint is exactly the same size. Can you still use yesterday’s clearing figure?",
+        "With MapNow, environmental consultants can draft routine maps in house, while they write.",
+        "On this fictional site, one project gives us five figures, from site location to potential clearing.",
+        "Watch what happens on Example Road when the works move east.",
+        "The overlap with native vegetation grows by nearly a quarter of a hectare.",
+        "MapNow shows which sheets changed and finds references to the old figure in the report extract.",
+        "The author decides what to update. Complex mapping and ecological interpretation stay with the specialists.",
+        "Which map does your team keep sending back for another revision? We can start your demo there."
+      ]
+    },
+    {
+      "from": 1459,
+      "to": 2838,
+      "label": "Confirm the site and the works",
+      "topic": "Site and works",
+      "slug": "site",
+      "file": "MapNow-01-site",
+      "description": "Resolve an ambiguous address, then check the works against four parcels.",
+      "hook": "Which boundary matters?",
+      "frames": 1484,
+      "start": 58.36,
+      "duration": 59.36,
+      "script": [
+        "A street address can look convincing and still point to the wrong parcel.",
+        "Here, the same address returns two locations in the training directory. MapNow leaves both unselected.",
+        "Check the locality and the plan against the brief before committing to a boundary.",
+        "Now take this confirmed coastal site. It spans four lots.",
+        "The location map shows all four, with nearby roads to help a reviewer place the site.",
+        "Switch to the development footprint and the orange hatching shows where the works are proposed.",
+        "That distinction matters. The site covers 7.92 ha. The works occupy just 2.40 ha.",
+        "Choose the figures you need for the draft. If the engineering drawing needs alignment, bring in a cartographer."
+      ]
+    },
+    {
+      "from": 2838,
+      "to": 4097,
+      "label": "Read wetlands and drainage together",
+      "topic": "Wetlands and drainage",
+      "slug": "water",
+      "file": "MapNow-02-water",
+      "description": "Read the water features around a boundary and see when a context map can be reused.",
+      "hook": "What lies beyond the site?",
+      "frames": 1364,
+      "start": 113.52,
+      "duration": 54.56,
+      "script": [
+        "A wetland can extend beyond a property line. A map that stops at the fence can miss the bigger picture.",
+        "On this reserve, start with the wetland and drainage layers in the workspace.",
+        "Open the draft. Follow the blue line across the northern part of the site, and on past the eastern boundary.",
+        "The key separates conservation wetlands, resource enhancement areas and multiple use wetlands.",
+        "The layout controls let you set the paper size, orientation and scale for review.",
+        "Now look at a design revision on Example Road. MapNow reuses the water sheet because the context is unchanged.",
+        "There’s a reason the works are missing here. This is a context map. Crossings and buffers need their own assessment."
+      ]
+    },
+    {
+      "from": 4097,
+      "to": 5471,
+      "label": "Check the limits of the survey",
+      "topic": "Vegetation condition",
+      "slug": "survey",
+      "file": "MapNow-03-survey",
+      "description": "Separate condition grades from survey coverage and keep four drafts moving when one is held.",
+      "hook": "Where does the evidence stop?",
+      "frames": 1479,
+      "start": 163.88,
+      "duration": 59.16,
+      "script": [
+        "An empty patch on a vegetation map can mean two very different things. Was it surveyed?",
+        "On the reserve, the condition sheet shows five grades, from excellent to completely degraded.",
+        "The dashed line marks the survey limit. That’s a different boundary from the edge of the site.",
+        "An ecologist interprets the field observations. MapNow uses the supplied condition mapping.",
+        "Now watch Design C on Example Road. A strip of the works extends beyond the survey.",
+        "That strip covers 1,900 m². The total overlap is unknown.",
+        "MapNow withholds the clearing figure. Missing evidence can’t be mistaken for zero.",
+        "The consultant can acknowledge the omission and generate the other four drafts while the survey question is resolved."
+      ]
+    },
+    {
+      "from": 5471,
+      "to": 6907,
+      "label": "Compare potential clearing",
+      "topic": "Potential clearing",
+      "slug": "clearing",
+      "file": "MapNow-04-clearing",
+      "description": "Compare two layouts of equal size and trace a change of 0.24 hectares to its condition class.",
+      "hook": "Same footprint, different impact",
+      "frames": 1541,
+      "start": 218.84,
+      "duration": 61.64,
+      "script": [
+        "Two designs. Each covers 2.40 ha. Which one overlaps less native vegetation?",
+        "On Example Road, open Compare. Design A is on the left. Design B shifts the works east.",
+        "Switch to the overlay. Orange marks the area removed from the design. Blue marks the area added.",
+        "Look at the overlap. It rises from 1.05 ha to 1.29 ha.",
+        "Open the condition breakdown. The area in good condition stays the same.",
+        "The entire increase, 2,400 m², falls in the degraded class.",
+        "MapNow redraws the footprint and potential clearing sheets, and reuses the other three.",
+        "That gives the design team a specific option to reconsider. A mapped overlap still needs to be checked against any clearing approval."
+      ]
+    },
+    {
+      "from": 6907,
+      "to": 8206,
+      "label": "Check the report after a revision",
+      "topic": "Report revisions",
+      "slug": "report",
+      "file": "MapNow-05-report",
+      "description": "Find an outdated area in two different units, preserve the historical comparison and check the edit.",
+      "hook": "Which numbers still belong?",
+      "frames": 1404,
+      "start": 276.28,
+      "duration": 56.16,
+      "script": [
+        "The map is up to date. Is the report?",
+        "Here, Design B has replaced Design A. The current overlap is 1.29 ha.",
+        "Paste the relevant passage into the report check.",
+        "MapNow picks up two references to the previous area. One is in hectares. The other is in square metres.",
+        "A longer, unrelated number stays untouched.",
+        "Read the first sentence in context. It describes the current design, so mark it for an update.",
+        "The second reference belongs to the earlier options table. Keep it as historical.",
+        "Edit the source document and check the revised passage again. Only the historical match remains.",
+        "The author can now explain exactly why those two figures differ."
+      ]
+    },
+    {
+      "from": 8206,
+      "to": 9639,
+      "label": "Send the right question to a specialist",
+      "topic": "Specialist review",
+      "slug": "review",
+      "file": "MapNow-06-review",
+      "description": "Follow a held figure through a review, a corrected survey and a fresh calculation.",
+      "hook": "What does the reviewer need?",
+      "frames": 1433,
+      "start": 328.24,
+      "duration": 57.32,
+      "script": [
+        "Habitat assessments and revegetation plans need specialist judgement. How much of the background work can your team prepare?",
+        "Start with the draft and a precise question. Include the source version and the area in doubt.",
+        "In this exercise, the question is whether the survey covers the eastern edge of Design C on Example Road.",
+        "The reviewer returns the task for another run. The original hold stays in place.",
+        "Attach the corrected survey and its vegetation inventory. Keep the design unchanged.",
+        "With coverage confirmed, MapNow calculates an overlap of 1.53 ha.",
+        "The comparison flags the new survey basis. The original result still reads withheld.",
+        "To see where this fits in your team, request a demonstration. Bring a mapping question, and we’ll work through it with sample data."
+      ]
+    }
+  ]
+}

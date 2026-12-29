@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Example Road practice | MapNow</title>
+  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="Compare designs, explore five fictional draft maps and follow the original MapNow training lesson.">
+  <link rel="canonical" href="https://mapnow-five.vercel.app/practice">
+  <link rel="icon" href="/mark.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/inter-latin.woff2">
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/practice.ts"></script>
+</head>
+<body class="practice">
+  <a href="#main" class="skip">Skip to main content</a>
+  <header class="site-head" id="top">
+    <div class="wrap head-inner">
+      <a class="logo" href="/" aria-label="MapNow home"><img src="/mark.svg" width="36" height="36" alt="">MapNow</a>
+      <nav aria-label="Main" id="navigation">
+        <a href="#example">Compare designs</a>
+        <a href="#maps">Draft maps</a>
+        <a href="#training">Training</a>
+        <a href="/watch">Watch the film</a>
+      </nav>
+      <div class="head-actions">
+        {{PILOT_LINK}}
+        <a class="btn small" href="/#demo">Request a demo {{ArrowUpRight}}</a>
+        <button class="nav-toggle" aria-label="Open menu" aria-controls="navigation" aria-expanded="false">{{Menu}}{{X}}</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap hero" id="workflow">
+      <div class="intro">
+        <p class="kicker"><span class="bar"></span>Practice with fictional data</p>
+        <h1>Example Road.<br> <em>Three designs.</em></h1>
+        <p class="lead">Keep the works at 2.40 ha and move the boundary east. Compare A and B, then see what happens when C extends beyond the survey.</p>
+        <div class="actions">
+          <a class="btn" href="#example">Try a design change {{ArrowRight}}</a>
+          <a class="watch" href="#training" data-play="0">{{CirclePlay}} Training lesson</a>
+        </div>
+        <a class="filelink" href="#maps">Explore the five maps {{ArrowRight}}</a>
+        <a class="filelink" href="#training" data-play="78">Watch the report check {{CirclePlay}}</a>
+      </div>
+      <figure class="map-demo" id="example" tabindex="-1" aria-label="Try a design revision on a fictional site">
+        <div class="field" id="survey-gap" data-design="B" tabindex="-1">
+          <img src="/field.webp" alt="" fetchpriority="high" width="1536" height="1024">
+          <svg class="overlay" viewBox="0 0 480 320" fill="none" aria-hidden="true">
+            <defs>
+              <pattern id="veg" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                <rect width="6" height="6" fill="#84fa75" opacity=".32"/>
+                <path d="M1 0V6" stroke="#d9ff86" stroke-width="1.4"/>
+              </pattern>
+              <pattern id="gap" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+                <rect width="6" height="6" fill="#e44014" opacity=".76"/>
+                <path d="M1 0V6" stroke="#fff2d9" stroke-width="1.5"/>
+              </pattern>
+            </defs>
+            <g transform="translate(94 249) rotate(-9)">
+              <rect x="-30" y="-190" width="360" height="220" stroke="#fff" stroke-width="1.2" stroke-dasharray="4 4" opacity=".8"/>
+              <rect x="108.75" y="-90" width="172.25" height="80" fill="#8fed63" fill-opacity=".16" stroke="#dafdae" stroke-width=".9" stroke-dasharray="3 2"/>
+              <rect class="prior" x="0" y="-100" width="240" height="100" stroke="white" stroke-width="1.8" stroke-dasharray="5 3"/>
+              <rect id="native" x="108.75" y="-90" width="161.25" height="80" fill="url(#veg)"/>
+              <g class="outline">
+                <rect y="-100" width="240" height="100" stroke="#d7ff65" stroke-width="2.2" fill="#c7f656" fill-opacity=".08"/>
+                <g fill="#dcff87" stroke="#224327" stroke-width="1">
+                  <circle cy="-100" r="3.35"/><circle r="3.35"/><circle cx="240" r="3.35"/><circle cx="240" cy="-100" r="3.35"/>
+                </g>
+              </g>
+              <g class="gap-mark"><rect x="281" y="-100" width="19" height="100" fill="url(#gap)"/><path d="M281 -190V30" stroke="#ffebda" stroke-width="1.5"/></g>
+            </g>
+          </svg>
+          <div class="geo-label">{{MapPin}} Example Road <b>Fictional site</b></div>
+          <div class="compass" aria-hidden="true">N<svg viewBox="0 0 22 26" fill="currentColor"><path d="M11 1L1 25l10-6z"/><path d="M11 1l10 24-10-6z" opacity=".6"/></svg></div>
+          <div class="data-pin" aria-hidden="true">
+            <span id="pin-title">Native overlap</span>
+            <strong id="pin-number">1.29 ha</strong>
+            <span id="pin-change">+0.24 ha</span>
+          </div>
+          <div class="map-key" aria-hidden="true">
+            <span><i></i>Works B</span><span><i></i>Previous</span><span><i></i>Overlap</span>
+          </div>
+        </div>
+        <figcaption>
+          <div class="switches" role="group" aria-label="Choose design revision">
+            <button data-rev="A" aria-pressed="false" aria-label="Revision A">A</button>
+            <button data-rev="B" aria-pressed="true" aria-label="Revision B">B</button>
+            <button data-rev="C" aria-pressed="false" aria-label="Revision C">C</button>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <strong id="scenario">Revise the works boundary</strong>
+            <p id="scenario-text">A 30 m shift adds 0.24 ha of native overlap.</p>
+          </div>
+          <button class="next" aria-label="Next revision">{{ArrowRight}}</button>
+        </figcaption>
+      </figure>
+    </div>
+    <section id="maps" class="wrap block figures">
+      <div class="catalogue">
+        <p class="kicker"><span class="bar"></span>Draft maps</p>
+        <h2>Five figures from one brief.</h2>
+        <p class="description">Explore the five internal drafts for Example Road, a fictional site. MapNow also produces a hectare table, a change log and a record of the sources used.</p>
+        <div class="chooser" role="group" aria-label="Preview a draft map">
+          {{SHEETS}}
+        </div>
+        <a class="filelink" href="/example/Example-Road-B.pdf" download>{{Download}} Download the example set <span>PDF · 5 pages</span></a>
+      </div>
+      <figure class="paper">
+        <a href="/example/Example-Road-B.pdf#page=5" target="_blank" rel="noopener" aria-label="Open selected draft in the example PDF, new tab">
+          <img id="preview" src="/example/F05.webp" loading="lazy" width="1240" height="877" alt="Potential clearing internal draft for fictional Example Road">
+          <span>{{Maximize2}}</span>
+        </a>
+        <figcaption aria-live="polite"><strong>F05 · Potential clearing</strong><p>See where the works overlap surveyed native vegetation. A mapped overlap alone cannot establish permission to clear.</p></figcaption>
+      </figure>
+    </section>
+    <section id="specialists" class="wrap specialists block">
+      <div>
+        <p class="kicker"><span class="bar"></span>Specialist review</p>
+        <h2>When to call a specialist.</h2>
+        <p class="description">Use MapNow for routine drafts that fit an agreed template. Your team reviews each draft and decides what can go to a client.</p>
+      </div>
+      <div class="roles">
+        <article>
+          {{DraftingCompass}}
+          <div>
+            <h3>Ask a cartographer to produce complex maps.</h3>
+            <p>If a drawing doesn’t line up with the site, show them both boundaries. A cartographer can check alignment, choose the right projection and design a custom layout.</p>
+          </div>
+        </article>
+        <article>
+          {{Leaf}}
+          <div>
+            <h3>Ask an ecologist to interpret the survey.</h3>
+            <p>If the works extend beyond the survey, MapNow withholds the affected total. Record the gap for review and continue with the other maps.</p>
+            <a class="filelink" href="#survey-gap">See the survey gap {{ArrowRight}}</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="training" class="training block">
+      <div class="wrap learn">
+        <div class="chapters">
+          <p class="kicker"><span class="bar"></span>Training</p>
+          <h2>From first draft to specialist review.</h2>
+          <p>Follow a consultant through Example Road. See how to prepare the maps, check a revision and flag a survey gap.</p>
+          <ol aria-label="Video chapters">
+            <li><button data-play="0">{{Play}} Start a sample project <span>0:00</span></button></li>
+            <li><button data-play="19">{{Play}} Generate the first set <span>0:19</span></button></li>
+            <li><button data-play="38">{{Play}} Compare A and B <span>0:38</span></button></li>
+            <li><button data-play="78">{{Play}} Check a report extract <span>1:18</span></button></li>
+            <li><button data-play="98">{{Play}} Refer a survey gap <span>1:38</span></button></li>
+          </ol>
+        </div>
+        <div class="player">
+          <video id="walkthrough" controls playsinline preload="none" poster="/walkthrough.webp" aria-label="MapNow training on Example Road" width="1920" height="1080">
+            <source src="/walkthrough.mp4" type="video/mp4">
+            <track label="English" kind="captions" src="/walkthrough.vtt" srclang="en" default>
+            <a href="/walkthrough.mp4">Download the training video</a>
+          </video>
+          <div class="video-info"><span>{{Clock3}} 2 min 19 sec</span><a href="/transcript.txt">{{FileText}} Read transcript</a><a download href="/walkthrough.mp4">{{Download}} Download video</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div class="foot-brand"><a href="/" class="logo"><img width="30" height="30" alt="" src="/mark.svg">MapNow</a> <span>Powered by Catalise</span></div>
+    <div><a href="/#privacy">Privacy</a><a href="/#demo">Request a demo</a><a href="#top">Back to top {{ArrowUp}}</a></div>
+  </footer>
+</body>
+</html>

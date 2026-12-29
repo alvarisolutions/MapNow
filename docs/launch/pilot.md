@@ -1,0 +1,47 @@
+# Operating the invited exercise
+
+## What the release can handle
+
+[The hosted workspace](https://mapnow-five.vercel.app/sign-in) runs Example Road with design revisions A, B and C and the supplied S2 replacement survey. Each user has their own projects. A specialist referral is a saved exercise within the same account. It does not send an email or grant someone else access. Use the Windows edition for Test Studio and practice imports. Keep client information out of both.
+
+A user can create up to eight samples, including archived ones. Each sample holds up to sixteen saved sets. Stored project text has a 384,000-byte limit and each archive is at most 4,200,000 bytes. The hosted function reconstructs a private working directory for each command, verifies previous files, calculates through Supabase PostGIS and saves state with a checked version. It cleans up scratch files at the end of the request. The pilot uses bounded requests and private database archives. Large imports, durable production queues and a separate GIS worker still require the work listed in [implementation](../implementation.md).
+
+## Give an approved user access
+
+1. Confirm authority, the intended organisation and a specific end time. Record the approver and decision in a private operational record. Use the [project dashboard](https://supabase.com/dashboard/project/khqrshlvbdbhxxekwppv) for this environment only.
+2. Use an individually verified email address. The [built-in Supabase sender](https://supabase.com/docs/guides/auth/auth-smtp) is restricted to the project team. Configure an approved custom SMTP sender and verify delivery before inviting an external trainee. Do not add trainees to the Supabase administration team. The template uses an eight-digit code, with a ten-minute expiry. Public signup stays off.
+3. Create the authorised Auth user in the dashboard or a private admin session. Keep the Auth UUID. Do not send an invitation or issue a shared password without approval. The user proves mailbox possession during login. Do not include a token in a document or a URL.
+4. Open [new-member.sql](new-member.sql) in a private SQL session for this project. Replace only the input declarations. Set `actor_id` to the verified Auth UUID and `until_at` to the agreed time with its time zone. For the first group, fill `new_org` with the approved training organisation name. For an existing group, fill `tenant` with its UUID. Leave the other choice null. The statement creates the new organisation and membership in one transaction or leaves both unchanged. It rejects duplicate memberships, an unknown user and an expired or indefinite grant. It confers no access to contacts or Test Studio. Keep filled values outside the repo.
+5. Have the approved user visit Sign in and request a code. They enrol an authenticator with the QR code on first use. They must enter a fresh six-digit authenticator code to open the workspace. Confirm their own Projects list, absence of demo contacts and ability to generate A. The site stores a protected cookie for up to 55 minutes. The database also checks active session, MFA, membership and project expiry. A signed-out user's access ends when the server confirms revocation. For lost devices or blocked sign-out, disable membership and revoke the Auth sessions before helping the person re-enrol.
+6. If an extension is authorised, review expiry in `private.members`, `private.pilot_access` and each relevant `private.project_members` row. Existing projects retain their own expiry. Do not renew them all by default.
+
+## Manage demo requests
+
+Only a designated Catalise operator may see names and work emails. For a separately approved operator, fill the two declarations in [enquiry-manager.sql](enquiry-manager.sql) in a private admin session. Use the verified Auth UUID and the agreed end time with its time zone. A new grant must end within the active training membership. The statement refuses an existing grant. Review renewals and earlier withdrawals individually. Verify that the operator sees the inbox while a trainee does not. There is no operator grant in a new training invitation.
+
+Open **Projects → Demo enquiries**. Review New, copy the work email, respond through the approved business account, then select Mark contacted. This button records status only. Check for duplicate requests before contacting anyone. Use Contacted → Return to New to correct a mistaken status. A confirmed removal deletes the entry from the active register. Handle corrections, retention, backups and any external correspondence under the approved business policy. Keep names, case notes and contacts out of Git, screenshots and training recordings.
+
+Authorised database administrators can check pending requests in the private table if the interface is unavailable. Use the dashboard's private SQL editor and avoid copying results elsewhere.
+
+```sql
+select count(*) as waiting, min(created_at) as oldest
+from private.demo_enquiries where contacted_at is null;
+```
+
+The public form accepts business contact details and a fixed topic only. It uses a separate gateway key. The register suppresses duplicates within fifteen minutes. A daily keyed digest of the request address supports a five-attempt, ten-minute limit and the overall 120-attempt hourly limit. Expired quota records are cleared during intake. Review old contacts and quota records regularly. No contact is forwarded automatically. For a form outage, restore the verified public-only site with the Catalise contact link.
+
+## Withdraw access and recover
+
+- Disable an operator with a targeted update to `private.demo_managers.enabled`. To close a workspace account, set `private.members.active=false` for its actor and organisation, revoke the Auth sessions, and confirm access fails. Keep an audit of the decision outside source control. Archiving a project only changes its visibility.
+- To stop a channel at once, set `private.launch_keys.active=false` for its exact purpose, `pilot` or `enquiries`. A disabled channel fails closed. Promote the public-only release if the app cannot be used. Re-enable only after checking production variables, grants and the verified landing page.
+- A generated 32-byte random value in lowercase hexadecimal lives in Vercel as a sensitive Production variable. Each channel has its own value. Only the SHA-256 digest of its 64-character UTF-8 representation belongs in the database. To rotate, prepare the new value in a private process, set the corresponding sensitive variable via standard input, deploy, update only its matching digest at cutover and verify. Do not print keys or signed URLs. A Vercel rollback to a release with an old key also requires matching configuration.
+- A [local recovery exercise](../../scripts/review-recovery.mjs) verifies rehearsal grants, an isolated snapshot, archive integrity, access revocation and disposal of fictional accounts. It creates only in-memory test databases. Never use its disposal statements against the hosted service.
+- Before real projects, obtain approved retention, deletion and recovery requirements. Rehearse restoring a backup to an isolated authorised environment, compare project heads, memberships, source versions, run counts and archive digests, exercise a held map and confirm revoked accounts remain blocked. Verify deletion across permitted storage, records and backup schedules. A download check is insufficient evidence of a full restore.
+
+## Deploying the connected edition
+
+Keep the local workstation build off the public network. Use the [release procedure](README.md) and [Supabase profile](../../supabase/README.md). Verify both channel keys are distinct, registered and active, and the linked Vercel project is `mapnow` in the correct team. The Vercel runtime requires `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `MAPNOW_PILOT=enabled`, `MAPNOW_PILOT_KEY`, `MAPNOW_ENQUIRIES=enabled` and `MAPNOW_ENQUIRY_KEY`. The last key of each pair is sensitive. No Auth admin key, database URL or password is needed there.
+
+1. Run `npm run check:pilot` with Playwright Chromium installed. The smoke build uses fictional configuration and cannot be deployed. Run the public checks with an H.264-capable browser. The licensed Inter TTFs `tmp/press/R.ttf` and `B.ttf` are prepared by the PDF build.
+2. Build in a fresh `.release/connected` using `node scripts/stage-pilot.mjs`. Pass the public URL, publishable key, matching `MAPNOW_PROJECT_REF` and both enabled flags. Set `MAPNOW_RUNTIME_PROVISIONED=1` only after checking the six Vercel variables. Neither production secret is needed in the build. Review the server-only fixtures, font files, package, rewrites, Sydney region and public inventory.
+3. Change directory into `.release/connected`. Link only that directory to the verified project. Confirm `vercel.json` includes the Supabase Auth origin and MapLibre worker policy. Run `vercel deploy --prod --skip-domain --local-config vercel.json --yes` there. Do not substitute a root command with `--cwd`. Inspect the generated functions and browser assets. Use `vercel promote` with the reviewed deployment URL, then return to the repository root. The API expects the canonical host and origin. After promotion, run `npm run check:production` and the browser walkthrough at the canonical URL. Confirm anonymous denial, the business form, one authorised sample, one denied account and remote sign-out. Never send real contact details in a smoke test.

@@ -1,0 +1,50 @@
+{
+  "scope": "synthetic MN00 only",
+  "qgis": "3.44.14-Solothurn",
+  "gdal": "3.13.3",
+  "fixtureSha256": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc",
+  "figures": {
+    "A": {
+      "siteM2": 79200.0,
+      "worksM2": 24000.0,
+      "gapM2": 0.0,
+      "overlapM2": 10500.0,
+      "classes": {
+        "degraded": 4800.0,
+        "good": 5700.0
+      }
+    },
+    "B": {
+      "siteM2": 79200.0,
+      "worksM2": 24000.0,
+      "gapM2": 0.0,
+      "overlapM2": 12900.0,
+      "classes": {
+        "degraded": 7200.0,
+        "good": 5700.0
+      }
+    },
+    "C": {
+      "siteM2": 79200.0,
+      "worksM2": 24000.0,
+      "gapM2": 1900.0,
+      "overlapM2": null,
+      "classes": null
+    }
+  },
+  "approvedForLive": false,
+  "sharedABm2": 21000.0,
+  "newBM2": 3000.0,
+  "removedAM2": 3000.0,
+  "correctedSurveyC": {
+    "siteM2": 79200.0,
+    "worksM2": 24000.0,
+    "gapM2": 0.0,
+    "overlapM2": 15300.0,
+    "classes": {
+      "degraded": 9600.0,
+      "good": 5700.0
+    }
+  },
+  "examplePdfSha256": "87f80c504e92b0cde2c3357ffaed07f1d44de5a408434cb8e4ea5f0a87dedbc6"
+}

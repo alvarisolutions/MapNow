@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { verifyLaunch } from './pilot-access'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -33,6 +34,7 @@ test('RPC commands, scoped access, ordered queue and server evidence', async () 
         await execute('reset role;')
       }
     }
+    await verifyLaunch(user, other, org, org2)
     const req = { requestId: randomUUID(), version: 1, scenarioId: 'S03', caseId: 'MN00' }
     const scope = await rpc('begin_scenario', req)
     assert.deepEqual(await rpc('begin_scenario', req), scope)

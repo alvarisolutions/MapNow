@@ -1,23 +1,53 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X, CheckCircle2, AlertTriangle } from 'lucide-react'
 import type { Project, Run } from '../../packages/contracts'
+export const pilot = import.meta.env.VITE_MAPNOW_PILOT === 'enabled'
+
+function endpoint(path: string) {
+  if (!pilot) return '/api' + path
+  const url = new URL(path, location.origin)
+  url.searchParams.set('route', url.pathname)
+  return '/api/workspace?' + url.searchParams.toString()
+}
+
+export class RequestError extends Error {
+  constructor(
+    message: string,
+    readonly transient = false,
+  ) {
+    super(message)
+  }
+}
 export async function api<T = any>(path: string, body?: any): Promise<T> {
   const file = body instanceof File
-  const res = await fetch(
-    '/api' + path,
-    body === undefined
+  const res = await fetch(endpoint(path), {
+    cache: 'no-store',
+    ...(body === undefined
       ? {}
       : {
           method: 'POST',
           headers: {
             'Content-Type': file ? 'application/octet-stream' : 'application/json',
-            'X-MapNow': 'local',
+            'X-MapNow': pilot ? 'pilot' : 'local',
           },
           body: file ? body : JSON.stringify(body),
-        },
-  )
-  const data = await res.json()
-  if (!res.ok) throw Error(data.message || 'Request failed')
+        }),
+  }).catch(() => {
+    throw new RequestError('Could not connect to MapNow. Check your connection and try again.', true)
+  })
+  if (res.status === 401 && pilot) {
+    location.replace('/sign-in?expired')
+    throw new RequestError('Sign in again to continue.')
+  }
+  const data = await res.json().catch(() => undefined)
+  if (!res.ok || data == null) {
+    const retry = res.status === 408 || res.status === 429 || res.status >= 500 || res.ok
+    const reason =
+      res.status === 403
+        ? 'Access is unavailable for this project.'
+        : 'MapNow could not load this request. Try again or return to Projects.'
+    throw new RequestError(typeof data?.message === 'string' ? data.message : reason, retry)
+  }
   return data
 }
 export function go(path: string) {
@@ -29,7 +59,7 @@ export const command = (p: Project, cmd: string, values: any = {}) =>
 export const link = (p: Project, tab = 'map') => '/p/' + p.id + '/' + tab
 export function file(p: Project, r: Run, end: string) {
   const key = Object.keys(r.manifest).find((k) => k.endsWith(end))
-  return key ? '/api/p/' + p.id + '/file/' + r.id + '/' + key : ''
+  return key ? endpoint('/p/' + p.id + '/file/' + r.id + '/' + key) : ''
 }
 export function Dialog({
   title,

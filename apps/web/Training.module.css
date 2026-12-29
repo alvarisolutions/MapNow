@@ -1,0 +1,83 @@
+.intro {
+  max-width: 730px;
+  display: grid;
+  gap: 10px;
+}
+.intro span {
+  font-weight: 630;
+  color: var(--brand);
+}
+.intro h1 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  letter-spacing: -0.035em;
+}
+.intro p {
+  font-size: 1.08rem;
+}
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(280px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.lesson video {
+  display: block;
+  aspect-ratio: 16/9;
+  background: var(--ink);
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.chapters {
+  display: grid;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface);
+  gap: 3px;
+}
+.chapters h2 {
+  margin: 4px 10px 12px;
+}
+.chapters button {
+  text-align: left;
+  padding: 13px 9px;
+  justify-content: flex-start;
+}
+.chapters [aria-current] {
+  color: var(--brand);
+  background: var(--selected);
+  font-weight: 650;
+}
+.chapters small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.follow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  background: var(--selected);
+  border-radius: 12px;
+}
+.follow p {
+  max-width: 680px;
+  margin-top: 7px;
+}
+.follow a {
+  flex-shrink: 0;
+}
+@media (max-width: 860px) {
+  .lesson {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .follow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

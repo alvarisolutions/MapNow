@@ -1,0 +1,40 @@
+MAPNOW    /    CATALISE TEAM
+Daily demo enquiries and training access
+
+1. Go to https://mapnow-five.vercel.app/sign-in using your approved address.
+   Enter the email code. On your first visit, set up an authenticator.
+   Enter the current six digits from that app. Keep both codes private.
+
+2. Open Projects and choose Demo enquiries. If this option is missing, your
+   account has no operator grant. Ask the workspace owner to check membership
+   and expiry. A standard training account has no access to these requests.
+
+3. Review New. Use Copy work email and respond from the approved business
+   account. Agree a time and choose a step that matters to the visitor.
+   Keep client data, addresses, reports and drawings out of the demonstration.
+
+4. After replying, choose Mark contacted. It records status only. Use
+   Contacted and Return to New to correct a mistake. For an authorised
+   removal, confirm the exact request before choosing Remove enquiry.
+   Store any records that must be kept under your approved business policy.
+
+5. Open a fresh Example Road sample before a demonstration. Show one revision
+   and a hold. Use the internal sales guide for the timing and discussion.
+   For a participant's first unaided trial, provide only the participant ZIP.
+
+6. Check the inbox regularly. A request is stored in the private register.
+   The form does not automatically email an operator or the requester.
+   If access fails, an authorised administrator can review the private
+   demo_enquiries table in the map-now Supabase dashboard. Never email a
+   database export or share a dashboard login.
+
+7. Sign out through the workspace menu. If a device or authenticator is lost,
+   ask the administrator to suspend access and end the session immediately.
+
+The public website is https://mapnow-five.vercel.app
+The public demonstration is https://mapnow-five.vercel.app/#demo
+The training film is https://mapnow-five.vercel.app/#training
+
+Access for external trainees needs an approved sending service. Pilot terms,
+data rights and specialist approval are separate decisions. This exercise
+cannot accept client projects or issue final maps.

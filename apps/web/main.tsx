@@ -8,6 +8,9 @@ import {
   ArrowLeftRight,
   ClipboardCheck,
   FlaskConical,
+  CirclePlay,
+  LogOut,
+  Inbox,
   Settings,
   ChevronDown,
   FolderOpen,
@@ -25,10 +28,18 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { Workspace } from './Workspace'
-import { Studio } from './Studio'
+import { Training } from './Training'
+const Enquiries =
+  import.meta.env.VITE_MAPNOW_PILOT === 'enabled'
+    ? lazy(async () => ({ default: (await import('./Enquiries')).Enquiries }))
+    : null
+const Studio =
+  import.meta.env.VITE_MAPNOW_PILOT === 'enabled'
+    ? null
+    : lazy(async () => ({ default: (await import('./Studio')).Studio }))
 import { Outputs, Compare } from './Outputs'
 
-import { api, go, command, link, Status, error, Dialog, type Props } from './common'
+import { api, go, pilot, command, link, Status, error, Dialog, type Props } from './common'
 import {
   date,
   hectares,
@@ -43,23 +54,38 @@ import './style.css'
 const Geographic = lazy(() => import('./Geographic'))
 type Data = {
   engine: string
+  inbox?: boolean
+  pending?: number
   projects: Project[]
   cases: { id: string; name: string; objective: string }[]
 }
 function Projects({ data }: { data: Data }) {
   const [q, filter] = useState(''),
     [archived, toggle] = useState(false)
+  const matches = data.projects.filter(
+    (p) =>
+      p.archived === archived &&
+      (p.name + ' ' + p.code + ' ' + p.lead).toLowerCase().includes(q.trim().toLowerCase()),
+  )
   return (
     <main className="page">
       <div className="row between wrap">
         <h1>Projects</h1>
-        <div className="row">
-          <button className="outline" onClick={() => go('/projects/new?sample')}>
-            Open sample
-          </button>
+        <div className="row wrap">
+          {pilot && data.inbox && (
+            <button className="outline" onClick={() => go('/enquiries')}>
+              <Inbox />
+              Demo enquiries {data.pending !== undefined && '· ' + data.pending + ' new'}
+            </button>
+          )}
+          {!pilot && (
+            <button className="outline" onClick={() => go('/projects/new?sample')}>
+              Open sample
+            </button>
+          )}
           <button className="primary" onClick={() => go('/projects/new')}>
             <Plus />
-            New project
+            {pilot ? 'Open sample' : 'New project'}
           </button>
         </div>
       </div>
@@ -85,53 +111,64 @@ function Projects({ data }: { data: Data }) {
             </tr>
           </thead>
           <tbody>
-            {data.projects
-              .filter(
-                (p) =>
-                  p.archived === archived &&
-                  (p.name + p.code + p.lead).toLowerCase().includes(q.toLowerCase()),
+            {matches.map((p) => {
+              const r = p.runs.at(-1)
+              return (
+                <tr key={p.id}>
+                  <td>
+                    <button className="link" disabled={p.archived} onClick={() => go(link(p))}>
+                      <Folder />
+                      {p.code} · {p.name}
+                    </button>
+                  </td>
+                  <td>{p.lead}</td>
+                  <td>{p.plan.revision}</td>
+                  <td>{date(p.date)}</td>
+                  <td>{r ? r.ready.length + ' / ' + r.held.length : 'No drafts'}</td>
+                  <td>
+                    <button
+                      title={archived ? 'Restore' : 'Archive'}
+                      onClick={() =>
+                        command(p, 'archive')
+                          .then(() => go('/projects'))
+                          .catch(error)
+                      }
+                    >
+                      {archived ? <RotateCcw /> : <Archive />}
+                    </button>
+                  </td>
+                </tr>
               )
-              .map((p) => {
-                const r = p.runs.at(-1)
-                return (
-                  <tr key={p.id}>
-                    <td>
-                      <button className="link" disabled={p.archived} onClick={() => go(link(p))}>
-                        <Folder />
-                        {p.code} · {p.name}
-                      </button>
-                    </td>
-                    <td>{p.lead}</td>
-                    <td>{p.plan.revision}</td>
-                    <td>{date(p.date)}</td>
-                    <td>{r ? r.ready.length + ' / ' + r.held.length : 'No drafts'}</td>
-                    <td>
-                      <button
-                        title={archived ? 'Restore' : 'Archive'}
-                        onClick={() =>
-                          command(p, 'archive')
-                            .then(() => go('/projects'))
-                            .catch(error)
-                        }
-                      >
-                        {archived ? <RotateCcw /> : <Archive />}
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
+            })}
+            {!matches.length && (
+              <tr>
+                <td colSpan={6}>
+                  {q.trim()
+                    ? 'No matches. Check the code, name or lead.'
+                    : archived
+                      ? 'No archived projects.'
+                      : 'No active projects. Open a sample to make your first draft set.'}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
-      <p>This local workspace is for synthetic examples only. Client intake is disabled.</p>
+      <div className="row between wrap">
+        <p>This workspace is for synthetic examples only. Client intake is disabled.</p>
+        <button className="link" onClick={() => go('/training')}>
+          <CirclePlay />
+          Watch the walkthrough
+        </button>
+      </div>
     </main>
   )
 }
 function NewProject({ data }: { data: Data }) {
-  const [mode, select] = useState(location.search ? 'Open sample' : 'Find a site'),
+  const [mode, select] = useState(pilot || location.search ? 'Open sample' : 'Find a site'),
     [name, set] = useState(''),
     [code, identifier] = useState(''),
-    [lead, owner] = useState('Local consultant')
+    [lead, owner] = useState(pilot ? 'Pilot consultant' : 'Local consultant')
   const [q, query] = useState(''),
     [results, display] = useState<any[]>(),
     [chosen, pick] = useState<any[]>([])
@@ -165,12 +202,18 @@ function NewProject({ data }: { data: Data }) {
         <div className="two">
           <label>
             Project name
-            <input value={name} onChange={(e) => set(e.target.value)} placeholder="Project name" />
+            <input
+              maxLength={pilot ? 72 : 80}
+              value={name}
+              onChange={(e) => set(e.target.value)}
+              placeholder={pilot ? 'Example Road' : 'Project name'}
+            />
           </label>
           <label>
             Project code
             <input
               value={code}
+              maxLength={20}
               onChange={(e) => identifier(e.target.value)}
               placeholder="Letter or number code"
             />
@@ -178,22 +221,26 @@ function NewProject({ data }: { data: Data }) {
         </div>
         <label>
           Project lead
-          <input value={lead} onChange={(e) => owner(e.target.value)} />
+          <input value={lead} maxLength={50} onChange={(e) => owner(e.target.value)} />
         </label>
         <div className="row wrap">
-          {['Find a site', 'Draw boundary', 'Upload files', 'Open sample'].map((s, i) => {
-            const I = [MapPin, PenTool, Upload, Box][i]
-            return (
-              <button
-                key={s}
-                className={s === mode ? 'active outline' : 'outline'}
-                onClick={() => select(s)}
-              >
-                <I />
-                {s}
-              </button>
-            )
-          })}
+          {pilot ? (
+            <p>Use the fictional Example Road project. Do not enter client details.</p>
+          ) : (
+            ['Find a site', 'Draw boundary', 'Upload files', 'Open sample'].map((s, i) => {
+              const I = [MapPin, PenTool, Upload, Box][i]
+              return (
+                <button
+                  key={s}
+                  className={s === mode ? 'active outline' : 'outline'}
+                  onClick={() => select(s)}
+                >
+                  <I />
+                  {s}
+                </button>
+              )
+            })
+          )}
         </div>
         {mode === 'Open sample' ? (
           data.cases.map((c) => (
@@ -328,24 +375,63 @@ function Sources({ p, setProject }: Props) {
     <main className="page">
       <div className="row between wrap">
         <h1>Sources</h1>
-        <input
-          ref={upload}
-          hidden
-          type="file"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) inspect(f)
-            e.target.value = ''
-          }}
-        />
-        <button className="primary" disabled={busy || p.studio} onClick={() => upload.current?.click()}>
-          <Upload />
-          {busy ? 'Inspecting…' : 'Upload file'}
-        </button>
+        {pilot ? (
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={async () => {
+              const existing = p.sources.find((s) => s.info.correctedSurvey === 'S2')
+              if (existing) {
+                select(existing)
+                return
+              }
+              wait(true)
+              try {
+                const updated = await command(p, 'trainingSurvey')
+                setProject(updated)
+                select(updated.sources.at(-1))
+                layer('')
+              } catch (e) {
+                error(e)
+              } finally {
+                wait(false)
+              }
+            }}
+          >
+            Inspect training survey S2
+          </button>
+        ) : (
+          <>
+            <input
+              ref={upload}
+              hidden
+              type="file"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) inspect(f)
+                e.target.value = ''
+              }}
+            />
+            <button
+              className="primary"
+              disabled={busy || p.studio}
+              onClick={() => upload.current?.click()}
+            >
+              <Upload />
+              {busy ? 'Inspecting…' : 'Upload file'}
+            </button>
+          </>
+        )}
       </div>
       <p>
-        Trusted synthetic files only · 12 MB per source. Inspect the revision, role and coordinate system
-        before selecting a replacement. Concept drawings require review.
+        {pilot ? (
+          'Only the supplied training survey is available. Check the revision before using it.'
+        ) : (
+          <>
+            Trusted synthetic files only · 12 MB per source. Inspect the revision, role and coordinate
+            system before selecting a replacement. Concept drawings require review.
+          </>
+        )}
       </p>
       <div className="card">
         <h3>Source versions</h3>
@@ -516,14 +602,16 @@ function Sources({ p, setProject }: Props) {
     </main>
   )
 }
-function Reviews({ data }: { data: Data }) {
+function Reviews({ data, onSaved }: { data: Data; onSaved: (item: Project) => void }) {
+  const [saving, setSaving] = useState(false)
+  const inFlight = useRef(false)
   const [text, write] = useState(''),
     [active, open] = useState('')
   const tasks = data.projects.flatMap((p) => p.tasks.map((t) => ({ t, p })))
   return (
     <main className="page">
       <h1>Reviews</h1>
-      <p>Local review tasks stay in this workspace. No external messages are sent.</p>
+      <p>Review tasks stay in this workspace. No external messages are sent.</p>
       {!tasks.length && (
         <div className="card">
           No reviews requested. Open a generated draft to request a specialist check.
@@ -531,14 +619,27 @@ function Reviews({ data }: { data: Data }) {
       )}
       {tasks.map(({ p, t }) => {
         const r = p.runs.find((r) => r.id === t.runId)!
-        const submit = (back: boolean) =>
-          command(p, 'comment', { task: t.id, message: text, return: back })
-            .then(() => {
-              open('')
-              write('')
-              go('/reviews')
+        async function submit(back: boolean) {
+          if (inFlight.current || !text.trim()) return
+          inFlight.current = true
+          setSaving(true)
+          try {
+            const saved: Project = await command(p, 'comment', {
+              task: t.id,
+              message: text,
+              return: back,
             })
-            .catch(error)
+            // Publish the server's new version in the same render as closing the response.
+            onSaved(saved)
+            open('')
+            write('')
+          } catch (e) {
+            error(e)
+          } finally {
+            inFlight.current = false
+            setSaving(false)
+          }
+        }
         return (
           <div className="card stack" key={t.id}>
             <div className="row between">
@@ -555,8 +656,8 @@ function Reviews({ data }: { data: Data }) {
               {date(t.date)} · {t.question}
             </p>
             {r.holds[t.figure] && <p className="reason">Original hold · {holds[r.holds[t.figure]!]}</p>}
-            {t.events.map((v) => (
-              <small key={v}>{v}</small>
+            {t.events.map((v, index) => (
+              <small key={index}>{v}</small>
             ))}
             <div className="row wrap">
               <button
@@ -573,6 +674,7 @@ function Reviews({ data }: { data: Data }) {
               {t.state !== 'Rechecked' && (
                 <>
                   <button
+                    disabled={saving || active === t.id}
                     onClick={() => {
                       write('')
                       open(t.id)
@@ -580,9 +682,15 @@ function Reviews({ data }: { data: Data }) {
                   >
                     Respond
                   </button>
-                  <button onClick={() => go(link(p, 'sources?review=' + t.id))}>Attach source</button>
+                  <button disabled={saving} onClick={() => go(link(p, 'sources?review=' + t.id))}>
+                    Attach source
+                  </button>
                   {t.state === 'Returned for rerun' && (
-                    <button className="primary" onClick={() => go(link(p, 'map?review=' + t.id))}>
+                    <button
+                      disabled={saving}
+                      className="primary"
+                      onClick={() => go(link(p, 'map?review=' + t.id))}
+                    >
                       Prepare rerun
                     </button>
                   )}
@@ -593,17 +701,33 @@ function Reviews({ data }: { data: Data }) {
               <>
                 <textarea
                   aria-label="Review response"
+                  disabled={saving}
                   maxLength={500}
                   value={text}
                   onChange={(e) => write(e.target.value)}
                 />
-                <div className="row">
-                  <button disabled={!text.trim()} onClick={() => submit(false)}>
+                <div className="row wrap">
+                  <button disabled={saving || !text.trim()} onClick={() => submit(false)}>
                     Add comment
                   </button>
-                  <button className="primary" disabled={!text.trim()} onClick={() => submit(true)}>
+                  <button
+                    className="primary"
+                    disabled={saving || !text.trim()}
+                    onClick={() => submit(true)}
+                  >
                     Return for rerun
                   </button>
+                  <button
+                    className="link"
+                    disabled={saving}
+                    onClick={() => {
+                      open('')
+                      write('')
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  {saving && <small role="status">Saving response…</small>}
                 </div>
               </>
             )}
@@ -618,17 +742,24 @@ function Admin({ data }: { data: Data }) {
     <main className="page">
       <h1>Workspace settings</h1>
       <div className="card stack">
-        <h3>Local test workspace</h3>
-        <p>Local consultant · {data.engine} with PostGIS · Synthetic data only · Australia/Perth</p>
+        <h3>{pilot ? 'Invited pilot' : 'Local test workspace'}</h3>
         <p>
-          Test profile v1 · A3 landscape · Grid north · Internal drafts only. Local files remain on this
-          computer until removed.
+          {pilot ? 'Pilot consultant' : 'Local consultant'} · {data.engine} with PostGIS · Synthetic data
+          only · Australia/Perth
+        </p>
+        <p>
+          Test profile v1 · A3 landscape · Grid north · Internal drafts only.{' '}
+          {pilot
+            ? 'Fictional work is stored in your own pilot account.'
+            : 'Local files remain on this computer until removed.'}
         </p>
       </div>
       <div className="card">
         <h3>Integration checks</h3>
         {[
-          ['Invitations, MFA and roles', 'Coterra IT · Auth configuration required'],
+          ...(!pilot
+            ? [['Invitations, MFA and roles', 'Workspace administrator · Auth configuration required']]
+            : []),
           ['WA addresses, lots and imagery', 'Data steward · Provider credentials and rights required'],
           ['DBCA wetlands and DWER drainage', 'Data steward · Commercial use approval required'],
           [
@@ -639,7 +770,7 @@ function Admin({ data }: { data: Data }) {
             'QGIS layouts and GIS handover',
             'Cartographer · Approved templates and vector rights required',
           ],
-          ['External AI', 'Coterra IT · Provider approval required'],
+          ['External AI', 'Workspace administrator · Provider approval required'],
         ].map(([k, v]) => (
           <div className="row between record" key={k}>
             <div>
@@ -672,7 +803,8 @@ function App() {
     [data, refresh] = useState<Data>(),
     [p, set] = useState<Project>(),
     [menu, open] = useState(false),
-    [notice, warn] = useState('')
+    [notice, warn] = useState(''),
+    [loadFailure, reportFailure] = useState('')
   const path = route.split('?')[0],
     parts = path.split('/'),
     tab = parts[3] || 'map'
@@ -693,13 +825,27 @@ function App() {
   }, [])
   useEffect(() => {
     let live = true
+    reportFailure('')
+    if (path === '/training' && !pilot) return
     // Reviews can save a newer project version outside its workspace.
     // Reopen the project before enabling source uploads or another rerun.
     if (parts[1] !== 'p') set(undefined)
     async function load() {
       const data: Data = await api('/projects')
       if (!live) return
-      refresh(data)
+      // A slow list response can predate a confirmed review. Never put an older
+      // version back, and never retain a project missing from the server's list.
+      refresh((current) => {
+        if (!current) return data
+        const known = new Map(current.projects.map((item) => [item.id, item]))
+        return {
+          ...data,
+          projects: data.projects.map((item) => {
+            const prior = known.get(item.id)
+            return prior && prior.version > item.version ? prior : item
+          }),
+        }
+      })
       if (path === '/') {
         const first = data.projects.find((p) => !p.archived)
         history.replaceState({}, '', first ? link(first) : '/projects')
@@ -712,7 +858,9 @@ function App() {
           set((current) => (current?.id === item.id && current.version > item.version ? current : item))
       }
     }
-    load().catch(error)
+    load().catch((e) => {
+      if (live) reportFailure(e.message)
+    })
     return () => {
       live = false
     }
@@ -729,7 +877,7 @@ function App() {
     <div className="app">
       <header>
         <button className="brand" aria-label="MapNow projects" onClick={() => go('/projects')}>
-          <img width="30" height="30" src="/mark.svg" />
+          <img width="34" height="34" src="/mark.svg" alt="" />
           MapNow
         </button>
         <button className="project" onClick={() => open(!menu)} aria-expanded={menu}>
@@ -757,22 +905,34 @@ function App() {
             ))}
         </nav>
         <div className="rightNav">
-          <button
-            className={path === '/test-studio' ? 'active' : ''}
-            title="Test Studio"
-            onClick={() => go('/test-studio')}
-          >
-            <FlaskConical />
-            <span>Test Studio</span>
-          </button>
-          <button title="Reviews" onClick={() => go('/reviews')}>
+          {!pilot && (
+            <button
+              className={path === '/test-studio' ? 'active' : ''}
+              title="Test Studio"
+              onClick={() => go('/test-studio')}
+            >
+              <FlaskConical />
+              <span>Test Studio</span>
+            </button>
+          )}
+          <button aria-label="Reviews" title="Reviews" onClick={() => go('/reviews')}>
             <ClipboardCheck />
           </button>
-          <button title="Workspace settings" onClick={() => go('/settings')}>
+          <button
+            aria-label="Workspace settings"
+            title="Workspace settings"
+            onClick={() => go('/settings')}
+          >
             <Settings />
           </button>
-          <button className="avatar" title="Workspace menu" onClick={() => open(!menu)}>
-            LC
+          <button
+            className="avatar"
+            title="Workspace menu"
+            aria-label="Workspace menu"
+            aria-expanded={menu}
+            onClick={() => open(!menu)}
+          >
+            {pilot ? 'PC' : 'LC'}
           </button>
         </div>
         {menu && (
@@ -787,10 +947,18 @@ function App() {
                 <Plus />
                 New project
               </button>
-              <button onClick={() => go('/test-studio')}>
-                <FlaskConical />
-                Test Studio
-              </button>
+              {!pilot && (
+                <button onClick={() => go('/test-studio')}>
+                  <FlaskConical />
+                  Test Studio
+                </button>
+              )}
+              {pilot && data?.inbox && (
+                <button onClick={() => go('/enquiries')}>
+                  <Inbox />
+                  Demo enquiries
+                </button>
+              )}
               <button onClick={() => go('/reviews')}>
                 <ClipboardCheck />
                 Reviews
@@ -799,7 +967,31 @@ function App() {
                 <Settings />
                 Settings
               </button>
-              <small>Local consultant · Synthetic only</small>
+              <button onClick={() => go('/training')}>
+                <CirclePlay />
+                Training
+              </button>
+              {pilot && (
+                <button
+                  onClick={async () => {
+                    try {
+                      const receipt = await api<{ signedOut: boolean; revoked: boolean }>(
+                        '/session/sign-out',
+                        {},
+                      )
+                      for (const key of Object.keys(sessionStorage))
+                        if (key.startsWith('draft-')) sessionStorage.removeItem(key)
+                      location.replace(receipt.revoked ? '/' : '/sign-in?closed=local')
+                    } catch (e) {
+                      error(e)
+                    }
+                  }}
+                >
+                  <LogOut />
+                  Sign out
+                </button>
+              )}
+              <small>{pilot ? 'Invited pilot' : 'Local consultant'} · Synthetic only</small>
             </div>
           </>
         )}
@@ -812,20 +1004,61 @@ function App() {
           </button>
         </div>
       )}
-      {!data ? (
+      {path === '/training' && (!pilot || data) ? (
+        <Training />
+      ) : loadFailure ? (
+        <main className="empty">
+          <h1>We couldn’t open {parts[1] === 'p' ? 'this project' : 'the workspace'}.</h1>
+          <p role="alert">{loadFailure}</p>
+          <div className="row wrap">
+            <button className="primary" onClick={() => count((x) => x + 1)}>
+              <RotateCcw />
+              Try again
+            </button>
+            {parts[1] === 'p' && (
+              <button className="outline" onClick={() => go('/projects')}>
+                All projects
+              </button>
+            )}
+            <button className="link" onClick={() => go('/training')}>
+              Training
+            </button>
+          </div>
+        </main>
+      ) : !data ? (
         <div className="empty">Opening workspace…</div>
       ) : path === '/projects' ? (
         <Projects data={data} />
       ) : path === '/projects/new' ? (
         <NewProject data={data} />
+      ) : path === '/enquiries' && Enquiries && data.inbox ? (
+        <Suspense fallback={<div className="empty">Opening demo enquiries…</div>}>
+          <Enquiries />
+        </Suspense>
       ) : path === '/settings' ? (
         <Admin data={data} />
-      ) : path === '/test-studio' ? (
-        <Studio engine={data.engine} />
+      ) : path === '/test-studio' && Studio ? (
+        <Suspense fallback={<div className="empty">Opening Test Studio…</div>}>
+          <Studio engine={data.engine} />
+        </Suspense>
       ) : path === '/reviews' ? (
-        <Reviews data={data} />
+        <Reviews
+          data={data}
+          onSaved={(saved) =>
+            refresh(
+              (current) =>
+                current && {
+                  ...current,
+                  projects: current.projects.map((item) =>
+                    item.id === saved.id && item.version < saved.version ? saved : item,
+                  ),
+                },
+            )
+          }
+        />
       ) : path === '/sign-in' ? (
         <div className="empty">
+          <img width="64" height="64" src="/mark.svg" alt="" />
           <h1>MapNow</h1>
           <p>Invitation-only access is unavailable until Supabase Auth is configured.</p>
           <button className="primary" onClick={() => go('/projects')}>
@@ -845,10 +1078,29 @@ function App() {
             <Workspace {...props} />
           )}
         </div>
-      ) : (
+      ) : parts[1] === 'p' && parts[2] ? (
         <div className="empty">Opening project…</div>
+      ) : (
+        <main className="empty">
+          <h1>Page unavailable</h1>
+          <button className="primary" onClick={() => go('/projects')}>
+            All projects
+          </button>
+        </main>
       )}
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+const SignIn =
+  import.meta.env.VITE_MAPNOW_PILOT === 'enabled'
+    ? lazy(async () => ({ default: (await import('./SignIn')).SignIn }))
+    : null
+createRoot(document.getElementById('root')!).render(
+  SignIn && location.pathname === '/sign-in' ? (
+    <Suspense fallback={<div className="empty">Opening sign-in…</div>}>
+      <SignIn />
+    </Suspense>
+  ) : (
+    <App />
+  ),
+)

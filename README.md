@@ -2,6 +2,14 @@
 
 MapNow is an environmental mapping workspace for internal drafts. This checkout runs as a **single-user synthetic development environment** on the local machine. It includes six test projects, the five figure types and Test Studio. It has no live data connection, user account requirement or Docker dependency for the local workflow.
 
+## Release entry points
+
+- [MapNow](https://mapnow-five.vercel.app) explains how consultants can draft routine maps in minutes from confirmed inputs, reduce the wait for reports and avoid repeat work. [Watch the 4:05 film](https://mapnow-five.vercel.app/watch) for one fictional project from brief to design meeting. [Explore the original training exercise](https://mapnow-five.vercel.app/practice) or open the [example sheets](https://mapnow-five.vercel.app/example/Example-Road-B.pdf).
+- The hosted training profile uses invitation-only Supabase authentication and the supplied Example Road files. The desktop edition adds the other training cases, local upload and Test Studio. Keep client material out of both.
+- Read the [product brief](PRODUCT.md), [current status](STATUS.md), [release operations](docs/launch/README.md) and [private pilot operations](docs/launch/pilot.md). A public page does not authorise real projects.
+
+The private launch kit on the release workstation opens at `output/launch/MapNow/Start here.html`. It separates the editable presentation and facilitator resources from the prospect materials. Extract `MapNow-Example-Road.zip` and open `Start here.html` for the film, 57-second introduction, captions, overview and example sheets. `MapNow-Share.zip` contains training and meeting handouts. `MapNow-Films.zip` holds the separate follow-up clips. See [STATUS](STATUS.md) for the unlisted narrated tour and meeting materials. Present the exercise only after any unaided baseline.
+
 ## Training guide
 
 Start with the [illustrated training guide (PDF)](output/pdf/MapNow-Training-Guide.pdf) or open the [browser edition](docs/training/index.html) locally for full-size screenshots. Follow Example Road from the first five maps through a design change and an ecological review. Page 13 is a quick reference for expected results and common holds.
@@ -33,6 +41,8 @@ Open [MapNow](http://127.0.0.1:5173) or [Test Studio](http://127.0.0.1:5173/test
 
 ## Verify
 
+For public media changes, build the site first. Run `npm run test:site`, `npm run test:story` and `npm run test:films` with a browser that supports H.264. See [release operations](docs/launch/README.md) for staged and hosted checks.
+
 ```sh
 npm test
 npm run test:local
@@ -42,6 +52,8 @@ npm run test:browser
 
 The browser suite uses a separate loopback server on port 5198. Install a headless Chromium binary with `npx playwright install chromium` if it is unavailable. Use `MAPNOW_BROWSER` to select an installed Chromium executable.
 
+- `npm run site` previews the separate public root on port 5174. `npm run test:site` checks the compiled page, with enquiry posts intercepted. Choose an installed Chromium browser with H.264 support via `MAPNOW_BROWSER`.
+- `npm run check:pilot` stages a disconnected training profile and checks the owner and member views with provider requests intercepted. It never deploys or sends an email.
 - `npm test` runs the supplied kit checks, spatial and import tests, export verification, provider contract tests and the embedded SQL security and scenario test.
 - `npm run test:local` executes all reviewed scripts through the companion adapter with a local transport, and saves the assertion report in [docs/evidence/local.json](docs/evidence/local.json). An optional script ID selects one script.
 - Set `MAPNOW_ALL_SQL=1` and run `npm run test:sql` for all 14 scenarios through the actual migration functions and lease worker in embedded PostgreSQL. Auth identity and bucket catalogue are test substitutes. No Supabase account is accessed.

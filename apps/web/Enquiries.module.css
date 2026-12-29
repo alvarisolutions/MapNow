@@ -1,0 +1,90 @@
+.view {
+  max-width: 1100px;
+}
+.heading {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+}
+.heading p {
+  max-width: 75ch;
+  color: var(--muted);
+}
+.list {
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  list-style: none;
+}
+.entry {
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 0.85fr) auto;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.entry + .entry {
+  border-top: 1px solid var(--rule);
+}
+.entry h2 {
+  font-size: 17px;
+}
+.entry p,
+.empty p {
+  color: var(--muted);
+}
+.identity,
+.request,
+.empty {
+  display: grid;
+  gap: 4px;
+}
+.empty {
+  padding: 36px;
+  text-align: center;
+}
+.copy {
+  padding: 4px 0;
+  justify-self: start;
+  justify-content: start;
+  min-width: 0;
+  color: var(--brand);
+}
+.copy span {
+  text-align: left;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.receipt,
+.warning {
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+.receipt {
+  color: var(--brand-hover);
+  background: var(--selected);
+}
+.warning {
+  color: var(--hold);
+  background: var(--hold-bg);
+}
+.confirm {
+  margin-block: 16px;
+  max-width: 50ch;
+  overflow-wrap: anywhere;
+}
+.remove,
+.remove:hover {
+  background: var(--hold);
+  color: var(--surface);
+}
+@media (max-width: 870px) {
+  .entry {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 20px;
+  }
+}

@@ -1,3 +1,4 @@
+import { testTime } from './limits'
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -33,7 +34,7 @@ async function generate(
   }
   await expect(
     page.getByText(count + ' ready · ' + Number(held) + ' held', { exact: true }),
-  ).toBeVisible({ timeout: 90000 })
+  ).toBeVisible({ timeout: testTime(90000) })
   const link = page.getByText(held ? 'Download partial bundle' : 'Download bundle', { exact: true })
   const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
   const bytes = readFileSync(await download.path())
@@ -71,7 +72,7 @@ async function generate(
 test('trial reverses the comparison and preserves the local review after a design rerun', async ({
   page,
 }) => {
-  test.setTimeout(300000)
+  test.setTimeout(testTime(300000))
   await open(page, 'Reverse trial')
   await page.getByTitle('Toggle Native overlap').click()
   await expect(page.locator('[data-layer=overlap]')).toBeVisible()
@@ -119,13 +120,28 @@ test('trial reverses the comparison and preserves the local review after a desig
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByTitle('Reviews').click()
   const task = page.locator('.card').filter({ hasText: c.manifest.runId })
-  for (const action of ['Add comment', 'Return for rerun']) {
+  let confirmed: number | undefined
+  for (const [action, state] of [
+    ['Add comment', 'In review'],
+    ['Return for rerun', 'Returned for rerun'],
+  ]) {
     await task.getByText('Respond').click()
     await page.getByLabel('Review response').fill('Check alternative B under S1.')
+    const saved = page.waitForResponse(
+      (res) => res.url().endsWith('/comment') && res.request().method() === 'POST',
+    )
     await button(page, action).click()
+    const receipt = await saved
+    expect(receipt.status()).toBe(200)
+    const version = receipt.request().postDataJSON().version
+    if (confirmed !== undefined) expect(version).toBe(confirmed)
+    confirmed = (await receipt.json()).version
+    expect(confirmed).toBe(version + 1)
     await expect(task.getByRole('textbox')).toHaveCount(0)
+    await expect(task.getByText(state, { exact: true })).toBeVisible()
     await expect(task).toContainText('Original hold')
   }
+  await expect(task.getByText(/Check alternative B under S1\./)).toHaveCount(2)
   await task.getByText('Prepare rerun').click()
   await design(page, 'B')
   await expect(page.getByText('1.29 ha', { exact: true })).toBeVisible()
@@ -142,7 +158,7 @@ test('trial reverses the comparison and preserves the local review after a desig
 test('two MN00 projects keep distinct A/B/C bundles and a survey correction preserves C on S1', async ({
   page,
 }) => {
-  test.setTimeout(420000)
+  test.setTimeout(testTime(420000))
   const names = new Set<string>()
   for (let attempt = 0; attempt < 2; attempt++) {
     await open(page, 'MN00')
@@ -205,7 +221,7 @@ for (const rev of ['D', 'E', 'F']) {
   test(
     'replacement works ' + rev + ' preserves the original inventory, status and prior run',
     async ({ page }) => {
-      test.setTimeout(240000)
+      test.setTimeout(testTime(240000))
       await open(page, 'Synthetic option ' + rev)
       const a = await generate(page, 'A')
       await navigate(page, 'Sources')

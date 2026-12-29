@@ -295,13 +295,17 @@ header {
   z-index: 4;
 }
 .brand {
-  font-size: 21px;
-  font-weight: 740;
-  letter-spacing: -1px;
-  padding: 0 21px 0 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.052em;
+  gap: 0.32em;
+  padding: 0 18px 0 0;
   border-radius: 0;
   border-right: 1px solid var(--rule);
-  color: #103f32;
+  color: #082f2d;
+}
+.brand img {
+  height: auto;
 }
 .brand:hover {
   background: none;

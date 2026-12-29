@@ -1,3 +1,4 @@
+import { testTime } from './limits'
 import { test, expect } from '@playwright/test'
 test('map and revised draft', async ({ page }) => {
   const errors: string[] = []
@@ -6,8 +7,17 @@ test('map and revised draft', async ({ page }) => {
   await page.getByRole('button', { name: /MN00/ }).click()
   await expect(page.getByText('1.05 ha')).toBeVisible()
   await page.screenshot({ path: '.mapnow/wide.png' })
+  let interrupted = false
+  await page.route(
+    '**/api/jobs/**',
+    (r) => {
+      interrupted = true
+      return r.fulfill({ status: 503, body: 'retry' })
+    },
+    { times: 1 },
+  )
   await page.getByRole('button', { name: 'Generate 5 drafts' }).click()
-  await expect(page.getByText('5 ready · 0 held')).toBeVisible({ timeout: 60000 })
+  await expect(page.getByText('5 ready · 0 held')).toBeVisible({ timeout: testTime(60000) })
   await expect(page.getByAltText('Site location print preview')).toHaveJSProperty('complete', true)
   await expect
     .poll(() =>
@@ -19,14 +29,27 @@ test('map and revised draft', async ({ page }) => {
   const download = page.waitForEvent('download')
   await page.getByText('Download bundle').click()
   expect((await download).suggestedFilename()).toContain('DRAFT.zip')
+  expect(interrupted).toBe(true)
   await page.screenshot({ path: '.mapnow/sheets.png' })
   await page.getByRole('button', { name: 'Map', exact: true }).click()
   await page.getByRole('combobox', { name: 'Design', exact: true }).selectOption('B')
   await expect(page.getByText('1.29 ha')).toBeVisible()
   await page.getByRole('button', { name: 'Generate 5 drafts' }).click()
-  await expect(page.getByText('5 ready · 0 held')).toBeVisible({ timeout: 60000 })
+  await expect(page.getByText('5 ready · 0 held')).toBeVisible({ timeout: testTime(60000) })
   await page.getByRole('navigation').getByText('Compare').click()
   await expect(page.locator('.stats').getByText('+0.24 ha', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Swipe', exact: true }).click()
+  const slider = page.getByRole('slider', { name: 'Swipe between drafts' })
+  await expect(slider).toHaveValue('50')
+  await slider.press('ArrowRight')
+  await expect(slider).toHaveValue('51')
+  await expect(page.getByTitle('Zoom in')).toHaveCount(1)
+  await page.getByTitle('Zoom in').click()
+  await page.screenshot({ path: '.mapnow/swipe.png' })
+  await page.getByRole('button', { name: 'Side by side' }).click()
+  await page.getByRole('button', { name: 'Overlay changes' }).click()
+  await expect(page.getByText('Added in B')).toBeVisible()
+  await page.getByRole('button', { name: 'Side by side' }).click()
   await page.getByText('Footprints and condition classes').click()
   await expect(page.getByRole('row').filter({ hasText: 'Degraded' })).toContainText('+0.24 ha')
   await expect(page.getByRole('row').filter({ hasText: 'Good' })).toContainText('0.57 ha')
@@ -40,7 +63,7 @@ test('S03 protects an incomplete result', async ({ page }) => {
   await page.getByTestId('scenario-S03').click()
   await expect(page.getByText('Synthetic test project', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Run automatically' }).click()
-  await expect(page.getByTestId('scenario-status')).toHaveText('Passed', { timeout: 80000 })
+  await expect(page.getByTestId('scenario-status')).toHaveText('Passed', { timeout: testTime(80000) })
   await expect(page.getByTestId('survey-gap')).toHaveText('0.19 ha')
   await expect(page.getByTestId('overlap-total')).toHaveText('Withheld')
   await expect(page.getByTestId('figure-F05')).toContainText('Held')

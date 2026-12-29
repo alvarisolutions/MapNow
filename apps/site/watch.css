@@ -1,0 +1,373 @@
+.watch-page .head-inner {
+  border: 0;
+  min-height: 74px;
+}
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-right: auto;
+  padding-left: 20px;
+  font-size: 0.925rem;
+  font-weight: 540;
+}
+.watch-page a:hover,
+.media-links button:hover {
+  text-decoration: underline;
+}
+.watch-page .btn:hover,
+.watch-page .logo:hover {
+  text-decoration: none;
+}
+.watch-page .stage {
+  background: #062e2b;
+  color: #f6faf5;
+  padding-block: clamp(24px, 2.6vw, 56px) clamp(26px, 3.4vw, 68px);
+}
+.stage-title,
+.stage-title p,
+.media-links,
+.media-links a,
+.media-links button,
+.transcript-copy a {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.stage-title {
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(20px, 2vw, 32px);
+}
+.watch-page h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3.1vw, 3.15rem);
+  letter-spacing: -0.054em;
+}
+.stage-title p {
+  font-size: 0.9rem;
+  color: #dfede6;
+}
+.stage-title span {
+  border-left: 1px solid #68887f;
+  padding-left: 14px;
+  margin-left: 6px;
+}
+.stage :focus-visible {
+  outline-color: #ffd47b;
+  outline-offset: 2px;
+}
+.theatre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(294px, 26vw, 353px);
+  align-items: start;
+  gap: clamp(25px, 2.8vw, 48px);
+}
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px #ffffff2b,
+    0 15px 30px #021c1633;
+  background: #031a18;
+}
+.screen video {
+  aspect-ratio: 16/9;
+  width: 100%;
+}
+.screen video:focus-visible {
+  outline-offset: -4px;
+}
+.watch-page .cue {
+  color: var(--lime);
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 560;
+}
+.start-film {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--lime);
+  color: #072e29;
+  width: clamp(56px, 6vw, 92px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 5px 26px #061f18a1;
+}
+.start-film:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+.start-film .lucide {
+  fill: currentColor;
+  width: 36%;
+  height: 36%;
+  transform: translateX(4%);
+}
+.start-film:hover {
+  background: #edffbf;
+  transform: scale(1.03);
+}
+.media-links {
+  gap: clamp(18px, 1.6vw, 28px);
+  font-size: 0.91rem;
+  font-weight: 540;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.media-links a,
+.media-links button {
+  min-height: 42px;
+}
+.media-links a:first-child {
+  color: var(--lime);
+}
+.media-links a span {
+  color: #c9ddd4;
+  font-size: 0.92em;
+  font-weight: 420;
+}
+.media-links button {
+  margin-left: auto;
+}
+.media-links [hidden],
+.start-film[hidden] {
+  display: none;
+}
+.cinema .play-error {
+  margin-top: 12px;
+}
+.cinema .notice {
+  font-size: 0.9rem;
+  color: var(--lime);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.chapter-menu h2 {
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ceeadf;
+  line-height: 1.5;
+  margin: 0 0 12px 14px;
+}
+.chapter-menu ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 0.92rem;
+}
+.chapter-menu a {
+  color: white;
+  font-weight: 485;
+  padding: 9px 12px;
+  display: flex;
+  gap: 11px;
+  border-radius: 8px;
+  min-height: 40px;
+  align-items: center;
+  letter-spacing: -0.015em;
+}
+.chapter-menu a span {
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85em;
+  width: 3.4em;
+  flex-shrink: 0;
+  color: #b7d6c9;
+}
+.chapter-menu a:hover {
+  background: #ffffff16;
+}
+.chapter-menu a[aria-current],
+.chapter-menu a[aria-current] span {
+  background: var(--lime);
+  color: #062e2b;
+  font-weight: 655;
+}
+.notes {
+  padding-block: 64px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(44px, 7vw, 112px);
+}
+.case-notes h2 {
+  font-size: clamp(2rem, 3.1vw, 3rem);
+  max-width: none;
+}
+.case-notes p:not(.kicker),
+.method p {
+  margin-top: 18px;
+  line-height: 1.72;
+}
+.case-notes p:not(.kicker) {
+  font-size: 1.1rem;
+}
+.case-notes .filelink {
+  margin-top: 24px;
+  color: var(--green);
+}
+.method {
+  border-left: 1px solid var(--edge);
+  padding-left: clamp(30px, 4.5vw, 76px);
+}
+.method h2 {
+  font-size: 1.26rem;
+  letter-spacing: -0.036em;
+  max-width: none;
+  line-height: 1.3;
+  font-weight: 640;
+}
+.method p {
+  font-size: 0.96rem;
+  color: #36554d;
+  margin-top: 10px;
+}
+#transcript {
+  border-block: 1px solid var(--edge);
+}
+#transcript summary {
+  font-size: 1.35rem;
+  border: none;
+}
+.transcript-copy {
+  max-width: 75ch;
+  margin: auto;
+  padding-bottom: 40px;
+}
+.transcript-copy h3 {
+  font-size: 1.28rem;
+  margin: 32px 0 12px;
+}
+.transcript-copy h3 span {
+  font-size: 0.96rem;
+  font-weight: 540;
+  display: inline-block;
+  min-width: 3.6rem;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.transcript-copy p {
+  padding: 0;
+  border: 0;
+  line-height: 1.75;
+}
+.transcript-copy a {
+  color: var(--green);
+  font-weight: 550;
+  width: fit-content;
+}
+@media (max-width: 1120px) {
+  .chapter-menu ol {
+    font-size: 0.88rem;
+    gap: 2px;
+  }
+  .chapter-menu a {
+    min-height: 36px;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .media-links a span {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .theatre {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .chapter-menu ol {
+    grid-template-columns: 1fr 1fr;
+  }
+  .chapter-menu a {
+    min-height: 42px;
+  }
+  .notes {
+    gap: 30px;
+  }
+  .stage-title p {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 760px) {
+  .home-link {
+    display: none;
+  }
+  .watch-page .head-inner {
+    min-height: 66px;
+  }
+  .notes {
+    grid-template-columns: 1fr;
+    padding-block: 38px;
+  }
+  .method {
+    border: none;
+    border-top: 1px solid var(--edge);
+    padding: 28px 0 0;
+  }
+  .media-links {
+    font-size: 0.85rem;
+    gap: 14px;
+  }
+  .stage-title {
+    gap: 12px;
+  }
+}
+@media (max-width: 636px) {
+  .chapter-menu ol {
+    grid-template-columns: 1fr;
+  }
+  .watch-page h1 {
+    font-size: clamp(1.8rem, 7.1vw, 2.25rem);
+  }
+  .media-links {
+    gap: 6px 12px;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 0.805rem;
+  }
+  .media-links button {
+    margin: 0;
+  }
+  .media-links .lucide {
+    display: none;
+  }
+  .chapter-menu h2 {
+    margin-left: 6px;
+  }
+  .chapter-menu a {
+    font-size: 0.94rem;
+  }
+  .theatre {
+    gap: 16px;
+  }
+  .screen {
+    border-radius: 8px;
+  }
+  .case-notes p:not(.kicker) {
+    font-size: 1rem;
+  }
+  .cinema .notice {
+    font-size: 0.82rem;
+    text-align: left;
+  }
+}
+@media (max-width: 366px) {
+  .media-links {
+    justify-content: flex-start;
+    gap: 0 20px;
+  }
+  .chapter-menu a {
+    font-size: 0.88rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-film:hover {
+    transform: none;
+  }
+}

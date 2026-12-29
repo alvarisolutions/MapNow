@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { Resvg } from '@resvg/resvg-js'
+import { mapMark } from '../../packages/brand/mark'
 import { PDFDocument } from 'pdf-lib'
 import { zipSync, strToU8 } from 'fflate'
 import {
@@ -24,6 +25,7 @@ import build from '../../package.json'
 import catalogue from '../../test-kit/fixtures/catalogue.json'
 import { colors, palette, titleCase, visible, figureKeys } from '../../packages/contracts/layers'
 import { pathFor, check, hash } from './data'
+import { requestWorkspace } from './db'
 const xml = (s: any) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -201,7 +203,8 @@ function draw(p: Project, r: Run, id: Figure, sources: ReturnType<typeof binding
  <rect x="${legend - 3}" y="25" width="67" height="${height}" fill="#f5f8f6"/>
  <rect x="${legend - 3}" y="25" width="67" height=".55" fill="#116747"/>
  <rect x="10" y="${h - 30}" width="${w - 20}" height=".35" fill="#9aaca3"/>
- ${label(w - 51, h - 16, 'MapNow', 7, true)}${label(w - 51, h - 10, 'SYNTHETIC TEST', 3.2, true, '#9b4025')}${label(10, 16, id + '   ' + title, Math.min(6, ((w - 103) / (title.length + 6)) * 1.65), true)}
+ <g transform="translate(${w - 53} ${h - 23.75}) scale(.14)">${mapMark()}</g>
+ ${label(w - 41.8, h - 16, 'MapNow', 7, true, '#082f2d')}${label(w - 52.6, h - 10, 'SYNTHETIC TEST', 3.2, true, '#9b4025')}${label(10, 16, id + '   ' + title, Math.min(6, ((w - 103) / (title.length + 6)) * 1.65), true)}
  ${label(w - 87, 15, 'INTERNAL DRAFT', 5, true, '#9b4025')}
  <clipPath id="frame"><rect x="${x}" y="${y}" width="${width}" height="${height}"/></clipPath>
  <rect x="${x}" y="${y}" width="${width}" height="${height}" stroke="#9aaca3" stroke-width=".4" fill="#f2f5ef"/>
@@ -213,10 +216,20 @@ function draw(p: Project, r: Run, id: Figure, sources: ReturnType<typeof binding
  ${label(10, h - 17, '1:' + scale.toLocaleString('en-AU') + ' at ' + (style.paper || 'A3') + '   ·   ' + (p.srid === 7850 ? 'GDA2020 / MGA 50' : 'GDA94 / MGA 49') + '   ·   EPSG:' + p.srid + '   ·   metres')}
  ${label(10, h - 10, credits, Math.min(3.1, (1.8 * (w - 65)) / credits.length))}
  </svg>`
-  const png = new Resvg(svg, {
-    fitTo: { mode: 'width', value: Math.round((w * 150) / 25.4) },
-    font: { defaultFontFamily: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' },
-  })
+  const pilotFonts = requestWorkspace.getStore() && process.env.MAPNOW_PILOT_FONTS
+  const png = new Resvg(
+    pilotFonts ? svg.replace('Arial, DejaVu Sans, sans-serif', 'Inter, sans-serif') : svg,
+    {
+      fitTo: { mode: 'width', value: Math.round((w * 150) / 25.4) },
+      font: pilotFonts
+        ? {
+            defaultFontFamily: 'Inter',
+            loadSystemFonts: false,
+            fontFiles: [pilotFonts + '/R.ttf', pilotFonts + '/B.ttf'],
+          }
+        : { defaultFontFamily: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' },
+    },
+  )
     .render()
     .asPng()
   check(png.readUInt32BE(16) > 1000, 'Insufficient image resolution')
@@ -509,7 +522,7 @@ export async function publish(p: Project, r: Run, old?: Run) {
       'review-summary.txt',
       [
         ...identity,
-        'Local snapshot at generation. Check Reviews for subsequent tasks and decisions.',
+        'Snapshot at generation. Check Reviews for subsequent tasks and decisions.',
         'Sources · ' + (sourceIds.join(', ') || 'Concept drawing'),
         ...issues.map(
           (issue, i) => issue + ' · ' + (['F04', 'F05'].includes(r.held[i]) ? 'Ecology' : 'Cartography'),

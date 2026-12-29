@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, renameSync } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import wkx from 'wkx'
-import { root, analyse } from './db'
+import { root, analyse, requestWorkspace } from './db'
 import {
   type Layers,
   type Shape,
@@ -28,11 +28,10 @@ export const now = () => new Date().toISOString()
 export function check(value: unknown, message = 'Invalid input'): asserts value {
   if (!value) throw Error(message)
 }
-const folder = root + '/projects'
-mkdirSync(folder, { recursive: true })
+const folder = () => (requestWorkspace.getStore()?.directory || root) + '/projects'
 export function pathFor(id: string) {
   check(/^[\da-f-]{36}$/.test(id))
-  return folder + '/' + id
+  return folder() + '/' + id
 }
 export function read(id: string): Project {
   const path = pathFor(id) + '/project.json'
@@ -40,7 +39,8 @@ export function read(id: string): Project {
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 export function projects() {
-  return readdirSync(folder)
+  mkdirSync(folder(), { recursive: true })
+  return readdirSync(folder())
     .filter((id) => existsSync(pathFor(id) + '/project.json'))
     .map(read)
 }

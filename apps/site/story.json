@@ -1,0 +1,122 @@
+{
+  "title": "Draft routine maps in minutes",
+  "seconds": 245.12,
+  "chapters": [
+    {
+      "id": "why",
+      "title": "The cost of waiting",
+      "start": 0.0,
+      "lines": [
+        "How much does it cost to wait for a map?",
+        "Your report is due on Friday. The first five maps are still in the queue.",
+        "Every follow-up takes time. On a fixed fee, every redraw eats into your margin.",
+        "With MapNow, environmental consultants can turn confirmed inputs into routine draft maps in minutes, in-house.",
+        "One brief gives you five maps, an area table and a change log.",
+        "Fewer handovers can shorten report lead times and save money on repeat drafting."
+      ]
+    },
+    {
+      "id": "brief",
+      "title": "Maya’s project brief",
+      "start": 38.16,
+      "lines": [
+        "Meet Maya. She’s writing the environmental report for a fictional subdivision on Example Road.",
+        "The team wants to shift the works east. Would that increase the overlap with native vegetation?",
+        "Maya checks the site boundary, the design version and the survey that covers the works."
+      ]
+    },
+    {
+      "id": "generate",
+      "title": "Generate five drafts",
+      "start": 59.08,
+      "lines": [
+        "She selects the five figures and checks they’re ready.",
+        "Now watch the first set come together in real time. Maya clicks Generate.",
+        "In this local test, it took under five seconds to generate all five drafts, download them and run automated file checks.",
+        "That’s with the inputs already loaded. Maya still needs to review each map."
+      ]
+    },
+    {
+      "id": "site",
+      "title": "Site and footprint",
+      "start": 83.48,
+      "lines": [
+        "First, the location map confirms the site at the corner of Example Road and Sample Avenue.",
+        "The orange hatching shows the proposed works. Just 2.40 ha of the wider site."
+      ]
+    },
+    {
+      "id": "water",
+      "title": "Wetlands and drainage",
+      "start": 96.32,
+      "lines": [
+        "Where does water move through the site?",
+        "Maya follows the drainage line past the wetlands. This sheet leaves the works out.",
+        "Back on the map, she can see both layers together."
+      ]
+    },
+    {
+      "id": "survey",
+      "title": "Vegetation and survey limits",
+      "start": 108.24,
+      "lines": [
+        "On the vegetation map, the colours show condition. The dashed line marks the survey limit."
+      ]
+    },
+    {
+      "id": "clearing",
+      "title": "Potential clearing",
+      "start": 115.0,
+      "lines": [
+        "The potential clearing map shows where the works overlap native vegetation. For Design A, that’s 1.05 ha.",
+        "Maya can compare options with that figure. Clearing approval is a separate question."
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Compare two designs",
+      "start": 130.36,
+      "lines": [
+        "Now the team moves the works 30 metres east.",
+        "Maya compares Design B with the original. The footprint stays the same size.",
+        "But the overlap rises to 1.29 ha.",
+        "The extra 2,400 m² all fall in the degraded class.",
+        "The original design overlaps less native vegetation. Now the team can see the trade-off.",
+        "Only the footprint and potential clearing maps need redrawing. MapNow reuses the other three."
+      ]
+    },
+    {
+      "id": "report",
+      "title": "Check the report",
+      "start": 162.12,
+      "lines": [
+        "Maya also needs to describe Option B in the report. She checks the text and finds the old area twice.",
+        "She updates the current figure and keeps the historical reference in the options table.",
+        "On the next check, only that historical match remains."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Resolve a survey gap",
+      "start": 180.68,
+      "lines": [
+        "A third option goes further east. This time, part of the footprint falls outside the survey.",
+        "MapNow withholds the overlap. Four other maps can still go to internal review.",
+        "Maya asks the ecologist to check the strip along the eastern edge.",
+        "The ecologist checks the field records and supplies a corrected survey and vegetation inventory.",
+        "Maya reruns Design C. With coverage confirmed, the overlap is 1.53 ha.",
+        "The original hold stays on record. The survey changed, so the team can’t compare those totals directly."
+      ]
+    },
+    {
+      "id": "meeting",
+      "title": "The design meeting",
+      "start": 219.96,
+      "lines": [
+        "Maya can walk into the meeting with the maps, the figures and a clear answer for her team.",
+        "Routine drafts stay in-house. Cartographers handle complex maps, and ecologists interpret the survey.",
+        "Which map holds up your report? Book a MapNow demo. We’ll work through it with you using sample data."
+      ]
+    }
+  ]
+}

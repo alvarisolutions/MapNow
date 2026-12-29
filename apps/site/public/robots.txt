@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /projects
+Disallow: /workspace
+Disallow: /p/
+Disallow: /settings
+Disallow: /reviews
+Disallow: /test-studio
+Sitemap: https://mapnow-five.vercel.app/sitemap.xml

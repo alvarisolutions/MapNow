@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; font-src 'self' file:; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>MapNow · Paired pilot results</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url('../Assets/inter-latin.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          15px/1.5 Inter,
+          Arial,
+          sans-serif;
+        color: #153c32;
+        background: #f5f7f3;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1176px, 93%);
+        margin: auto;
+        padding: 24px 0 40px;
+      }
+      header,
+      footer,
+      .bar,
+      .brand,
+      .tools {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        padding-bottom: 20px;
+        border-bottom: 1px solid #bacfc3;
+      }
+      .brand {
+        font-size: 23px;
+        letter-spacing: -0.9px;
+        font-weight: 760;
+        gap: 8px;
+      }
+      header small,
+      .kicker {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: #0a6747;
+        text-transform: uppercase;
+        font-weight: 670;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 49px);
+        line-height: 1.09;
+        letter-spacing: -0.047em;
+        margin: 10px 0;
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.7px;
+        margin-bottom: 6px;
+      }
+      h3 {
+        font-size: 17px;
+        letter-spacing: -0.3px;
+      }
+      p {
+        color: #456359;
+      }
+      a {
+        color: #086442;
+        font-weight: 650;
+        text-underline-offset: 3px;
+      }
+      section {
+        margin-top: 24px;
+      }
+      .intro p {
+        max-width: 720px;
+      }
+      .bar {
+        align-items: flex-start;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border-radius: 7px;
+        background: white;
+        border: 1px solid #97afa3;
+        padding: 9px 10px;
+        min-width: 0;
+      }
+      button {
+        font-weight: 600;
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #e4f0e2;
+      }
+      button.primary {
+        background: #096847;
+        color: white;
+        border-color: #096847;
+      }
+      button.primary:hover {
+        background: #084a33;
+      }
+      :focus-visible {
+        outline: 3px solid #0d805f;
+        outline-offset: 3px;
+      }
+      input[type='checkbox'] {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: #106345;
+        flex-shrink: 0;
+      }
+      input[type='number'],
+      select {
+        width: 100%;
+        display: block;
+      }
+      input[type='number'] {
+        appearance: textfield;
+      }
+      input:invalid {
+        outline: 2px solid #a1362b;
+      }
+      input:disabled {
+        background: #edf1eb;
+        border-color: #cfdad3;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        margin-top: 16px;
+      }
+      .results {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .result {
+        padding: 17px;
+        background: #e5ede5;
+        border: 1px solid #d9e3db;
+        border-radius: 13px;
+      }
+      .result strong {
+        display: block;
+        font-size: clamp(20px, 2vw, 25px);
+        line-height: 1.18;
+        letter-spacing: -0.7px;
+        margin: 10px 0 6px;
+      }
+      .result p {
+        font-size: 13px;
+      }
+      .result small {
+        font-weight: 650;
+        color: #345c4e;
+      }
+      .result[data-state='met'] {
+        background: #d8efda;
+        border-color: #afd4b1;
+      }
+      .result[data-state='miss'] {
+        background: #fff0d8;
+        border-color: #f1cf91;
+      }
+      .panel {
+        border: 1px solid #d8e1da;
+        padding: 23px;
+        background: white;
+        border-radius: 14px;
+      }
+      .fields,
+      .perf,
+      .person {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .fields label,
+      .person label,
+      .perf label {
+        font-size: 14px;
+        font-weight: 600;
+        align-self: end;
+      }
+      .fields input,
+      .person select,
+      .perf input {
+        margin-top: 5px;
+        font-size: 16px;
+        font-weight: 450;
+      }
+      .lab {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .group {
+        display: grid;
+        grid-template-columns: 60px 1fr 1fr 1.16fr 1.16fr;
+        gap: 15px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #dce4de;
+      }
+      .group:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .group > strong {
+        font-size: 17px;
+      }
+      .group small {
+        font-weight: 450;
+        color: #526d63;
+        display: block;
+      }
+      .group input,
+      .group select {
+        font-size: 15px;
+      }
+      .group label > .lab {
+        position: absolute;
+        clip-path: inset(50%);
+        height: 1px;
+        width: 1px;
+        overflow: hidden;
+      }
+      .group label,
+      .pair {
+        min-width: 0;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(90px, 1.38fr) minmax(70px, 1fr);
+        gap: 7px;
+      }
+      .heads {
+        font-size: 14px;
+        font-weight: 660;
+        background: #f3f7f2;
+        margin-top: 16px;
+        padding: 12px 0;
+      }
+      .hint {
+        font-size: 13px;
+        margin-top: 14px;
+        color: #4e665d;
+      }
+      .sides {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .person {
+        grid-template-columns: 38px 1fr 1fr;
+        align-items: end;
+      }
+      .person > strong {
+        margin-bottom: 10px;
+      }
+      #notice {
+        margin-top: 9px;
+        min-height: 22px;
+        color: #7a4113;
+        font-weight: 570;
+      }
+      .tools {
+        gap: 9px;
+        justify-content: flex-start;
+      }
+      footer {
+        border-top: 1px solid #bacfc3;
+        margin-top: 25px;
+        padding-top: 17px;
+        font-size: 13px;
+      }
+      .print {
+        display: none;
+      }
+      @media screen and (max-width: 1010px) {
+        .sides {
+          grid-template-columns: 1fr;
+        }
+        .group.heads {
+          display: none;
+        }
+        .group {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          padding: 18px 0;
+        }
+        .group > strong {
+          grid-column: 1/-1;
+        }
+        .group label > .lab {
+          position: static;
+          clip-path: none;
+          width: auto;
+          height: auto;
+          margin-bottom: 4px;
+        }
+        .results {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media screen and (max-width: 650px) {
+        .results {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .result {
+          padding: 12px;
+        }
+        .result small {
+          font-size: 11px;
+        }
+        .result:last-child {
+          grid-column: 1/-1;
+        }
+        .group,
+        .fields,
+        .person {
+          grid-template-columns: 1fr;
+        }
+        .person {
+          border-top: 1px solid #cddad1;
+          padding-top: 12px;
+          gap: 5px;
+        }
+        .person > strong {
+          margin: 0;
+        }
+        .panel {
+          padding: 16px;
+        }
+        .check {
+          align-items: flex-start;
+        }
+        .tools {
+          gap: 6px;
+        }
+        button {
+          padding: 10px;
+        }
+        .group input,
+        .group select {
+          font-size: 16px;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 9pt;
+        }
+        main {
+          margin: 0;
+          width: auto;
+          padding: 0;
+        }
+        .screen,
+        .tools,
+        #notice,
+        .entry {
+          display: none;
+        }
+        header {
+          padding-bottom: 9px;
+        }
+        header small,
+        .kicker {
+          font-size: 8pt;
+        }
+        .brand {
+          font-size: 16pt;
+        }
+        .print {
+          display: block;
+        }
+        h1 {
+          font-size: 25pt;
+          letter-spacing: -1px;
+          margin: 6px 0;
+        }
+        h2 {
+          font-size: 14pt;
+          margin-bottom: 3px;
+        }
+        section {
+          margin-top: 14px;
+        }
+        .check {
+          margin-top: 8px;
+        }
+        .results {
+          gap: 6px;
+        }
+        .result {
+          padding: 8px;
+          break-inside: avoid;
+          border-radius: 6px;
+          print-color-adjust: exact;
+        }
+        .result small,
+        .result p {
+          font-size: 8pt;
+          line-height: 1.25;
+        }
+        .result strong {
+          font-size: 12pt;
+          letter-spacing: -0.2px;
+          margin: 6px 0;
+        }
+        .panel {
+          padding: 12px;
+          border-radius: 7px;
+        }
+        .sides {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .hint,
+        footer {
+          font-size: 8pt;
+          margin-top: 10px;
+        }
+        .score-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 8px 0;
+        }
+        th,
+        td {
+          padding: 6px 4px;
+          text-align: left;
+          border-bottom: 1px solid #c9d5cf;
+        }
+        .printnote {
+          font-weight: 600;
+          margin-top: 8px;
+        }
+        .intro p {
+          max-width: none;
+        }
+        footer {
+          padding-top: 9px;
+        }
+      }
+    </style>
+    <script defer src="scorecard.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"><img src="../Assets/mark.svg" width="31" height="31" alt="" />MapNow</span>
+        <small>Private · Facilitator copy</small>
+        <a href="../Start here.html" class="screen">Back to the launch kit</a>
+      </header>
+      <section class="intro">
+        <div class="kicker">Pilot measures / M01–M05</div>
+        <h1>Did the revision get easier?</h1>
+        <p>
+          Use one primary attempt for each of five preselected historical jobs. Record retests
+          separately. Keep the original observations, approval records and case key in your controlled
+          evidence folder.
+        </p>
+        <label class="check screen"
+          ><input id="confirmed" type="checkbox" autocomplete="off" />These are five preselected,
+          authorised pairs. No demo results or retests are included.</label
+        >
+        <p class="print printnote" id="scope"></p>
+      </section>
+      <section
+        aria-label="Results against proposed targets"
+        aria-live="polite"
+        class="results"
+        id="results"
+      ></section>
+      <section class="panel">
+        <h2>Elapsed time by case</h2>
+        <p>
+          Enter minutes from complete brief to internal acceptance, including waits and corrections. For
+          the initial set, time confirmation to five checked figures and required files. For a revision,
+          time replacement confirmation to the updated maps, area table and change log.
+        </p>
+        <div class="entry" id="times">
+          <div class="group heads" aria-hidden="true">
+            <span>Case</span><span>Previous workflow<small>Minutes to acceptance</small></span
+            ><span>MapNow<small>Minutes to acceptance</small></span
+            ><span>First set<small>Outcome and seconds</small></span
+            ><span>Revision<small>Outcome and seconds</small></span>
+          </div>
+        </div>
+        <div class="print" id="table"></div>
+        <p class="hint">
+          M01 needs five complete pairs and compares the two medians. Leave an unavailable acceptance
+          time blank. The targets for M02 and M03 are four of five within 600 and 120 seconds
+          respectively. A failure, timeout or incomplete set counts as a miss.
+        </p>
+      </section>
+      <div class="sides">
+        <section class="panel">
+          <h2>Critical faults</h2>
+          <p>
+            Count planted faults separately from the critical errors that reached an accepted draft.
+            Include unplanned errors in the accepted count.
+          </p>
+          <div class="fields entry">
+            <label
+              >Planted<input
+                id="planted"
+                type="number"
+                min="0"
+                max="100000"
+                step="1"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+            <label
+              >Caught<input
+                id="caught"
+                type="number"
+                min="0"
+                max="100000"
+                step="1"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+            <label
+              >Accepted errors<input
+                id="accepted"
+                type="number"
+                min="0"
+                max="100000"
+                step="1"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+          </div>
+          <label class="check screen"
+            ><input id="review" type="checkbox" autocomplete="off" />All five cases have had an
+            independent quality review.</label
+          >
+          <p id="quality" class="print printnote"></p>
+        </section>
+        <section class="panel">
+          <h2>Consultant independence</h2>
+          <p>
+            Score the first observed attempt. Mark any coaching, abandoned action or unsuccessful
+            referral.
+          </p>
+          <div class="entry" id="people"></div>
+          <p class="print printnote" id="autonomy"></p>
+        </section>
+      </div>
+      <section class="screen panel">
+        <h2>Keep a private record</h2>
+        <p>
+          This worksheet works offline. It does not save in the browser. Save a copy in an approved
+          location before closing. The file contains scores and fixed case codes only.
+        </p>
+        <p role="status" id="notice"></p>
+        <div class="tools">
+          <button id="save" class="primary" type="button">Save results</button
+          ><button id="open" type="button">Open saved results</button
+          ><input type="file" id="upload" accept=".json,application/json" hidden /><button
+            id="print"
+            type="button"
+          >
+            Print or save PDF</button
+          ><button id="reset" type="button">Clear</button>
+        </div>
+      </section>
+      <footer>
+        <strong>MapNow · Catalise</strong
+        ><span>Proposed thresholds only. A score does not authorise client work or external issue.</span>
+      </footer>
+    </main>
+  </body>
+</html>

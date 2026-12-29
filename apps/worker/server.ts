@@ -15,12 +15,12 @@ import {
   check,
   now,
   search,
-  report,
   inspect,
   inspectPackage,
 } from './data'
 import { history, rpc } from './scenarios'
-import { generate, assess, refer, planSchema, returnedReview, useSource } from './service'
+import { projectCommand } from './commands'
+import { generate, assess, planSchema, returnedReview } from './service'
 import catalogue from '../../test-kit/fixtures/catalogue.json'
 import { bundleName, type Plan } from '../../packages/contracts'
 const app = express()
@@ -51,6 +51,13 @@ app.use((req, res, next) => {
     )
   next()
 })
+// Only the training materials are shared with the loopback client.
+for (const name of ['walkthrough.mp4', 'walkthrough.webp', 'walkthrough.vtt', 'transcript.txt']) {
+  app.get('/' + name, (_req, res) => res.sendFile(resolve('apps/site/public', name)))
+}
+app.get('/training-guide.pdf', (_req, res) =>
+  res.sendFile(resolve('output/pdf/MapNow-Training-Guide.pdf')),
+)
 app.use(express.json({ limit: '2mb' }))
 app.get('/api/projects', (_req, res) =>
   res.json({
@@ -166,7 +173,15 @@ for (const f of readdirSync(jobs).filter((f) => f.endsWith('.json'))) {
   const job = load(f.slice(0, -5))
   if (!['Ready', 'Failed'].includes(job.status)) enqueue(job)
 }
-app.get('/api/jobs/:id', (req, res) => res.json(load(req.params.id)))
+app.get('/api/jobs/:id', (req, res) => {
+  if (!existsSync(jobFile(req.params.id)))
+    return res
+      .status(404)
+      .json({ message: 'Draft request unavailable. Check Drafts before trying again.' })
+  const job = load(req.params.id)
+  check(!req.query.project || req.query.project === job.project, 'Project does not match this request.')
+  res.json(job)
+})
 app.post(
   '/api/p/:id/upload',
   express.raw({ type: 'application/octet-stream', limit: '12mb' }),
@@ -193,27 +208,9 @@ app.post('/api/p/:id/:cmd', async (req, res) => {
   const p = read(req.params.id),
     x = req.body,
     cmd = req.params.cmd
-  if (cmd === 'assess')
-    return res.json(
-      await assess(p, planSchema.parse(x.plan), x.old ? p.runs.find((r) => r.id === x.old) : undefined),
-    )
-  if (cmd === 'report') {
-    const extract = z.string().max(50000).parse(x.text)
-    const result = report(
-      extract,
-      p.runs.find((r) => r.id === x.run),
-      p.runs.find((r) => r.id === x.old),
-    )
-    return res.json({
-      ...result,
-      hits: result.hits.map((h) => ({
-        ...h,
-        decision: p.decisions[x.run + '-' + hash(JSON.stringify(h))],
-      })),
-    })
-  }
-  check(!p.studio || cmd === 'archive', 'Test Studio owns this project')
-  if (cmd === 'generate' && existsSync(jobFile(x.id))) {
+  if (cmd !== 'generate') return res.json(await projectCommand(p, cmd, x))
+  check(!p.studio, 'Test Studio owns this project')
+  if (existsSync(jobFile(x.id))) {
     const existing = load(x.id)
     check(
       existing.project === p.id &&
@@ -224,78 +221,27 @@ app.post('/api/p/:id/:cmd', async (req, res) => {
     return res.json(existing)
   }
   check(p.version === x.version, 'Project has changed. Reload and try again.')
-  check(cmd === 'archive' || !p.archived)
-  const run = p.runs.find((r) => r.id === x.run)
-  const message = () => z.string().trim().min(1).max(500).parse(x.message)
-  switch (cmd) {
-    case 'generate': {
-      const plan = planSchema.parse(x.plan)
-      const task = returnedReview(p, plan, z.string().uuid().optional().parse(x.reviewId))
-      const a = await assess(p, plan)
-      check(
-        a.eligible.length && (!a.held.length || x.allowPartial),
-        'Confirm the listed omissions first',
-      )
-      const job: Job = {
-        id: z.string().uuid().parse(x.id),
-        project: p.id,
-        version: p.version,
-        plan,
-        reviewId: task?.id,
-        status: 'Queued',
-        key: hash(JSON.stringify(x.plan)),
-        started: now(),
-      }
-      store(job)
-      enqueue(job)
-      return res.json(job)
-    }
-    case 'useWorks':
-    case 'useSurvey':
-      return res.json(await useSource(p, z.string().uuid().parse(x.sourceId), cmd === 'useSurvey'))
-    case 'plan': {
-      const plan = planSchema.parse(x.plan)
-      check(plan.provider === p.plan.provider)
-      await assess(p, plan)
-      p.plan = plan
-      return res.json(save(p, 'Updated draft request'))
-    }
-    case 'archive':
-      p.archived = !p.archived
-      return res.json(save(p, p.archived ? 'Archived' : 'Restored'))
-    case 'refer':
-      check(run)
-      refer(p, run, x.figure, message())
-      return res.json(p)
-    case 'comment': {
-      const task = p.tasks.find((t) => t.id === x.task)
-      check(task)
-      task.events.push(now() + ' · ' + message())
-      task.state = x.return ? 'Returned for rerun' : 'In review'
-      return res.json(save(p, 'Review updated'))
-    }
-    case 'decision':
-      check(run && ['Update needed', 'Historical', 'Unrelated', 'Reviewed'].includes(x.decision))
-      p.decisions[
-        run.id +
-          '-' +
-          hash(
-            JSON.stringify({
-              start: x.match.start,
-              end: x.match.end,
-              match: x.match.match,
-              context: x.match.context,
-            }),
-          )
-      ] = x.decision
-      return res.json(save(p, 'Report match · ' + x.decision))
-    case 'accept':
-      check(run && run.ready.length && run === p.runs.at(-1) && !run.held.length && x.confirm === true)
-      if (!p.accepted.includes(run.id)) p.accepted.push(run.id)
-      return res.json(save(p, 'Accepted for internal drafting · ' + run.id))
-    default:
-      throw Error('Unknown operation')
+  check(!p.archived)
+  const plan = planSchema.parse(x.plan)
+  const task = returnedReview(p, plan, z.string().uuid().optional().parse(x.reviewId))
+  const a = await assess(p, plan)
+  check(
+    a.eligible.length && (!a.held.length || x.allowPartial === true),
+    'Confirm the listed omissions first',
+  )
+  const job: Job = {
+    id: z.string().uuid().parse(x.id),
+    project: p.id,
+    version: p.version,
+    plan,
+    reviewId: task?.id,
+    status: 'Queued',
+    key: hash(JSON.stringify(x.plan)),
+    started: now(),
   }
+  store(job)
+  enqueue(job)
+  return res.json(job)
 })
 app.use('/api', (_req, res) => res.sendStatus(404))
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

@@ -1,0 +1,34 @@
+MAPNOW BY CATALISE
+Windows training edition  /  Fictional data only
+
+1. Extract the whole MapNow folder to a writable location on a Windows x64
+   computer. Keep the app folder with the launcher. This is a private training
+   build. It does not require an installer, an account or a cloud connection.
+2. Double-click Start MapNow.cmd. The local map engine takes time to load.
+   Leave the command window open. Once it says Ready, open the following
+   address in Edge if the browser does not appear.
+
+   http://127.0.0.1:5173/projects
+
+3. Choose Open sample and select MN00. Use the workspace menu for Training,
+   the walkthrough and the illustrated PDF. For the separate survey correction
+   exercise, the supplied S2 file is in Corrected survey exercise.
+4. Wait for any running drafts to finish. Press Ctrl+C in the command
+   window to stop the app.
+
+For supervised demonstrations only
+
+Use the supplied fictional data and trusted test files. Do not enter client
+names, locations, reports, job references or other confidential information.
+This is a single-user local workspace. Review requests stay in this copy.
+The local projects are unencrypted and survive replacing the app folder.
+
+Training projects are stored in %LOCALAPPDATA%\MapNow\Training.
+Keep a single copy open per Windows account. The workspace does not upload
+or back up your work. Stop the app before copying the complete training data
+folder. Treat all exports as internal drafts. Check the omission index before
+using any number. A withheld overlap is unknown.
+
+This build is for internal practice. Do not give it to someone whose first
+unaided attempt is being measured. The coordinator supplies that exercise
+separately. The program folder includes runtime and library notices.

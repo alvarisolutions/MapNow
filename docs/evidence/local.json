@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-26T06:06:37.567Z",
+  "date": "2026-12-28T09:37:10.949Z",
   "engine": "Embedded PostgreSQL",
   "workerHash": "404c3def05bc820850e77e1b0fe91df39ffa4c34f4b91882f637d975acda2860",
-  "profileHash": "83cd8ca9b6145716b914200d730be93d8d4549c0aa7f25b8ba9774f6c7f4a923",
+  "profileHash": "c8f382c0eebe360a1f9294f351235770ccd2ac14154987afb189f58f71f79a0f",
   "renderer": "resvg",
   "provider": "fictional directory",
   "parser": "deterministic",
@@ -16,7 +16,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 383,
+          "durationMs": 3,
           "checks": [
             {
               "path": "bindings.revision",
@@ -26,13 +26,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "867f3cb1-d371-4984-86ce-c3314765aeb9"
+          "evidenceId": "56e20bc9-4bce-4dde-bf2a-e447305a198c"
         },
         {
           "index": 2,
           "action": "interpret",
           "instruction": "Review the proposed form before starting. Confirm that no job has been started.",
-          "durationMs": 4,
+          "durationMs": 1,
           "checks": [
             {
               "path": "proposal.figures",
@@ -72,13 +72,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "d43404ab-dbf4-4977-969e-d8443c44d24d"
+          "evidenceId": "556518c5-5f19-4b09-afa5-7d4afe375b20"
         },
         {
           "index": 3,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 22619,
+          "durationMs": 2549,
           "checks": [
             {
               "path": "result.ready",
@@ -130,13 +130,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "f474cc75-a28f-4011-8476-d642252f24c2"
+          "evidenceId": "7fed781c-7084-48d9-b5c4-09b8b807cc9e"
         },
         {
           "index": 4,
           "action": "export",
           "instruction": "Open the internal draft bundle. Count the maps and check the table and revision log.",
-          "durationMs": 8,
+          "durationMs": 3,
           "checks": [
             {
               "path": "package.draft",
@@ -182,14 +182,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "60ea98ee-5743-4357-a854-33e7db1efb9d"
+          "evidenceId": "c738e1a0-2e82-4b55-a4d1-4ed2450b88b6"
         }
       ],
-      "runId": "b852e866-fa5c-4574-b43f-3b35a7211600",
-      "durationMs": 23239,
-      "projectId": "017c9a54-c92a-4a76-802b-5d048f6343ef",
-      "started": "2026-12-26T06:04:44.977Z",
-      "finished": "2026-12-26T06:05:08.043Z",
+      "runId": "5149a941-4b24-49a3-823a-030f55144c60",
+      "durationMs": 2585,
+      "projectId": "3d7ec7c1-dee4-493f-ab31-470facbe7617",
+      "started": "2026-12-28T09:36:53.372Z",
+      "finished": "2026-12-28T09:36:55.930Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -202,7 +202,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 3,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -212,13 +212,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "b1f641ce-d4aa-4021-a23a-975d36fd9633"
+          "evidenceId": "ea22d4c4-a1a6-4785-9592-522c6bd49d72"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 14984,
+          "durationMs": 2591,
           "checks": [
             {
               "path": "areas.overlapM2",
@@ -228,13 +228,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "79effdc0-feb3-46c8-b87a-7755e43eef5a"
+          "evidenceId": "98d38a23-c31c-4294-88e8-145f7f7a38c4"
         },
         {
           "index": 3,
           "action": "revise",
           "instruction": "Compare design B with the baseline. Confirm the change and wait for revised figures.",
-          "durationMs": 8148,
+          "durationMs": 1043,
           "checks": [
             {
               "path": "areas.worksM2",
@@ -300,13 +300,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "ecc7c2da-f354-4314-965a-8b8784ef5f25"
+          "evidenceId": "d73328ca-f925-4d1c-88a6-6254bb5b9be4"
         },
         {
           "index": 4,
           "action": "checkReport",
           "instruction": "Highlight both old measures in context. Ignore 10.105 ha and keep the source unchanged.",
-          "durationMs": 3,
+          "durationMs": 1,
           "checks": [
             {
               "path": "report.matches",
@@ -328,14 +328,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "fac4bd68-9238-4e4f-80dc-2e872fab31ca"
+          "evidenceId": "3c955458-68a1-44ed-8211-6ef155c2a24e"
         }
       ],
-      "runId": "10774a07-1ba3-4fd0-9cb7-0f2310704d2f",
-      "durationMs": 23153,
-      "projectId": "84a48d35-c966-4ea9-b7c8-9a10e6794e5d",
-      "started": "2026-12-26T06:05:08.062Z",
-      "finished": "2026-12-26T06:05:31.204Z",
+      "runId": "3b04cf36-81c3-4b5e-b476-c2f461cb860a",
+      "durationMs": 3643,
+      "projectId": "4f8e9391-8085-40b6-b77e-b172778094d7",
+      "started": "2026-12-28T09:36:55.939Z",
+      "finished": "2026-12-28T09:36:59.577Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -348,7 +348,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 4,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -358,13 +358,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "52107ce8-07b8-4cb0-bb52-2c596b600dfe"
+          "evidenceId": "206d0ce0-f254-47fd-8a6a-69bb10cf9394"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 15422,
+          "durationMs": 2264,
           "checks": [
             {
               "path": "areas.overlapM2",
@@ -374,13 +374,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "8ecdd850-9264-4c82-8769-fc2cba6eb70d"
+          "evidenceId": "d7384ff2-f13d-4d6c-9028-5e2f39dbdc58"
         },
         {
           "index": 3,
           "action": "revise",
           "instruction": "Compare design C with the baseline. Confirm the change and wait for revised figures.",
-          "durationMs": 3057,
+          "durationMs": 513,
           "checks": [
             {
               "path": "areas.gapM2",
@@ -440,13 +440,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "3fa785c4-760e-4a74-a3e9-1bb964046b3b"
+          "evidenceId": "85a1a872-5e6f-404f-9493-b30c3f8d2c2f"
         },
         {
           "index": 4,
           "action": "refer",
           "instruction": "Send the gap and the evidence to the synthetic ecological reviewer.",
-          "durationMs": 4,
+          "durationMs": 3,
           "checks": [
             {
               "path": "task.discipline",
@@ -468,13 +468,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "e10c482b-3409-4a1d-be1c-9a16ddb99285"
+          "evidenceId": "e018ca40-fa77-451f-855e-fd34810fc39d"
         },
         {
           "index": 5,
           "action": "export",
           "instruction": "Inspect the partial package and ensure the held overlap is absent.",
-          "durationMs": 108,
+          "durationMs": 2,
           "checks": [
             {
               "path": "package.complete",
@@ -506,14 +506,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "cf411551-ae98-4fc8-822d-62544b0b630b"
+          "evidenceId": "0e5f4c13-bba6-4390-bbe4-7cbe56c83850"
         }
       ],
-      "runId": "39e21b5b-afb0-49d1-a19e-fbaa90722a89",
-      "durationMs": 18604,
-      "projectId": "a1985009-ebc4-455f-8251-aa1a877de6f9",
-      "started": "2026-12-26T06:05:31.378Z",
-      "finished": "2026-12-26T06:05:49.976Z",
+      "runId": "fe7b4af5-bfbd-4cc1-af7d-5be4bc79e238",
+      "durationMs": 2793,
+      "projectId": "bc7d77a6-fb46-499b-b3c6-bffb6f7caedd",
+      "started": "2026-12-28T09:36:59.594Z",
+      "finished": "2026-12-28T09:37:02.381Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -526,7 +526,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 5,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -536,13 +536,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "785adf40-3827-4446-a8ed-dbcbc5371f5a"
+          "evidenceId": "1c1153a4-95cf-4269-83b8-298fe532db3f"
         },
         {
           "index": 2,
           "action": "validate",
           "instruction": "Compare the two public identifiers. The test geometry cannot resolve the actual discrepancy.",
-          "durationMs": 116,
+          "durationMs": 6,
           "checks": [
             {
               "path": "result.reason",
@@ -564,13 +564,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "575f8a3d-55a5-410a-b250-6df5d6dd23cb"
+          "evidenceId": "bdacd29d-c5e5-43ee-bd7d-a5f256864c5e"
         },
         {
           "index": 3,
           "action": "confirmTestBoundary",
           "instruction": "Choose the fictional TEST PW01 polygon with a recorded test-only decision. Check earthworks against proposed retention.",
-          "durationMs": 559,
+          "durationMs": 7,
           "checks": [
             {
               "path": "result.reason",
@@ -592,14 +592,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "df3fe7ca-d550-4a32-85e0-0ceeddacf28c"
+          "evidenceId": "3fd9b027-3281-4fa4-b5d9-d263f5af823b"
         }
       ],
-      "runId": "e73cf413-0f0f-470e-8e61-b541493125ae",
-      "durationMs": 692,
-      "projectId": "42ff218c-e259-4dfc-bf7e-afba557932cf",
-      "started": "2026-12-26T06:05:49.994Z",
-      "finished": "2026-12-26T06:05:50.684Z",
+      "runId": "cd721b9f-b0cb-4af0-af8a-75bbdb9595d9",
+      "durationMs": 23,
+      "projectId": "7b6b5e4a-5fa7-41c7-8318-4ed14e35a6d7",
+      "started": "2026-12-28T09:37:02.394Z",
+      "finished": "2026-12-28T09:37:02.410Z",
       "version": 1,
       "fixtureHash": "42dd1f748fde0b31637b69637466754781ced1cc91b3fe6e2045d096ac6618cd"
     },
@@ -612,7 +612,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 5,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -622,13 +622,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "4701c13b-6149-40c5-92f2-f58bde3d4875"
+          "evidenceId": "98d046ef-b1b2-4be6-8725-07fa0dc88f5c"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 5776,
+          "durationMs": 985,
           "checks": [
             {
               "path": "result.ready",
@@ -662,13 +662,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "3b3f348b-330f-4852-9c54-44d5b94e9177"
+          "evidenceId": "610feebb-f57e-4659-918e-38c51d8b2426"
         },
         {
           "index": 3,
           "action": "mockProvider",
           "instruction": "Simulate withdrawn wetland print rights in this example only.",
-          "durationMs": 4,
+          "durationMs": 2,
           "checks": [
             {
               "path": "rights.printWetlands",
@@ -678,13 +678,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "a0849d04-87a3-4213-a378-b958b6c677b3"
+          "evidenceId": "234bf632-0a82-4069-915b-566cb984700e"
         },
         {
           "index": 4,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 218,
+          "durationMs": 18,
           "checks": [
             {
               "path": "result.held",
@@ -714,14 +714,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "4a8eb4a3-4e3b-4cec-ac75-fbcbe567b3d5"
+          "evidenceId": "280d72ad-0077-4b1d-80cd-81872a453460"
         }
       ],
-      "runId": "1722ade3-45fb-4e13-b3cd-9241106b664f",
-      "durationMs": 6108,
-      "projectId": "c6874f35-b33f-4ed8-955a-ac2c6d12f9b4",
-      "started": "2026-12-26T06:05:50.864Z",
-      "finished": "2026-12-26T06:05:56.871Z",
+      "runId": "82ca8d97-591a-48c2-a734-8184568f372c",
+      "durationMs": 1013,
+      "projectId": "8d00be18-0c59-4fd3-9690-1eaa35a41af5",
+      "started": "2026-12-28T09:37:02.421Z",
+      "finished": "2026-12-28T09:37:03.429Z",
       "version": 1,
       "fixtureHash": "a34c35a8a05219dcd07930ef50830e9b9e884b9d370ef7efa92f1a33587adfee"
     },
@@ -734,7 +734,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 5,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -744,13 +744,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "439738ee-91ea-4ef7-af0c-793b0b9ff024"
+          "evidenceId": "7e483321-3d07-45e0-a126-0f0406d18315"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 5566,
+          "durationMs": 874,
           "checks": [
             {
               "path": "areas.envelopeM2",
@@ -784,13 +784,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "d08852ec-ba21-4989-a68b-5b717f9eecfe"
+          "evidenceId": "1b3f1afa-45de-470c-bc4e-8e6b8dd752e3"
         },
         {
           "index": 3,
           "action": "checkReport",
           "instruction": "Check the historical reference without proposing a replacement for the decision.",
-          "durationMs": 7,
+          "durationMs": 1,
           "checks": [
             {
               "path": "report.sourceChanged",
@@ -806,14 +806,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "ef66411c-6fcf-4a1b-83d6-235ca9482b1f"
+          "evidenceId": "3adc7700-d712-465f-a07d-230075a00e0b"
         }
       ],
-      "runId": "538c2174-19bf-47d8-833b-b5906d9663e2",
-      "durationMs": 5592,
-      "projectId": "3f2f7f05-55c1-4844-8847-c7553a7c7f48",
-      "started": "2026-12-26T06:05:57.036Z",
-      "finished": "2026-12-26T06:06:02.617Z",
+      "runId": "2f55b29a-b37d-4d2f-ab1b-c146e27093b7",
+      "durationMs": 883,
+      "projectId": "6151518f-605f-4e09-b07c-554f8a1163c8",
+      "started": "2026-12-28T09:37:03.438Z",
+      "finished": "2026-12-28T09:37:04.316Z",
       "version": 1,
       "fixtureHash": "4f2c064e3721364656bd824c5d1e6aa8a459d4b32c3970f83e7b718f49611556"
     },
@@ -826,7 +826,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 5,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -836,13 +836,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "4522ff32-1cdf-4373-b576-cda2517306a5"
+          "evidenceId": "7247320e-ca2f-416d-a450-3ccd6731ccd1"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 6947,
+          "durationMs": 1392,
           "checks": [
             {
               "path": "layers.parcelCount",
@@ -890,14 +890,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "37460f89-c73d-49b8-8750-59f885f58975"
+          "evidenceId": "aa30a191-f000-4ac2-a9e6-99dcfd521481"
         }
       ],
-      "runId": "e0cfbd68-c318-48f1-9726-61c7404a20e0",
-      "durationMs": 6965,
-      "projectId": "53265bf7-6018-4edf-b55f-ee4bc1bc43f3",
-      "started": "2026-12-26T06:06:02.632Z",
-      "finished": "2026-12-26T06:06:09.591Z",
+      "runId": "1151d481-de21-46de-9f9d-1df99079dcf7",
+      "durationMs": 1399,
+      "projectId": "f4fd6383-c7ac-492f-884d-a555e26ef681",
+      "started": "2026-12-28T09:37:04.323Z",
+      "finished": "2026-12-28T09:37:05.717Z",
       "version": 1,
       "fixtureHash": "222e0acf485921f71760589cf78069b08f0ce4bfa083df56f5e0e5676b9dfe59"
     },
@@ -910,7 +910,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 3,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -920,13 +920,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "768be969-6c6c-473d-9c56-3ade8688ec22"
+          "evidenceId": "1109f43d-865d-4adb-9f8e-ae4dcc515ab3"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 5190,
+          "durationMs": 920,
           "checks": [
             {
               "path": "areas.overlapM2",
@@ -936,13 +936,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "75849739-85d1-4b87-8d52-b3ac3416097a"
+          "evidenceId": "e8b59b20-9a2b-4947-9d37-17aa91548934"
         },
         {
           "index": 3,
           "action": "revise",
           "instruction": "Compare design B with the baseline. Confirm the change and wait for revised figures.",
-          "durationMs": 4947,
+          "durationMs": 994,
           "checks": [
             {
               "path": "areas.overlapM2",
@@ -976,13 +976,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "eb42c415-5f0a-4bfa-992a-73eb236d260e"
+          "evidenceId": "1fb973aa-5d53-4cb1-a7c0-330b8a8d606e"
         },
         {
           "index": 4,
           "action": "checkReport",
           "instruction": "Locate the old reference. Keep historical context available to the author.",
-          "durationMs": 149,
+          "durationMs": 2,
           "checks": [
             {
               "path": "report.matches",
@@ -998,14 +998,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "411a7d70-a7a9-4824-8c37-6dbc634aac2f"
+          "evidenceId": "35ebc3a3-c61f-4db5-a134-e337045059f7"
         }
       ],
-      "runId": "e65a872e-206d-40cc-a9ef-2b9afdfcb752",
-      "durationMs": 10369,
-      "projectId": "832125a5-b5a8-41f7-8c92-b47b0e125811",
-      "started": "2026-12-26T06:06:09.779Z",
-      "finished": "2026-12-26T06:06:20.071Z",
+      "runId": "46630718-995d-498a-a41c-83e5495ed887",
+      "durationMs": 1925,
+      "projectId": "5308d8ac-77df-4135-9a96-8a2f95c09dc7",
+      "started": "2026-12-28T09:37:05.726Z",
+      "finished": "2026-12-28T09:37:07.646Z",
       "version": 1,
       "fixtureHash": "c37acd886a7698e8dddbee1d87faffd5794d23f7b599c3c1c14e1a180d9dd50b"
     },
@@ -1018,7 +1018,7 @@
           "index": 1,
           "action": "search",
           "instruction": "Search the local directory of fictional addresses.",
-          "durationMs": 2,
+          "durationMs": 1,
           "checks": [
             {
               "path": "search.count",
@@ -1034,13 +1034,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "f8b032c7-e2b8-4393-97d9-4671d71c0e2d"
+          "evidenceId": "f4bc81b0-d8a1-4dd1-8abf-c8037b622c2a"
         },
         {
           "index": 2,
           "action": "search",
           "instruction": "Narrow the result using the plan and lot.",
-          "durationMs": 2,
+          "durationMs": 1,
           "checks": [
             {
               "path": "search.count",
@@ -1056,13 +1056,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "82ba4590-dd51-4178-9a29-1484417bd6c0"
+          "evidenceId": "4dff6398-fa05-4fd6-b1b6-e04058646640"
         },
         {
           "index": 3,
           "action": "chooseParcel",
           "instruction": "Inspect the candidate and explicitly confirm the sample parcel.",
-          "durationMs": 290,
+          "durationMs": 8,
           "checks": [
             {
               "path": "site.confirmed",
@@ -1078,13 +1078,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "63119c31-6726-49a9-9806-b65638596a27"
+          "evidenceId": "92ab068c-6879-4de0-8a43-b6a70ffed24e"
         },
         {
           "index": 4,
           "action": "draw",
           "instruction": "Draw the example works polygon using metre coordinates, then undo the final edit.",
-          "durationMs": 56,
+          "durationMs": 4,
           "checks": [
             {
               "path": "drawing.areaM2",
@@ -1106,14 +1106,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "6f2ae0b9-54ea-45bf-9f03-2de6b924822e"
+          "evidenceId": "b3615e23-3bbd-498c-b636-129aff58feff"
         }
       ],
-      "runId": "c0168a48-0dd1-4662-819b-e8f369d87846",
-      "durationMs": 363,
-      "projectId": "9c960258-4fad-4273-81e1-6401c1bab167",
-      "started": "2026-12-26T06:06:20.086Z",
-      "finished": "2026-12-26T06:06:20.437Z",
+      "runId": "53fdab74-5cb0-4861-9a36-47981cc2a068",
+      "durationMs": 20,
+      "projectId": "26807d9c-979c-4ced-ad0c-b57d10194838",
+      "started": "2026-12-28T09:37:07.655Z",
+      "finished": "2026-12-28T09:37:07.669Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -1126,7 +1126,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design B. Inspect the proposed site, survey and source credits.",
-          "durationMs": 3,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -1136,13 +1136,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "00dde970-0666-41c5-be2a-a164ffe2db8f"
+          "evidenceId": "a4a28f61-0ac2-4acd-afa9-fbe45c86b177"
         },
         {
           "index": 2,
           "action": "import",
           "instruction": "Inspect the plain PDF. A scale alone cannot locate the plan.",
-          "durationMs": 5,
+          "durationMs": 3,
           "checks": [
             {
               "path": "import.needsRegistration",
@@ -1158,13 +1158,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "f53d4e59-ef25-49bd-beda-70db38d5a06b"
+          "evidenceId": "fbfa57d3-18d2-465f-8729-6711945ef775"
         },
         {
           "index": 3,
           "action": "register",
           "instruction": "Fit C1 to C4, reserve K1, inspect the error and keep the trace pending specialist review.",
-          "durationMs": 5,
+          "durationMs": 2,
           "checks": [
             {
               "path": "registration.fitCount",
@@ -1192,13 +1192,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "07d55a89-4e5d-4843-a360-18a5c36a388f"
+          "evidenceId": "3d55154c-1f5f-4ecc-a3c7-4bbc54c2b965"
         },
         {
           "index": 4,
           "action": "import",
           "instruction": "Inspect the spatial PDF and check the map frame before tracing.",
-          "durationMs": 6,
+          "durationMs": 2,
           "checks": [
             {
               "path": "import.srid",
@@ -1214,13 +1214,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "b04df769-a5ed-4d7d-a37f-11f132fcc789"
+          "evidenceId": "a2ab5248-359e-4f38-8a79-823d91c3ce92"
         },
         {
           "index": 5,
           "action": "import",
           "instruction": "Inspect the DXF. The coordinate range does not prove its CRS.",
-          "durationMs": 61,
+          "durationMs": 3,
           "checks": [
             {
               "path": "import.needsRegistration",
@@ -1236,14 +1236,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "908bee24-4f6a-489e-bb0e-5ea63ee82b25"
+          "evidenceId": "8e454fb4-4f83-4d60-9405-027756b0e065"
         }
       ],
-      "runId": "3338a1aa-d4e6-4c2b-956d-1702075d4feb",
-      "durationMs": 140,
-      "projectId": "025a8d46-9974-4199-8d75-0b092c800250",
-      "started": "2026-12-26T06:06:20.449Z",
-      "finished": "2026-12-26T06:06:20.581Z",
+      "runId": "08e9e517-ed37-4909-a580-83b8c0ff833c",
+      "durationMs": 19,
+      "projectId": "4bbeeb50-cbd5-47e8-bca7-d26960e4f7f8",
+      "started": "2026-12-28T09:37:07.682Z",
+      "finished": "2026-12-28T09:37:07.695Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -1256,7 +1256,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 11,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -1266,13 +1266,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "035d1171-3367-4750-a138-facebfd69988"
+          "evidenceId": "28b92f04-46c2-463d-99b1-fd4b03166f5d"
         },
         {
           "index": 2,
           "action": "import",
           "instruction": "Load the deliberately incomplete shapefile.",
-          "durationMs": 55,
+          "durationMs": 3,
           "checks": [
             {
               "path": "import.reason",
@@ -1288,13 +1288,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "76d68118-1a43-4e3b-bb54-07e901e001f3"
+          "evidenceId": "54586a80-7353-46a1-9f3c-8fdf087bae19"
         },
         {
           "index": 3,
           "action": "import",
           "instruction": "Use the projected B file against the A brief. Inspect the conflicting revision.",
-          "durationMs": 9,
+          "durationMs": 4,
           "checks": [
             {
               "path": "import.reason",
@@ -1310,13 +1310,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "048a5558-5bfb-47f9-830f-145be4d8cbfd"
+          "evidenceId": "514e7377-413d-481a-8195-db041cc328c2"
         },
         {
           "index": 4,
           "action": "import",
           "instruction": "Confirm B in a new request. Verify the CRS and polygon size.",
-          "durationMs": 11,
+          "durationMs": 4,
           "checks": [
             {
               "path": "import.srid",
@@ -1332,14 +1332,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "fd93d7d6-e4ee-4f54-9a17-298ed6036fb0"
+          "evidenceId": "931c5639-dae4-4396-a732-531ff09cf79b"
         }
       ],
-      "runId": "8138f302-8b6e-4222-aa60-7ec8c32483f4",
-      "durationMs": 123,
-      "projectId": "279fd70c-7e01-4426-b755-758cd09f370d",
-      "started": "2026-12-26T06:06:20.618Z",
-      "finished": "2026-12-26T06:06:20.709Z",
+      "runId": "6da10a21-5d2a-4946-ab51-c354f73ed108",
+      "durationMs": 20,
+      "projectId": "8e8d690f-571a-4bd6-aba9-ef1628fbdd27",
+      "started": "2026-12-28T09:37:07.706Z",
+      "finished": "2026-12-28T09:37:07.720Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -1352,7 +1352,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 10,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -1362,13 +1362,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "1676bd84-56d9-40d5-b8b1-5496943032ba"
+          "evidenceId": "7e4222f7-2ab4-4b3f-bbbc-00c2ec9665cf"
         },
         {
           "index": 2,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 7046,
+          "durationMs": 1392,
           "checks": [
             {
               "path": "result.ready",
@@ -1404,13 +1404,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "81b662cf-69b4-427b-9c0f-3cbfd0eb3160"
+          "evidenceId": "e05d99f9-a44d-47ec-b895-b5f373b29bde"
         },
         {
           "index": 3,
           "action": "editTitle",
           "instruction": "Correct only the locality title and check the change summary.",
-          "durationMs": 2407,
+          "durationMs": 418,
           "checks": [
             {
               "path": "changes.redrawn",
@@ -1436,13 +1436,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "13d366bb-1737-4709-95db-aa29670b10e6"
+          "evidenceId": "5d9a54d9-e641-4d46-891f-d506d7034006"
         },
         {
           "index": 4,
           "action": "checkReport",
           "instruction": "Leave the report field empty.",
-          "durationMs": 4,
+          "durationMs": 1,
           "checks": [
             {
               "path": "report.status",
@@ -1452,14 +1452,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "ac91211d-8d28-45ab-abc2-19b23d73cf64"
+          "evidenceId": "21ce1f21-12ef-41ce-9730-24c9bb2be403"
         }
       ],
-      "runId": "ed7e16f0-b9a1-4e3f-8999-1257b33ed661",
-      "durationMs": 9546,
-      "projectId": "5eb2afa5-fa4e-4395-9cde-bfe6a3298c34",
-      "started": "2026-12-26T06:06:20.787Z",
-      "finished": "2026-12-26T06:06:30.261Z",
+      "runId": "852c2aae-4098-4659-9577-7076ddb9a49f",
+      "durationMs": 1822,
+      "projectId": "1aba6b8a-61a8-4cc2-aa23-d606b8aa0d6d",
+      "started": "2026-12-28T09:37:07.731Z",
+      "finished": "2026-12-28T09:37:09.546Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     },
@@ -1472,7 +1472,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 3,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -1482,13 +1482,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "3e69e138-47dc-46b9-bb37-96c20e624c8c"
+          "evidenceId": "1da0ddeb-b293-469f-9679-deaaa348410c"
         },
         {
           "index": 2,
           "action": "mockProvider",
           "instruction": "Simulate a service timeout.",
-          "durationMs": 5,
+          "durationMs": 2,
           "checks": [
             {
               "path": "provider.state",
@@ -1498,13 +1498,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "195df242-364d-4728-8286-3fa920fa0e4a"
+          "evidenceId": "bf77e126-cfe5-4721-9815-291792876594"
         },
         {
           "index": 3,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 20,
+          "durationMs": 8,
           "checks": [
             {
               "path": "result.held",
@@ -1530,13 +1530,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "2c0e27ea-9ede-4bcb-99cf-835e2150e4c3"
+          "evidenceId": "9a3a71b0-b36f-445a-940c-927dfe3170f6"
         },
         {
           "index": 4,
           "action": "mockProvider",
           "instruction": "Return a complete, authorised test response with full coverage and no features.",
-          "durationMs": 7,
+          "durationMs": 2,
           "checks": [
             {
               "path": "provider.state",
@@ -1546,13 +1546,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "6ef87147-1de4-4c98-a533-02efe2676818"
+          "evidenceId": "e8ba15b9-e7d0-4b34-a46a-5775e91a04f1"
         },
         {
           "index": 5,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 2267,
+          "durationMs": 429,
           "checks": [
             {
               "path": "result.ready",
@@ -1578,14 +1578,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "5893ae1a-fd8b-411c-90f0-60539aa979d7"
+          "evidenceId": "d2a56c26-5456-4af2-a31d-304cabb63443"
         }
       ],
-      "runId": "d55bda47-8494-47b9-bfa3-bcb9280a4a48",
-      "durationMs": 2314,
-      "projectId": "0b9a0692-b006-4c28-9e03-484b4e7a0d7d",
-      "started": "2026-12-26T06:06:30.277Z",
-      "finished": "2026-12-26T06:06:32.581Z",
+      "runId": "3b7ad03a-4033-491b-a98e-4ff1e6588c5c",
+      "durationMs": 449,
+      "projectId": "f43cc286-360a-4304-a650-aa39c0dcbca5",
+      "started": "2026-12-28T09:37:09.555Z",
+      "finished": "2026-12-28T09:37:09.999Z",
       "version": 1,
       "fixtureHash": "a34c35a8a05219dcd07930ef50830e9b9e884b9d370ef7efa92f1a33587adfee"
     },
@@ -1598,7 +1598,7 @@
           "index": 1,
           "action": "prepare",
           "instruction": "Load the example and bind design A. Inspect the proposed site, survey and source credits.",
-          "durationMs": 4,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -1608,7 +1608,7 @@
             }
           ],
           "passed": true,
-          "evidenceId": "bfbfeb1e-f7f0-4855-9706-034552a8b6d5"
+          "evidenceId": "9764fb42-8472-4583-9dc2-ac2f020ae5f2"
         },
         {
           "index": 2,
@@ -1630,13 +1630,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "c44cafb2-b5f0-4a74-8d93-84459d48bc42"
+          "evidenceId": "da12aafc-6b39-4591-b0d2-049e10afa6d5"
         },
         {
           "index": 3,
           "action": "manual",
           "instruction": "Disable AI for this run and explicitly select the approved synthetic works B layer.",
-          "durationMs": 4,
+          "durationMs": 2,
           "checks": [
             {
               "path": "bindings.revision",
@@ -1652,13 +1652,13 @@
             }
           ],
           "passed": true,
-          "evidenceId": "97e48819-e77f-40cb-a631-b0d14dda69c5"
+          "evidenceId": "b08f2c20-748a-4d04-8590-2c899994e389"
         },
         {
           "index": 4,
           "action": "generate",
           "instruction": "Confirm the eligible figures, wait for processing and inspect the actual result.",
-          "durationMs": 4956,
+          "durationMs": 930,
           "checks": [
             {
               "path": "result.ready",
@@ -1680,14 +1680,14 @@
             }
           ],
           "passed": true,
-          "evidenceId": "2f0db92f-b906-44da-885e-57f841b84505"
+          "evidenceId": "4db60dbe-db70-4a87-929f-7e7a6fd46707"
         }
       ],
-      "runId": "65f7edb9-c3ee-46d3-8a89-5d0144cfbe8e",
-      "durationMs": 4977,
-      "projectId": "196ca41b-068a-4c0a-a375-8757ae4ad6a0",
-      "started": "2026-12-26T06:06:32.596Z",
-      "finished": "2026-12-26T06:06:37.564Z",
+      "runId": "b3b2842f-c3f4-483f-a39d-ed0e47424cf3",
+      "durationMs": 943,
+      "projectId": "0feb3270-d5bc-4ca2-a7b0-c8477705bb12",
+      "started": "2026-12-28T09:37:10.008Z",
+      "finished": "2026-12-28T09:37:10.945Z",
       "version": 1,
       "fixtureHash": "bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc"
     }

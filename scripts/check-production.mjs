@@ -1,0 +1,196 @@
+// Read-only public release checks. Never sends customer contact information.
+import { inspectPublic } from './public-inventory.mjs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+import stream from '../apps/site/stream.json' with { type: 'json' }
+const origin = 'https://mapnow-five.vercel.app'
+const connected = process.argv.includes('--connected')
+const directory = connected ? '.release/connected/public' : '.release/mapnow/public'
+const sum = (data) => createHash('sha256').update(data).digest('hex')
+const request = (path, options = {}) =>
+  fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(90000), ...options })
+
+// A whole-film checksum can take longer than a page or a playback range.
+// Keep the 90 s first-byte and idle limits, even on a slow full download.
+async function verifyAsset(name, local) {
+  const url = name === 'index.html' ? '/' : '/' + name
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 90000)
+  const start = Date.now()
+  const hash = createHash('sha256')
+  let bytes = 0
+  if (name.endsWith('.mp4')) console.log('Downloading', name, local.length, 'bytes')
+  try {
+    const response = await request(url, {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(300000)]),
+    })
+    assert.equal(response.status, 200, name)
+    for await (const chunk of response.body) {
+      timer.refresh()
+      bytes += chunk.length
+      assert.ok(bytes <= local.length, 'Response larger than the reviewed asset')
+      hash.update(chunk)
+    }
+    assert.equal(bytes, local.length)
+    assert.equal(hash.digest('hex'), sum(local))
+    if (name.endsWith('.mp4')) console.log('Matched', name, Date.now() - start, 'ms')
+    return response
+  } catch (cause) {
+    throw new Error('Failed to verify ' + url + ' after ' + bytes + ' of ' + local.length + ' bytes', {
+      cause,
+    })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const files = await inspectPublic(directory, connected)
+for (const name of files) {
+  const local = await readFile(join(directory, name))
+  const response = await verifyAsset(name, local)
+  if (name === 'index.html') {
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+    assert.equal(response.headers.get('x-frame-options'), 'DENY')
+    assert.match(response.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)
+    assert.match(local.toString(), /catalise\.com\.au\/contact/)
+    assert.doesNotMatch(local.toString(), /map-library/)
+  }
+  if (name === 'sitemap.xml' || name === 'robots.txt')
+    assert.doesNotMatch(local.toString(), /map-library|\/films|\/tour\//)
+  if (name === 'index.html') {
+    assert.match(local.toString(), /href="\/watch" data-film/)
+    assert.doesNotMatch(local.toString(), /<video|data-rev=|data-play=/)
+  }
+  if (['watch.html', 'practice.html'].includes(name)) {
+    const clean = await request('/' + name.slice(0, -5))
+    assert.equal(clean.status, 200)
+    assert.equal(sum(Buffer.from(await clean.arrayBuffer())), sum(local))
+    for (const res of [clean, response]) {
+      const policy = res.headers.get('content-security-policy') || ''
+      assert.match(policy, /media-src 'self'/)
+      if (name === 'watch.html') {
+        assert.match(policy, /media-src 'self' blob:;/)
+        assert.match(policy, /connect-src 'self';/)
+      } else assert.match(policy, /connect-src 'none'/)
+      assert.doesNotMatch(policy, /unsafe-inline|\.supabase\.co/)
+    }
+  }
+  if (name === 'story/MapNow-Example-Road.mp4' || name === 'story/' + stream.name) {
+    assert.match(response.headers.get('content-type') || '', /video\/mp4/)
+    for (const at of [0, Math.floor(local.length / 2), local.length - 1024]) {
+      const range = await request('/' + name, { headers: { Range: 'bytes=' + at + '-' + (at + 1023) } })
+      assert.equal(range.status, 206)
+      assert.deepEqual(Buffer.from(await range.arrayBuffer()), local.subarray(at, at + 1024))
+    }
+  }
+  if (name.startsWith('tour/')) {
+    assert.match(response.headers.get('x-robots-tag') || '', /noindex, nofollow/)
+    if (name.endsWith('.mp4')) {
+      assert.match(response.headers.get('content-type') || '', /video\/mp4/)
+      const range = await request('/' + name, { headers: { Range: 'bytes=1024-2047' } })
+      assert.equal(range.status, 206)
+      assert.deepEqual(Buffer.from(await range.arrayBuffer()), local.subarray(1024, 2048))
+    }
+  }
+  if (name === 'films.html') {
+    const clean = await request('/films')
+    assert.equal(clean.status, 200)
+    assert.equal(sum(Buffer.from(await clean.arrayBuffer())), sum(local))
+    for (const res of [clean, response]) {
+      assert.match(res.headers.get('x-robots-tag') || '', /noindex, nofollow/)
+      const policy = res.headers.get('content-security-policy') || ''
+      assert.match(policy, /media-src 'self'/)
+      assert.match(policy, /frame-src 'none'/)
+      assert.match(policy, /connect-src 'none'/)
+      assert.doesNotMatch(policy, /unsafe-inline|\.supabase\.co/)
+    }
+  }
+  if (name === 'map-library.html') {
+    const clean = await request('/map-library')
+    assert.equal(clean.status, 200)
+    assert.equal(sum(Buffer.from(await clean.arrayBuffer())), sum(local))
+    for (const res of [clean, response]) {
+      assert.match(res.headers.get('x-robots-tag') || '', /noindex, nofollow/)
+      assert.equal(res.headers.get('referrer-policy'), 'no-referrer')
+      const policy = res.headers.get('content-security-policy') || ''
+      assert.match(policy, /frame-src [^;]*https:\/\/files\.dwer\.wa\.gov\.au/)
+      assert.match(policy, /connect-src 'none'/)
+      assert.doesNotMatch(policy, /unsafe-inline|\.supabase\.co/)
+    }
+  }
+}
+const movie = await request('/walkthrough.mp4', { headers: { Range: 'bytes=100000-100512' } })
+assert.equal(movie.status, 206)
+assert.equal((await movie.arrayBuffer()).byteLength, 513)
+if (connected) {
+  const shell = sum(await readFile(join(directory, 'pilot.html')))
+  const config = JSON.parse(await readFile('.release/connected/vercel.json', 'utf8'))
+  const csp = config.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value
+  const endpoint = csp.match(/connect-src 'self' (https:\/\/[a-z0-9]{20}\.supabase\.co)/)?.[1]
+  assert.ok(endpoint, 'A protected workspace requires its own approved Auth origin.')
+  for (const path of [
+    '/sign-in',
+    '/projects',
+    '/projects/new',
+    '/settings',
+    '/training',
+    '/enquiries',
+    '/reviews',
+  ]) {
+    const response = await request(path)
+    assert.equal(response.status, 200, path)
+    assert.equal(sum(Buffer.from(await response.arrayBuffer())), shell, path)
+    const applied = response.headers.get('content-security-policy') || ''
+    const policy = applied.split(';').map((rule) => rule.trim())
+    assert.ok(
+      policy.includes("connect-src 'self' " + endpoint),
+      'Missing or unexpected Auth origin for ' + path,
+    )
+    assert.ok(policy.includes("worker-src 'self' blob:"), 'Map worker not permitted on ' + path)
+    assert.ok(policy.includes("script-src 'self'"), 'Unexpected script policy on ' + path)
+  }
+  for (const route of ['/projects', '/enquiries', '/session']) {
+    const response = await request('/api/workspace?route=' + encodeURIComponent(route))
+    assert.equal(response.status, 401, route)
+    assert.match(response.headers.get('cache-control') || '', /no-store/)
+    assert.deepEqual(Object.keys(await response.json()), ['message'])
+  }
+  const method = await request('/api/enquiries')
+  assert.equal(method.status, 405)
+  assert.equal((await method.json()).received, false)
+}
+for (const path of [
+  '/api/projects',
+  ...(!connected ? ['/projects', '/sign-in'] : []),
+  '/test-studio',
+  '/MapNow-Sales-Guide.pdf',
+  '/MapNow-Demo.pptx',
+  '/docs/sales/films/series.json',
+  '/docs/sales/films/story.json',
+  '/story/photography/studio.png',
+  '/story/speech.wav',
+  '/docs/research/coterra-mapping/use-cases.csv',
+  '/MapNow-Demo-Planner.pdf',
+  '/MapNow-Pilot-Costs.xlsx',
+  '/MapNow-Launch-Kit.zip',
+  '/MapNow-Invited-Start.pdf',
+  '/docs/launch/new-member.sql',
+  '/docs/research/coterra-mapping/catalogue.json',
+  '/docs/research/coterra-mapping/README.md',
+  '/docs/launch/enquiry-manager.sql',
+  '/docs/training/index.html',
+  '/docs/training/inputs/MN00_S2.gpkg',
+  '/test-kit/fixtures/MN00/MN00.gpkg',
+  '/not-a-page',
+]) {
+  const response = await request(path)
+  await response.body?.cancel()
+  assert.equal(response.status, 404, path)
+}
+console.log(
+  'Verified ' +
+    files.length +
+    ' public assets, response headers, byte ranges and private route separation.',
+)

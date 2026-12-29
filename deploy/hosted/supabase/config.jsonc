@@ -1,0 +1,38 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "mapnow-hosted",
+  "api": {
+    "enabled": true,
+    "schemas": ["api"],
+    "extra_search_path": ["extensions"],
+    "max_rows": 1000,
+    "auto_expose_new_tables": false
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "https://mapnow-five.vercel.app",
+    "additional_redirect_urls": ["https://mapnow-five.vercel.app/sign-in"],
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "enable_manual_linking": false,
+    "minimum_password_length": 12,
+    "jwt_expiry": 3600,
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      "enable_confirmations": true,
+      "secure_password_change": true,
+      "otp_expiry": 600,
+      "otp_length": 8,
+      "template": {
+        "magic_link": {
+          "subject": "Your MapNow sign-in code",
+          "content_path": "./supabase/templates/sign-in.html"
+        }
+      }
+    },
+    "mfa": {
+      "totp": { "enroll_enabled": true, "verify_enabled": true }
+    }
+  }
+}

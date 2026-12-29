@@ -1,10 +1,16 @@
-import { PGlite } from '@electric-sql/pglite'
-import { postgis } from '@electric-sql/pglite-postgis'
+import type { PGlite } from '@electric-sql/pglite'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { readFileSync, mkdirSync } from 'node:fs'
 import pg from 'pg'
 
 export const root = process.env.MAPNOW_HOME || '.mapnow'
-mkdirSync(root, { recursive: true })
+type RequestWorkspace = {
+  directory: string
+  measure: (features: any[], srid: number, complete: boolean) => Promise<any>
+}
+// A serverless process can handle concurrent requests. No paths or identities
+// from an invited exercise are kept in shared process state.
+export const requestWorkspace = new AsyncLocalStorage<RequestWorkspace>()
 const url = process.env.MAPNOW_DATABASE_URL
 if (url && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname))
   throw Error('Only local synthetic databases are supported')
@@ -12,7 +18,10 @@ const pool = url ? new pg.Pool({ connectionString: url, max: 3 }) : undefined
 let embedded: PGlite | undefined
 export const engine = pool ? 'Local PostgreSQL' : 'Embedded PostgreSQL'
 export async function init() {
+  mkdirSync(root, { recursive: true })
   if (!pool) {
+    const { PGlite } = await import('@electric-sql/pglite')
+    const { postgis } = await import('@electric-sql/pglite-postgis')
     embedded = new PGlite({ extensions: { postgis } })
     await embedded.waitReady
     await embedded.exec('create extension if not exists postgis;')
@@ -36,6 +45,8 @@ export async function close() {
   await embedded?.close()
 }
 export async function analyse(features: any[], srid: number, complete = false) {
+  const isolated = requestWorkspace.getStore()
+  if (isolated) return isolated.measure(features, srid, complete)
   return (
     await query('select geo.analysis($1::jsonb,$2::int,$3::bool) as analysis', [
       JSON.stringify(features),

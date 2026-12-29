@@ -1,0 +1,1525 @@
+{
+  "reviewed": "2026-12-28",
+  "startingPoints": ["exmouth-30", "kennedy-28", "wattle-67", "kennedy-32", "piara-1"],
+  "documents": {
+    "kennedy": {
+      "project": "Kennedy Bay jetty",
+      "report": "Jetty development clearing application",
+      "ref": "CPS 11200/1",
+      "date": "Jun 2025 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/11200/CPS%2011200-1%20-%20Supporting%20information%20-%20findings%20of%20flora%20surveys%20and%20suppoting%20info.PDF",
+      "pages": 163,
+      "sha256": "cfc5d3eadd019eb722993b9ed8246cd633d2337135a4f28a685726299e8d3cc5",
+      "bytes": 16943006,
+      "mark": "Environmaps"
+    },
+    "quail": {
+      "project": "Quail Road, Bouvard",
+      "report": "Road extension clearing application",
+      "ref": "CPS 11501/1",
+      "date": "Mar 2026 · Rev 2",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/11501/CPS%2011501%20-1-%20Supporting%20information%20-%20EIA%20report.PDF",
+      "pages": 28,
+      "sha256": "2942b32e63fc326eed38e22cac5f7a0b2145efecd39bce967c0bed7c69f2d54c",
+      "bytes": 4579989,
+      "mark": "Environmaps"
+    },
+    "piara": {
+      "project": "Piara Waters",
+      "report": "Warton Road clearing plan, Lot 9103",
+      "ref": "CPS 8922/1",
+      "date": "May 2020 · Sheet",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/8922/CPS%208922-1%20-%20Supporting%20information%20-%20site%20plan.PDF",
+      "pages": 1,
+      "sha256": "fdce64f6f660591573b0c80964ed50d32a4af877721081b2675a969500458513",
+      "bytes": 1783053,
+      "mark": "Environmaps"
+    },
+    "wattle": {
+      "project": "Wattle Grove South",
+      "report": "Conservation area management strategy, part 1",
+      "ref": "Appendix B",
+      "date": "Aug 2025 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "Engage Kalamunda",
+      "series": "Project",
+      "url": "https://hdp-au-prod-app-klmnd-engage-files.s3.ap-southeast-2.amazonaws.com/3717/6180/7720/Appendix_B_Conservation_Area_Management_Plan_HESWAT02_CAMS_Rev_0_Full_Part1.pdf",
+      "pages": 92,
+      "sha256": "232c5fc5c8a68e4fe799df23e6305e4687cddc4c7f67b68cc744de9b160a8adc",
+      "bytes": 20963244,
+      "mark": "Environmaps"
+    },
+    "orton": {
+      "project": "Orton Road",
+      "report": "Road upgrade clearing application",
+      "ref": "CPS 10545/1",
+      "date": "Feb 2024 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/10545/CPS%2010545-1%20-%20Orton%20Road%20NVCP%20Supporting%20Documentation.PDF",
+      "pages": 43,
+      "sha256": "db64d1ab7b3d72af58118d867cd883850fdfbdaa48b48909002347f8faced9c0",
+      "bytes": 7605779,
+      "mark": "Environmaps"
+    },
+    "exmouth": {
+      "project": "Kailis Road, Exmouth",
+      "report": "Clearing referral and permit supporting report",
+      "ref": "CPS 9963/1",
+      "date": "Jul 2022 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/9963/CPS%209963-1%20-%20Supporting%20information%20-%20project%20overview.PDF",
+      "pages": 142,
+      "sha256": "c8e4c00fb205ca3fcc1edd4433182f4f4897171756cdbdfe55bdfc4b65d7d8b6",
+      "bytes": 36337092,
+      "mark": "Environmaps"
+    },
+    "moseley": {
+      "project": "Moseley Drive, The Vines",
+      "report": "Lot 4800 clearing application",
+      "ref": "CPS 9901/1",
+      "date": "Oct 2022 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/9901/CPS%209901-1%20-%20supporting%20documentation%20-%20survey%202022.PDF",
+      "pages": 90,
+      "sha256": "fac791a2d2fb3533c09324c80a6104b8a34919e92430ecc0073c5798d4949bd4",
+      "bytes": 27797974,
+      "mark": "Environmaps"
+    },
+    "nambeelup": {
+      "project": "Lakes Road, Nambeelup",
+      "report": "Environmental assessment for Lots 221 and 224 (part)",
+      "ref": "Structure plan",
+      "date": "Jul 2023 · Rev 1",
+      "author": "Coterra Environment",
+      "publisher": "Shire of Murray",
+      "series": "Project",
+      "url": "https://www.murray.wa.gov.au/documents/106/lakes-road-nambeelup-structure-plan-environmental-assessment-report",
+      "pages": 55,
+      "sha256": "d617e0f9492201bde35f847f596f279ac2819e569026001b08448990ee874367",
+      "bytes": 8851267,
+      "mark": "Pinpoint Cartographics"
+    },
+    "cuballing": {
+      "project": "Cuballing feed mill",
+      "report": "Springhill Road environmental management plan",
+      "ref": "Appendix B",
+      "date": "Aug 2020 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "Shire of Cuballing",
+      "series": "Project",
+      "url": "https://www.cuballing.wa.gov.au/Profiles/cuballing/Assets/ClientData/20200827_Appendix_B_-_Environmental_Management_Plan.pdf",
+      "pages": 137,
+      "sha256": "ecada97decbef8baae6c9481d466f624ed333d151bfec0207efe6a0fe2ca9f0d",
+      "bytes": 25223870,
+      "mark": "Environmaps"
+    },
+    "clarkson": {
+      "project": "Catalina, Clarkson",
+      "report": "Residential development annual compliance report for 2024",
+      "ref": "EPBC 2010/5785",
+      "date": "Jun 2025 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "Catalina Regional Council",
+      "series": "Project",
+      "url": "https://www.catalina.wa.gov.au/documents/11431/catalina-epbc-annual-compliance-report-2024",
+      "pages": 42,
+      "sha256": "f296e9beb3779752a73e1295ff181c002a18199469f74a898433f5512436a6f3",
+      "bytes": 16879785,
+      "mark": "Environmaps"
+    },
+    "coastal": {
+      "project": "Catalina coastal access",
+      "report": "Coastal access infrastructure clearing application",
+      "ref": "CPS 8794/1",
+      "date": "Dec 2019 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/8794/CPS%208794-1%20-%20Supporting%20information-compressed.pdf",
+      "pages": 235,
+      "sha256": "f5a555e968ef8a2bdc0d74d92ac75334ad1ca2274aa09f37632bf3f3d2e56b57",
+      "bytes": 13523230,
+      "mark": "Environmaps"
+    },
+    "earthworks": {
+      "project": "Catalina coastal access",
+      "report": "Earthworks disturbance area revegetation plan",
+      "ref": "CPS 8794/1",
+      "date": "Dec 2020 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/8794/CPS%208794-1%20-%20Supporting%20information%20-%20Revegetation%20Plan%20%28Offset%20site%29.pdf",
+      "pages": 59,
+      "sha256": "50b3b10a25d73839984f6bf70bcc81167d3c0b999b137d12c32d95ffd0d6e533",
+      "bytes": 12145557,
+      "mark": "Environmaps"
+    },
+    "hillview": {
+      "project": "Hillview bushland",
+      "report": "Reserve management plan, East Victoria Park",
+      "ref": "Lot 4 Berwick Street",
+      "date": "Oct 2019 · Rev 1",
+      "author": "Coterra Environment",
+      "publisher": "Town of Victoria Park",
+      "series": "Project",
+      "url": "https://www.victoriapark.wa.gov.au/council-meetings/ordinary-council-meeting/19-november-2019/822/documents/1-tvphb-m-01_-hillview-bushland-mgt-plan-rev-1-complete-1.pdf",
+      "pages": 79,
+      "sha256": "b2d3cc9e2430bfee4258a282ed250a611c04e53c484587eafc7de2c82185b8ea",
+      "bytes": 12972496,
+      "mark": "Environmaps"
+    },
+    "wanneroo": {
+      "project": "East Wanneroo",
+      "report": "Precinct 3 environmental assessment, part 1",
+      "ref": "Appendix 2",
+      "date": "Apr 2025 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "City of Wanneroo",
+      "series": "Project",
+      "url": "https://hdp-au-prod-app-wan-yoursay-files.s3.ap-southeast-2.amazonaws.com/8217/5004/5973/Part_1_-_Appendix_2_Environmental_Assessment_Report-compressed.pdf",
+      "pages": 200,
+      "sha256": "ede4f34367d34df227f5610ac4921892cf997b1501ddf99ce8d285447f2d2bc4",
+      "bytes": 14002386,
+      "mark": "Environmaps"
+    },
+    "hammond": {
+      "project": "Hammond Park",
+      "report": "Barfield Road environmental assessment",
+      "ref": "Lot 28",
+      "date": "Nov 2022 · Rev 2",
+      "author": "Coterra Environment",
+      "publisher": "City of Cockburn",
+      "series": "Project",
+      "url": "https://hdp-au-prod-app-ckbr-comment-files.s3.ap-southeast-2.amazonaws.com/2217/2379/4108/424335746f8cf4e10c65d7916776ff6f_Appendix_1_Environmental_Assessment_Report.pdf",
+      "pages": 47,
+      "sha256": "75ec5f6a58a59709bb9819dc6026dbdb3bf70b6ea8b5587ae77e7d20093a7849",
+      "bytes": 12293228,
+      "mark": "Environmaps"
+    },
+    "reen": {
+      "project": "Reen Road, Gidgegannup",
+      "report": "Dam expansion revegetation landscape plan",
+      "ref": "DA 743/2025",
+      "date": "Jan 2025 · Draft A",
+      "author": "Coterra Environment",
+      "publisher": "City of Swan",
+      "series": "Project",
+      "url": "https://hdp-au-prod-app-swancity-participate-files.s3.ap-southeast-2.amazonaws.com/3017/5860/2075/DA743-25_-_Revegetation_Landscape_Plan.pdf",
+      "pages": 26,
+      "sha256": "67c9fd7515d64c4bd0c7fe92b8d724946a2fec05b20a27dfdc2c15e0af8cf58f",
+      "bytes": 2543490,
+      "mark": "Environmaps"
+    },
+    "vines": {
+      "project": "The Vines planning area",
+      "report": "Environmental assessment of a development plan amendment",
+      "ref": "ODP 37 · Amendment 9",
+      "date": "Jun 2024 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "City of Swan",
+      "series": "Project",
+      "url": "https://hdp-au-prod-app-swancity-participate-files.s3.ap-southeast-2.amazonaws.com/5517/2844/9512/7._ODP-37-G_-_Appendix_5_-_Environmental_Assessment_Report.pdf",
+      "pages": 206,
+      "sha256": "78c16d7ce8270d6df020a2e572896e0615791f2799149ffa76e5e8cc3c1e50c1",
+      "bytes": 14031280,
+      "mark": "Environmaps"
+    },
+    "myalup": {
+      "project": "Forrest Highway, Myalup",
+      "report": "Lot 10 native vegetation clearing application",
+      "ref": "CPS 11614/1",
+      "date": "May 2026 · Rev 0",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/11614/CPS%2011614-1%20-%20Supporting%20Information%20-%20Survey%20Report.PDF",
+      "pages": 128,
+      "sha256": "a467cbb3fde7a5127d0542e60e826014a58d646c605d248e42b5c8823054f67a",
+      "bytes": 12457342,
+      "mark": "Environmaps"
+    },
+    "nowergup": {
+      "project": "Godel Road, Nowergup",
+      "report": "Lot 107 environmental assessment and management report",
+      "ref": "Extraction proposal",
+      "date": "Oct 2024 · Rev 1",
+      "author": "Coterra Environment",
+      "publisher": "City of Wanneroo",
+      "series": "Project",
+      "url": "https://hdp-au-prod-app-wan-yoursay-files.s3.ap-southeast-2.amazonaws.com/3517/3614/8132/EMP.pdf",
+      "pages": 271,
+      "sha256": "42b19c6d3c33910ebc009a7d32f807c6dbdc6957b11c7f22f7cfa732a0118453",
+      "bytes": 18967620,
+      "mark": "Environmaps"
+    },
+    "forrestdale": {
+      "project": "Nicholson Road, Forrestdale",
+      "report": "Carey Baptist College, stage 4 revegetation plan",
+      "ref": "CPS 10281/1",
+      "date": "Nov 2023 · Rev 1",
+      "author": "Coterra Environment",
+      "publisher": "DWER",
+      "series": "Project",
+      "url": "https://files.dwer.wa.gov.au/permit/10281/CPS%2010281-1%20-%20Supporting%20information%20-%20Revegetation%20Plan.PDF",
+      "pages": 27,
+      "sha256": "7c178c64719be1431234e9bebc44cd4214dcf9a9108533a20bc2fcc9b0ce5e27",
+      "bytes": 5450402,
+      "mark": "Pinpoint Cartographics"
+    },
+    "vasse": {
+      "project": "Rendezvous Road, Vasse",
+      "report": "Lot 31 clearing permit application",
+      "ref": "CPS 11079/1",
+      "date": "May 2025",
+      "author": "Emerge Associates",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/11079/CPS%2011079-1%20-%20Supporting%20Information.PDF",
+      "pages": 164,
+      "sha256": "20b4ac7054388cc71d39c144df4337afeb13829a1c9311ee8a7a093e2c18f088",
+      "bytes": 22516381
+    },
+    "neerabup": {
+      "project": "Pederick Road, Neerabup",
+      "report": "Lot 2001 purpose permit supporting report",
+      "ref": "CPS 9986/1",
+      "date": "Nov 2022 · File date",
+      "author": "Eco Logical Australia",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/9986/CPS%209986-1%20-%20Supporting%20information%20-%20Clearing%20permit%20supporting%20document.PDF",
+      "pages": 61,
+      "sha256": "1e21039a48458434320456dcf3e2f64be531c9b8bed3f94aa7ce97ba2f11e9ae",
+      "bytes": 10112086
+    },
+    "coolgardie": {
+      "project": "Coolgardie landfill",
+      "report": "Great Eastern Highway clearing application",
+      "ref": "CPS 9080/1",
+      "date": "Oct 2020 · Rev 0",
+      "author": "Strategen / JBS&G",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/9080/CPS%209080-1%20-%20Supporting%20Documentation%20-%20Clearing%20Permit%20Supporting%20Documentation.PDF",
+      "pages": 35,
+      "sha256": "51f64e86d5b3af13286cb26c95026d63e6eb9aaa97b8b7418ed23bfdea16b47d",
+      "bytes": 5427682
+    },
+    "depot": {
+      "project": "Great Northern Highway depot",
+      "report": "QUBE Bulk biological surveys",
+      "ref": "CPS 11245/1",
+      "date": "Jul 2025 · Final",
+      "author": "Western Environmental Approvals",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/11245/CPS%2011245-1%20-%20Supporting%20Documents%20-%20Biological%20Surveys%202025.PDF",
+      "pages": 112,
+      "sha256": "166d04dfcbd07019bca35697221ee9c58658d98cc0e3644a1e791a53ac8a0592",
+      "bytes": 75685489
+    },
+    "carnarvon": {
+      "project": "Carnarvon",
+      "report": "Targeted flora survey memorandum",
+      "ref": "CPS 11027/1",
+      "date": "Sep 2025 · Sheets",
+      "author": "GHD",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/11027/CPS%2011027-1%20-%20Supporting%20document%20-%202025%20Carnarvon%20Targeted%20Flora%20Survey.PDF",
+      "pages": 13,
+      "sha256": "eac503dc12ee7bd2569de3d950792855a6c630ddd99269e33cb758b586f20b9d",
+      "bytes": 32781626
+    },
+    "onslow": {
+      "project": "Back Beach Road, Onslow",
+      "report": "Lot 300 flora and fauna survey",
+      "ref": "CPS 9922/1",
+      "date": "Jul 2021",
+      "author": "360 Environmental",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/9922/CPS%209922-1%20-%20Supporting%20information%20-%20flora%20and%20fauna%20survey.PDF",
+      "pages": 118,
+      "sha256": "7c3fadfe9cca3d0444bc082c7c713c9a1a23a4f65c0b6785c35342bce59b0f3e",
+      "bytes": 4725847
+    },
+    "boodarie": {
+      "project": "Boodarie industrial area",
+      "report": "Lots 701–704 flora and fauna survey",
+      "ref": "CPS 11438/1",
+      "date": "Feb 2021 · Report",
+      "author": "Eco Logical Australia",
+      "publisher": "DWER",
+      "series": "Peer",
+      "url": "https://files.dwer.wa.gov.au/permit/11438/CPS%2011438-1%20-%20Supporting%20Information%20-%20Flora%20and%20Fauna%20Survey.PDF",
+      "pages": 77,
+      "sha256": "0cf7922aef1d587b35ef2edc2ec6acef4ca3c995650a69dba38f1ee42a9b0a13",
+      "bytes": 15942360
+    },
+    "piara-permit": {
+      "project": "Piara Waters",
+      "report": "Clearing permit and decision report",
+      "ref": "CPS 8922/1",
+      "date": "Dec 2020",
+      "author": "DWER",
+      "publisher": "DWER",
+      "series": "Record",
+      "url": "https://files.dwer.wa.gov.au/permit/8922/Permit/CPS%208922-1%20-%20Area%20Permit%20and%20Decision%20Report.pdf",
+      "pages": 27,
+      "sha256": "9472466b4f8024ba9ca0bc28260a7e99131d6e897a64086537c1372776ffbd89",
+      "bytes": 3084896
+    },
+    "jetty-permit": {
+      "project": "Kennedy Bay jetty",
+      "report": "Clearing permit and decision report",
+      "ref": "CPS 11200/1",
+      "date": "Oct 2025",
+      "author": "DWER",
+      "publisher": "DWER",
+      "series": "Record",
+      "url": "https://files.dwer.wa.gov.au/permit/11200/Permit/CPS%2011200-1%20Clearing%20permit%20with%20Decision%20Report%20and%20Plans.PDF",
+      "pages": 19,
+      "sha256": "df12827a5e8c959873e5b795ee0b0d82097bd406e17f4dc45f783eb3b187db42",
+      "bytes": 1320588
+    },
+    "wattle-plan": {
+      "project": "Wattle Grove South",
+      "report": "Local structure plan published in a council agenda",
+      "ref": "Attachment 10.1.3.1",
+      "date": "Aug 2025 · Plan",
+      "author": "element (part of SLR)",
+      "publisher": "City of Kalamunda",
+      "series": "Record",
+      "url": "https://www.kalamunda.wa.gov.au/docs/default-source/agenda-and-minutes/2026/attachments/ocm-agenda---24-march-2026/10-1-3-1-wattle-grove-south-local-structure-plan-report.pdf",
+      "pages": 122,
+      "sha256": "404fc5c7b8c532c567d272f87b9c2631d8b2f9b8b16261d88e6621bd621634b8",
+      "bytes": 13697343
+    }
+  },
+  "sheets": [
+    {
+      "source": "kennedy",
+      "page": 28,
+      "figure": "3",
+      "topic": "F02",
+      "role": "Draft",
+      "title": "Envelope, works and clearing",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The jetty, buried seawall, laydown options and landward clearing sit inside or near different boundaries.",
+      "lesson": "Use a distinct line for each boundary. Check the drawing against the area schedule before carrying any number into a report.",
+      "crossChecks": [
+        {
+          "label": "Disturbance and footprint",
+          "page": 6
+        },
+        {
+          "label": "Proposed clearing",
+          "page": 11
+        },
+        {
+          "label": "Permit limit",
+          "page": 1,
+          "source": "jetty-permit"
+        }
+      ]
+    },
+    {
+      "source": "piara",
+      "page": 1,
+      "figure": "3",
+      "topic": "F05",
+      "role": "Draft",
+      "title": "Clearing and possible retention",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Earthworks overlap mapped native vegetation. Blue hatching marks places where vegetation might be retained.",
+      "lesson": "Draw potential retention separately. Keep it provisional until the designer and ecologist agree on the treatment.",
+      "crossChecks": [
+        {
+          "label": "Decision particulars",
+          "page": 4,
+          "source": "piara-permit"
+        }
+      ]
+    },
+    {
+      "source": "wattle",
+      "page": 67,
+      "figure": "4",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Wetlands and a tributary",
+      "scale": "1:7,500 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Wetland classes and a major tributary sit alongside the plan boundary. Parcels remain visible through the fills.",
+      "lesson": "Keep water lines legible through wetland polygons. Include off-site features that help explain the setting.",
+      "crossChecks": [
+        {
+          "label": "Plan caption",
+          "page": 53,
+          "source": "wattle-plan"
+        }
+      ]
+    },
+    {
+      "source": "kennedy",
+      "page": 32,
+      "figure": "7",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition at the landfall",
+      "scale": "1:1,500 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Good and degraded vegetation sit beside the construction footprint. Quadrat symbols identify two surveys from different years.",
+      "lesson": "Carry the survey name and year with each observation. Use the approved condition classes and flag any unassessed ground.",
+      "crossChecks": [
+        {
+          "label": "Vegetation type",
+          "page": 31
+        }
+      ]
+    },
+    {
+      "source": "exmouth",
+      "page": 30,
+      "figure": "1",
+      "topic": "F01",
+      "role": "Draft",
+      "title": "Regional locator and site detail",
+      "scale": "Two inset views",
+      "observed": "A state inset locates Exmouth. A second enlargement picks out the small project boundary on the coast.",
+      "lesson": "Choose each inset extent independently. Print a check copy to make sure the site remains visible at regional scale.",
+      "crossChecks": [
+        {
+          "label": "Figure list",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "source": "orton",
+      "page": 31,
+      "figure": "6a",
+      "topic": "F04",
+      "role": "Specialist",
+      "title": "Corridor panels A–C",
+      "scale": "1:2,750 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Three strips show the road, survey coverage, condition and ecological community hatches. A small index locates all six strips.",
+      "lesson": "Use a specialist-designed strip series. Check panel joins and keep hatching readable over the condition colours.",
+      "crossChecks": [
+        {
+          "label": "Panels D–F",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "source": "quail",
+      "page": 23,
+      "figure": "2",
+      "topic": "F02",
+      "role": "Draft",
+      "title": "A narrow road footprint",
+      "scale": "1:5,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Hatching distinguishes proposed disturbance from the project outline beside Yalgorup National Park. The title block identifies an EPBC referral.",
+      "lesson": "Keep the design version and submission purpose with the sheet. Check the caption again if the map moves between reports.",
+      "crossChecks": [
+        {
+          "label": "Application purpose",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "source": "wanneroo",
+      "page": 83,
+      "figure": "6",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Weeds over vegetation condition",
+      "scale": "1:5,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Point symbols identify two significant weeds over condition classes, including an explicit category for cleared or non-native land.",
+      "lesson": "Keep species observations as points with survey dates. Have the botanist confirm which records may appear at this scale.",
+      "crossChecks": [
+        {
+          "label": "Constraints plan",
+          "page": 86
+        }
+      ]
+    },
+    {
+      "source": "clarkson",
+      "page": 28,
+      "figure": "7",
+      "topic": "Change",
+      "role": "Record",
+      "title": "Habitat reporting by stage",
+      "scale": "1:7,500 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The sheet shows stage boundaries and estate-wide loss and retention. Page 11 discusses what was cleared in stages 45 and 46 in 2024.",
+      "lesson": "Record reporting period, stage and cumulative totals separately. Reconcile the figure list and the sheet title before quoting an area.",
+      "crossChecks": [
+        {
+          "label": "Reported 2024 clearing",
+          "page": 11
+        },
+        {
+          "label": "Figure list",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "source": "kennedy",
+      "page": 26,
+      "figure": "1",
+      "topic": "F01",
+      "role": "Draft",
+      "title": "Coastal site in regional context",
+      "scale": "Two scale bars",
+      "observed": "A box links the metropolitan map to a larger local view. The local pointer identifies the seaward end of the site.",
+      "lesson": "Give each view its own scale bar and check the inset points to the same site as the main frame."
+    },
+    {
+      "source": "kennedy",
+      "page": 31,
+      "figure": "6",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Vegetation type at the jetty",
+      "scale": "1:1,500 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The type map uses the same landfall and construction context as the condition sheet on the next page.",
+      "lesson": "Reuse the frame and design geometry. Ask the botanist for community classes separately from condition grades.",
+      "crossChecks": [
+        {
+          "label": "Condition",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "source": "kennedy",
+      "page": 33,
+      "figure": "8",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Coastal conservation links",
+      "scale": "1:15,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Regional linkages and reserves surround a small development. An enlarged inset shows the clearing footprint at the coast.",
+      "lesson": "Ask a cartographer to organise the two scales. Confirm each mapped designation with its own source."
+    },
+    {
+      "source": "quail",
+      "page": 22,
+      "figure": "1",
+      "topic": "F01",
+      "role": "Draft",
+      "title": "Road location with inset",
+      "scale": "1:4,500 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A regional inset locates the proposed route. The main map retains the narrow disturbance line across multiple parcels.",
+      "lesson": "Show where the route starts and ends. Check it at final print size before placing parcel labels."
+    },
+    {
+      "source": "quail",
+      "page": 25,
+      "figure": "4",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Wetlands beyond the road",
+      "scale": "1:7,500 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The frame widens to show part of the Peel–Yalgorup Ramsar site and a conservation wetland near the route.",
+      "lesson": "Choose a wider extent for water features than for the works plan. A nearby designation alone says nothing about impact."
+    },
+    {
+      "source": "quail",
+      "page": 27,
+      "figure": "6",
+      "topic": "F04",
+      "role": "Specialist",
+      "title": "Three boundaries and a woodland",
+      "scale": "1:4,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The legend distinguishes project area, disturbance footprint and ecological survey area alongside a vegetation unit and three condition grades.",
+      "lesson": "Keep survey coverage separate and send the woodland interpretation to an ecologist. A blank patch requires a coverage check."
+    },
+    {
+      "source": "orton",
+      "page": 27,
+      "figure": "3",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Water crossings along a road",
+      "scale": "1:15,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The overview separates minor seasonal watercourses, drains, swamp, inundation and wetland classes along the corridor.",
+      "lesson": "Use different marks for lines and areas. Check each road crossing against the current alignment."
+    },
+    {
+      "source": "orton",
+      "page": 32,
+      "figure": "6b",
+      "topic": "F04",
+      "role": "Specialist",
+      "title": "Corridor panels D–F",
+      "scale": "1:2,750 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The second half continues the first sheet’s key and index. A narrow strip of survey data runs beside the works.",
+      "lesson": "Check that each end point appears once in the area calculation, including where two views overlap.",
+      "crossChecks": [
+        {
+          "label": "Panels A–C",
+          "page": 31
+        }
+      ]
+    },
+    {
+      "source": "orton",
+      "page": 35,
+      "figure": "8a",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Potential breeding trees",
+      "scale": "1:2,750 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A multi-panel tree map marks proposed clearing context and a confirmed roost separately from potential breeding trees.",
+      "lesson": "Keep habitat status and proposed treatment in different fields. Have a fauna specialist decide which locations can be issued."
+    },
+    {
+      "source": "exmouth",
+      "page": 31,
+      "figure": "2",
+      "topic": "F01",
+      "role": "Draft",
+      "title": "Local parcel frame",
+      "scale": "1:2,500 at A3",
+      "grid": "GDA94 / MGA 49",
+      "observed": "An aerial view shows the outer site, internal parcels and Lot 1 in relation to the coast.",
+      "lesson": "Retain all referenced parcels. The report cover alone does not define the complete map extent.",
+      "crossChecks": [
+        {
+          "label": "Cover description",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "source": "exmouth",
+      "page": 32,
+      "figure": "3",
+      "topic": "F02",
+      "role": "Specialist",
+      "title": "Design over an aerial base",
+      "scale": "Inset 1:1,750",
+      "observed": "Detailed notes and a shuttle-bus inset sit beside a plan with separate areas of proposed clearing. The inset has its own scale.",
+      "lesson": "Keep the supplied design intact and have a specialist check its registration. Apply the inset scale to that view only."
+    },
+    {
+      "source": "exmouth",
+      "page": 34,
+      "figure": "5",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Seasonal drainage and works",
+      "scale": "1:2,500 at A3",
+      "grid": "GDA94 / MGA 49",
+      "observed": "The proposed layout crosses a setting with major and minor non-perennial watercourses in MGA zone 49.",
+      "lesson": "Use the correct local zone. Keep the two line styles distinguishable at report size and rerun the overlay after a design change."
+    },
+    {
+      "source": "exmouth",
+      "page": 36,
+      "figure": "7",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition across a multi-lot site",
+      "scale": "1:2,500 at A3",
+      "grid": "GDA94 / MGA 49",
+      "observed": "Survey grades include transitions between classes, cleared ground and parkland. The layout and clearing footprint remain visible.",
+      "lesson": "Preserve source categories, including intermediate grades. Ask for a decision before merging classes."
+    },
+    {
+      "source": "exmouth",
+      "page": 38,
+      "figure": "9",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Native cover within 10 km",
+      "scale": "1:75,000 at A3",
+      "grid": "GDA94 / MGA 49",
+      "observed": "A labelled search radius places a small coastal site in a much wider area of mapped native cover.",
+      "lesson": "Record the buffer origin, distance and extent dataset. Confirm how the sea affects any denominator before reporting percentages."
+    },
+    {
+      "source": "moseley",
+      "page": 24,
+      "figure": "2",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Clearing over wetland mapping",
+      "scale": "1:1,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Wetland shading extends outside the site. Hatching shows areas proposed for clearing with a note about selected trees.",
+      "lesson": "Carry conditional retention notes forward with the map. Check them against the latest tree schedule."
+    },
+    {
+      "source": "moseley",
+      "page": 26,
+      "figure": "4",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Mixed condition grades",
+      "scale": "1:1,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Small patches of native vegetation carry mixed grades at the same scale as the wetland sheet.",
+      "lesson": "Keep the original grade descriptions available in the key. Leave unclassified ground explicit in a new draft."
+    },
+    {
+      "source": "wattle",
+      "page": 68,
+      "figure": "5",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Vegetation communities",
+      "scale": "1:6,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Community codes and open-space hatching share the structure plan frame. The next sheet grades condition.",
+      "lesson": "Hold the extent steady when switching themes. Let the ecologist own the community boundaries and classification."
+    },
+    {
+      "source": "wattle",
+      "page": 69,
+      "figure": "6",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition beside open space",
+      "scale": "1:6,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Condition grades run from excellent to cleared. Two open-space hatches remain visible over the assessment.",
+      "lesson": "Keep cleared ground and missing assessment separate. Check the figure number when the same drawing appears in a different report.",
+      "crossChecks": [
+        {
+          "label": "Plan caption",
+          "page": 55,
+          "source": "wattle-plan"
+        }
+      ]
+    },
+    {
+      "source": "wattle",
+      "page": 73,
+      "figure": "10",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Species-specific foraging value",
+      "scale": "1:6,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A separate sheet scores foraging habitat for Carnaby’s cockatoo. The following two figures address different cockatoos.",
+      "lesson": "Preserve the scoring method, species and assessment date. Ask a fauna specialist to confirm any comparison."
+    },
+    {
+      "source": "wattle",
+      "page": 77,
+      "figure": "14",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Key features with detail windows",
+      "scale": "1:6,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Two enlarged windows separate crowded conservation and habitat features from the wider development layout.",
+      "lesson": "Use linked inset boxes and a prioritised legend. Agree with the reviewer which details need a separate sheet."
+    },
+    {
+      "source": "nambeelup",
+      "page": 40,
+      "figure": "5",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Wetland classes and identifiers",
+      "scale": "1:7,500 at A3",
+      "grid": "MGA · zone unstated",
+      "observed": "Coloured wetland classes carry unique feature identifiers across property and easement boundaries.",
+      "lesson": "Keep source identifiers visible. Make labels readable outside the parcel as well as inside it."
+    },
+    {
+      "source": "nambeelup",
+      "page": 41,
+      "figure": "6",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "A dedicated floodplain sheet",
+      "scale": "1:7,500 at A3",
+      "grid": "MGA · zone unstated",
+      "observed": "The same land parcel appears with a single floodplain overlay along its southern edge.",
+      "lesson": "Pair it with the wetland sheet at the same scale. Preserve the flood dataset’s date and use its own legend."
+    },
+    {
+      "source": "nambeelup",
+      "page": 43,
+      "figure": "8",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition with an easement",
+      "scale": "1:7,500 at A3",
+      "grid": "MGA · zone unstated",
+      "observed": "Four grades include a degraded-to-good transition. A dashed easement is distinct from the site outline.",
+      "lesson": "Keep mixed classes intact and make cadastral lines visually subordinate to survey edges."
+    },
+    {
+      "source": "nambeelup",
+      "page": 45,
+      "figure": "10",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Open space and constraints",
+      "scale": "1:7,500 at A3",
+      "grid": "MGA · zone unstated",
+      "observed": "Open space intersects a floodplain and wetland buffers. The legend qualifies a likely Banksia ecological community.",
+      "lesson": "Preserve the qualifier on inferred features. Give dense overlays a specialist review and link to single-theme sheets."
+    },
+    {
+      "source": "cuballing",
+      "page": 39,
+      "figure": "3",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Farm drainage and levels",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Contours, a dam, a drain and a seasonal watercourse surround a narrow industrial site.",
+      "lesson": "Use separate symbols for natural and constructed drainage. Record the height reference on contours."
+    },
+    {
+      "source": "cuballing",
+      "page": 40,
+      "figure": "4",
+      "topic": "F01",
+      "role": "Draft",
+      "title": "Surrounding land uses",
+      "scale": "1:15,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "A wider frame puts the narrow premises boundary in the context of neighbouring land uses, rail and drainage.",
+      "lesson": "Add a regional context view when surrounding uses matter. Place labels clear of the site outline."
+    },
+    {
+      "source": "cuballing",
+      "page": 41,
+      "figure": "5",
+      "topic": "F02",
+      "role": "Draft",
+      "title": "Facility and premises boundary",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The proposed building layout and requested premises extent share the frame with an indicative disposal area.",
+      "lesson": "Differentiate the premises limit from physical structures. Keep tentative service locations labelled as indicative."
+    },
+    {
+      "source": "clarkson",
+      "page": 23,
+      "figure": "2",
+      "topic": "Change",
+      "role": "Record",
+      "title": "Habitat loss and retention",
+      "scale": "1:10,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The estate map gives 72.44 ha for loss and 14.41 ha for retention in its legend. A separate conservation outline remains visible.",
+      "lesson": "Treat these as the sheet’s estate figures. Use the report text to establish the actual reporting-period change.",
+      "crossChecks": [
+        {
+          "label": "Reported 2024 clearing",
+          "page": 11
+        }
+      ]
+    },
+    {
+      "source": "clarkson",
+      "page": 24,
+      "figure": "3",
+      "topic": "Change",
+      "role": "Record",
+      "title": "Compliance areas in context",
+      "scale": "1:5,000 at A4",
+      "grid": "GDA94 / MGA 50",
+      "observed": "An inset places northern and southern biodiversity conservation areas within the larger estate.",
+      "lesson": "Use persistent area names across inspection rounds and record the reporting date alongside each monitoring view."
+    },
+    {
+      "source": "coastal",
+      "page": 19,
+      "figure": "2",
+      "topic": "F05",
+      "role": "Draft",
+      "title": "Proposed coastal clearing",
+      "scale": "1:1,500 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The 3.8 ha proposal follows a winding route through dunes. Hatching leaves the aerial setting visible beneath it.",
+      "lesson": "Keep the requested boundary explicit. Label the area as proposed and avoid treating it as a permit limit.",
+      "crossChecks": [
+        {
+          "label": "Revegetation plan",
+          "page": 16,
+          "source": "earthworks"
+        }
+      ]
+    },
+    {
+      "source": "coastal",
+      "page": 20,
+      "figure": "3",
+      "topic": "F04",
+      "role": "Specialist",
+      "title": "Dune units and condition",
+      "scale": "1:1,500 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The same corridor carries vegetation unit edges, rating colours and explanatory notes on the classes.",
+      "lesson": "Compare the survey and works boundaries first. Preserve both the unit codes and the field assessment scale."
+    },
+    {
+      "source": "earthworks",
+      "page": 16,
+      "figure": "2",
+      "topic": "Restoration",
+      "role": "Specialist",
+      "title": "Permanent and temporary clearing",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The later management plan splits permanent disturbance from the part intended for future revegetation.",
+      "lesson": "Keep the two treatments independently measurable. Track any subsequent planting or verification as a separate event.",
+      "crossChecks": [
+        {
+          "label": "Clearing request",
+          "page": 19,
+          "source": "coastal"
+        }
+      ]
+    },
+    {
+      "source": "hillview",
+      "page": 37,
+      "figure": "4",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Quadrats and condition",
+      "scale": "1:1,000 at A4",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Two 10 m square sampling locations sit over condition and vegetation unit mapping in a small urban reserve.",
+      "lesson": "Show sample sites alongside interpreted polygons. A quadrat’s footprint alone cannot establish the survey extent."
+    },
+    {
+      "source": "hillview",
+      "page": 38,
+      "figure": "5",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Urban ecological linkage",
+      "scale": "1:20,000 at A4",
+      "grid": "GDA94 / MGA 50",
+      "observed": "A much wider frame locates a tiny reserve relative to local natural areas, Bush Forever sites and a linkage.",
+      "lesson": "Enlarge the site marker for orientation. Keep its real boundary for area measurements."
+    },
+    {
+      "source": "hillview",
+      "page": 39,
+      "figure": "6",
+      "topic": "Restoration",
+      "role": "Specialist",
+      "title": "Reserve management actions",
+      "scale": "1:1,000 at A4",
+      "grid": "GDA94 / MGA 50",
+      "observed": "A concept plan adds priority planting, indicative paths, fencing and signs to a bushland assessment.",
+      "lesson": "Separate observed condition from proposed actions and assign each action a verifiable location."
+    },
+    {
+      "source": "wanneroo",
+      "page": 86,
+      "figure": "9",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Constraints over a precinct design",
+      "scale": "1:5,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A proposed layout is overlaid with ecological communities and significant species records.",
+      "lesson": "Ask specialists to decide what needs protection and which records should be generalised before sharing."
+    },
+    {
+      "source": "hammond",
+      "page": 30,
+      "figure": "6",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Inferred community and sampling",
+      "scale": "1:1,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "A hatched area marks an inferred Banksia community alongside sample locations and vegetation units.",
+      "lesson": "Retain confidence statements when transferring the layer. Have a botanist approve any change in classification."
+    },
+    {
+      "source": "hammond",
+      "page": 33,
+      "figure": "9",
+      "topic": "Restoration",
+      "role": "Draft",
+      "title": "Retention and planting areas",
+      "scale": "1:1,000 at A3",
+      "grid": "GDA94 / MGA 50",
+      "observed": "The project layout, proposed revegetation and retained vegetation occupy different parts of the same parcel.",
+      "lesson": "Check the approved landscape plan and display existing cover separately from future planting."
+    },
+    {
+      "source": "reen",
+      "page": 18,
+      "figure": "1",
+      "topic": "F02",
+      "role": "Specialist",
+      "title": "Existing and proposed dam walls",
+      "scale": "1:800 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A draft plan distinguishes existing water, proposed water, dam walls, the spring outlet and the proposed clearing area.",
+      "lesson": "Have the designer check each engineering feature. Keep proposed water extent distinct from land disturbance."
+    },
+    {
+      "source": "reen",
+      "page": 19,
+      "figure": "2",
+      "topic": "Restoration",
+      "role": "Draft",
+      "title": "Two revegetation sites",
+      "scale": "1:1,500 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A wider draft plan identifies areas A and B away from the proposed clearing outline.",
+      "lesson": "Use stable site IDs and verify the draft status before connecting them to a planting schedule."
+    },
+    {
+      "source": "vines",
+      "page": 31,
+      "figure": "8",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Tree retention by identifier",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The map covers several disconnected areas with a development footprint. Numbered points distinguish trees to retain and remove.",
+      "lesson": "Join to an arborist’s checked schedule by ID. Flag duplicate IDs or trees missing from the new design."
+    },
+    {
+      "source": "myalup",
+      "page": 31,
+      "figure": "3",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Tree proposals near drainage",
+      "scale": "1:7,500 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Tuart points proposed for clearing share a frame with a drain, dam, lake and wetland management categories.",
+      "lesson": "Keep the point symbols visible against filled polygons. Verify the source date of the surrounding water data."
+    },
+    {
+      "source": "myalup",
+      "page": 33,
+      "figure": "4",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Tree stems, canopies and buffers",
+      "scale": "1:4,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Individual trees, canopies, a 30 m canopy buffer and trees proposed for removal have separate symbols.",
+      "lesson": "Confirm what geometry the buffer starts from. An arborist or ecologist must check tree identity, canopy and treatment."
+    },
+    {
+      "source": "nowergup",
+      "page": 36,
+      "figure": "3",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Wetlands in the wider setting",
+      "scale": "1:5,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "A broad frame shows a perennial lake and swamp, a conservation wetland and the extraction site.",
+      "lesson": "Retain nearby features even where they fall beyond the property. Record their distance only from verified geometry."
+    },
+    {
+      "source": "nowergup",
+      "page": 39,
+      "figure": "6",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Tuart woodland interpretation",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Individual tree symbols, vegetation units and a hatched 30 m buffer share a dedicated sheet.",
+      "lesson": "Record the ecological method and expert determination. Avoid turning a project-specific buffer into a default."
+    },
+    {
+      "source": "nowergup",
+      "page": 41,
+      "figure": "8",
+      "topic": "F02",
+      "role": "Specialist",
+      "title": "Extraction stages and phases",
+      "scale": "1:2,000 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Numbered stages sit inside an extraction area with a phase boundary and a proposed bund.",
+      "lesson": "Track the phase and stage on every polygon. Check the union for gaps and double counting before publishing areas."
+    },
+    {
+      "source": "forrestdale",
+      "page": 26,
+      "figure": "1",
+      "topic": "Restoration",
+      "role": "Record",
+      "title": "Works across permit years",
+      "scale": "1:2,500 at A3",
+      "grid": "MGA · zone unstated",
+      "observed": "The map separates completed planting, improvement and revegetation areas linked to different permits, and a new proposal.",
+      "lesson": "Preserve the permit number, treatment and completion state for each area. Reconcile overlapping obligations individually."
+    },
+    {
+      "source": "vasse",
+      "page": 49,
+      "figure": "1",
+      "topic": "F01",
+      "role": "Draft",
+      "title": "Site and avoidance at a glance",
+      "scale": "1:4,000 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The locator includes an inset, development layout, 0.86 ha application area and 1.89 ha avoidance area.",
+      "lesson": "Check the two measures against the report. Give the site outline and the application area different line styles."
+    },
+    {
+      "source": "vasse",
+      "page": 50,
+      "figure": "2",
+      "topic": "F02",
+      "role": "Specialist",
+      "title": "Subdivision and mitigation",
+      "scale": "1:3,000 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Lot layout, roads, communal facilities, planting and managed areas appear with the application and avoidance lines.",
+      "lesson": "Decide which layers carry the mitigation argument. Move purely technical detail to a separate drawing if needed."
+    },
+    {
+      "source": "vasse",
+      "page": 51,
+      "figure": "3",
+      "topic": "Ecology",
+      "role": "Specialist",
+      "title": "Plant community areas",
+      "scale": "1:3,000 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The key lists hectares by community and separates non-native vegetation. The application area remains visible.",
+      "lesson": "Use the correct denominator for the legend and identify whether each area refers to the site or the application."
+    },
+    {
+      "source": "vasse",
+      "page": 52,
+      "figure": "4",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition by area",
+      "scale": "1:3,000 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The legend reports hectares by condition and shows the design, cadastre and application outline in the same frame.",
+      "lesson": "Draw the key and area table from one reviewed calculation. Distinguish recorded classes from the wider grading scale."
+    },
+    {
+      "source": "vasse",
+      "page": 57,
+      "figure": "9",
+      "topic": "F03",
+      "role": "Draft",
+      "title": "Water layers with dates",
+      "scale": "1:5,000 at A4",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Wetland mapping dated January 2024 and floodplain mapping dated 2023 appear beside drains and other water features.",
+      "lesson": "Give each source its own vintage and legend group. Confirm the overlay dates again after a refresh."
+    },
+    {
+      "source": "neerabup",
+      "page": 10,
+      "figure": "1-2",
+      "topic": "F05",
+      "role": "Draft",
+      "title": "Clearing versus avoidance",
+      "scale": "Scale bar",
+      "grid": "GDA94 / MGA 50",
+      "observed": "A single proposal boundary encloses contrasting clearing and avoidance areas.",
+      "lesson": "Use outlines as well as fills. Check whether the two parts cover the intended area without an unexpected overlap."
+    },
+    {
+      "source": "neerabup",
+      "page": 19,
+      "figure": "2-3",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition through both areas",
+      "scale": "Scale bar",
+      "grid": "GDA94 / MGA 50",
+      "observed": "A second sheet preserves the proposed clearing and avoidance edges over three vegetation condition grades.",
+      "lesson": "Keep the two boundaries in place when changing theme. Calculate affected grades against the selected footprint only."
+    },
+    {
+      "source": "coolgardie",
+      "page": 6,
+      "figure": "1.1",
+      "topic": "F05",
+      "role": "Draft",
+      "title": "Landfill clearing within premises",
+      "scale": "1:6,000 at A4",
+      "grid": "GDA94 / MGA 51",
+      "observed": "A red clearing outline sits within a wider premises boundary. A locality inset places the landfill in the region.",
+      "lesson": "Label the requested area and the premises separately. Check the MGA zone before comparing regional projects."
+    },
+    {
+      "source": "coolgardie",
+      "page": 12,
+      "figure": "2.4",
+      "topic": "F04",
+      "role": "Specialist",
+      "title": "Combined type and condition",
+      "scale": "1:3,500 at A4",
+      "grid": "GDA94 / MGA 51",
+      "observed": "The key pairs a vegetation type with very good condition and distinguishes cleared or completely degraded land.",
+      "lesson": "Keep type and condition as separate attributes even when the final key combines them for this particular site."
+    },
+    {
+      "source": "depot",
+      "page": 47,
+      "figure": "9",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Condition and declared weeds",
+      "scale": "1:4,300 at A3",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Observation markers sit over condition polygons. Table 15 on the preceding page reports condition areas and percentages.",
+      "lesson": "Cross-check the mapped classes against the table. Have the botanist confirm weed identifications and treatment of cleared land.",
+      "crossChecks": [
+        {
+          "label": "Table 15",
+          "page": 46
+        }
+      ]
+    },
+    {
+      "source": "carnarvon",
+      "page": 10,
+      "figure": "2",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Field tracks across three areas",
+      "scale": "Scale bar",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "Track logs record effort in separate survey polygons beside agricultural land. An inset locates the study.",
+      "lesson": "Plot the actual tracks with the agreed survey boundary. Ask the survey lead to explain unsampled sections."
+    },
+    {
+      "source": "carnarvon",
+      "page": 11,
+      "figure": "3",
+      "topic": "F04",
+      "role": "Draft",
+      "title": "Condition after the field survey",
+      "scale": "Scale bar",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The same separate survey areas are coloured by condition on the following sheet.",
+      "lesson": "Review the interpretation against the effort map. A uniform fill alone cannot demonstrate full coverage."
+    },
+    {
+      "source": "carnarvon",
+      "page": 12,
+      "figure": "4",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Weed cover and observations",
+      "scale": "Scale bar",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The survey distinguishes weed-cover classes from point records of a particular weed species.",
+      "lesson": "Keep observed points separate from estimated cover and record how each cover class was assigned."
+    },
+    {
+      "source": "onslow",
+      "page": 18,
+      "figure": "3",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Tracks, plots and habitat checks",
+      "scale": "1:3,500 at A4",
+      "grid": "GDA94 / MGA 50",
+      "observed": "GPS tracks, quadrats and habitat assessment markers appear together within a coastal survey area.",
+      "lesson": "Preserve sample IDs and distinguish each field method. Include a compact regional locator for an unfamiliar site."
+    },
+    {
+      "source": "boodarie",
+      "page": 17,
+      "figure": "2",
+      "topic": "Field",
+      "role": "Specialist",
+      "title": "Transects and 50 m quadrats",
+      "scale": "1:5,000 at A4",
+      "grid": "GDA94 / MGA 50",
+      "observed": "Field tracks weave across the project boundary and between labelled 50 m by 50 m quadrats.",
+      "lesson": "Check plot dimensions and IDs against field records. Keep the project boundary independent from actual survey effort."
+    },
+    {
+      "source": "jetty-permit",
+      "page": 4,
+      "figure": "1",
+      "topic": "F05",
+      "role": "Record",
+      "title": "Authorised clearing boundary",
+      "scale": "Schedule 1",
+      "observed": "The permit schedule marks the area within which clearing may occur. Page 1 separately caps native vegetation clearing at 0.16 ha.",
+      "lesson": "Keep the instrument and effective dates attached to the decision. Never substitute the schedule for the proposal geometry.",
+      "crossChecks": [
+        {
+          "label": "Clearing limit",
+          "page": 1
+        },
+        {
+          "label": "Application details",
+          "page": 5
+        },
+        {
+          "label": "Works drawing",
+          "page": 28,
+          "source": "kennedy"
+        }
+      ]
+    },
+    {
+      "source": "piara-permit",
+      "page": 3,
+      "figure": "1",
+      "topic": "F05",
+      "role": "Record",
+      "title": "Permit area on Warton Road",
+      "scale": "Schedule 1",
+      "observed": "A schedule map shows authorised areas. The decision particulars on page 4 cite Lot 9010 on Plan 414089, while the earlier application drawing cites Lot 9103.",
+      "lesson": "Keep both identifiers and require supporting evidence before resolving the difference. Preserve the regulator’s original wording.",
+      "crossChecks": [
+        {
+          "label": "Lot in decision",
+          "page": 4
+        },
+        {
+          "label": "Lot on proposed plan",
+          "page": 1,
+          "source": "piara"
+        }
+      ]
+    },
+    {
+      "source": "moseley",
+      "page": 40,
+      "figure": "1",
+      "topic": "Change",
+      "role": "Record",
+      "title": "Earlier application extent",
+      "scale": "Embedded view",
+      "observed": "The original application map belongs to the earlier CPS 7538/1 decision enclosed in the CPS 9901/1 dossier.",
+      "lesson": "Keep the enclosing report, embedded instrument and original drawing date together. Do not assign the old extent to the new application.",
+      "note": "CPS 7538/1 · Apr 2019",
+      "credit": "DWER decision, figure credited to Coterra Environment (2017)",
+      "series": "Record",
+      "crossChecks": [
+        {
+          "label": "Earlier decision",
+          "page": 39
+        },
+        {
+          "label": "Assessment history",
+          "page": 43
+        }
+      ]
+    },
+    {
+      "source": "moseley",
+      "page": 41,
+      "figure": "2",
+      "topic": "Change",
+      "role": "Record",
+      "title": "Revised application extent",
+      "scale": "Embedded view",
+      "observed": "The earlier decision shows the changed application in Figure 2. Page 43 explains the exclusion of 0.85 ha and the remaining 0.73 ha.",
+      "lesson": "Show original and revised areas side by side. Resolve any stale area statements using the dated decision.",
+      "note": "CPS 7538/1 · Apr 2019",
+      "credit": "DWER decision, figure credited to Coterra Environment (2017)",
+      "series": "Record",
+      "crossChecks": [
+        {
+          "label": "Earlier decision",
+          "page": 39
+        },
+        {
+          "label": "Extent change",
+          "page": 43
+        }
+      ]
+    },
+    {
+      "source": "wattle-plan",
+      "page": 53,
+      "figure": "4",
+      "topic": "F03",
+      "role": "Record",
+      "title": "Wetland map in a structure plan",
+      "scale": "1:7,500 at A3 · original",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The council attachment credits the underlying wetland drawing in its Figure 4 caption. The original also carries figure number 4.",
+      "lesson": "Store both the receiving document and drawing references. A map reduced onto a report page may print at a different scale.",
+      "note": "Sheet 4 · Caption 4",
+      "credit": "Plan caption credits Coterra Environment",
+      "crossChecks": [
+        {
+          "label": "Strategy copy",
+          "page": 67,
+          "source": "wattle"
+        }
+      ]
+    },
+    {
+      "source": "wattle-plan",
+      "page": 55,
+      "figure": "5",
+      "topic": "F04",
+      "role": "Record",
+      "title": "One map, two figure numbers",
+      "scale": "1:6,000 at A3 · original",
+      "grid": "GDA2020 / MGA 50",
+      "observed": "The structure plan calls the condition map Figure 5. The embedded drawing’s own title block says Figure 6.",
+      "lesson": "Index the report caption and original sheet number independently. Check both references after assembling a report.",
+      "note": "Sheet 6 · Caption 5",
+      "credit": "Plan caption credits Coterra Environment",
+      "crossChecks": [
+        {
+          "label": "Original numbering",
+          "page": 69,
+          "source": "wattle"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+[
+  {
+    "chapter": 1,
+    "slug": "site",
+    "name": "Confirm the site and the works",
+    "topics": [
+      "F01",
+      "F02"
+    ],
+    "question": "Which parcel and which design did the author mean?",
+    "demonstration": "Search the fictional directory, distinguish two identically named addresses, then read the four-lot site and the hatched proposal on separate sheets.",
+    "review": "The consultant confirms the location and revision. Regional insets, drawing alignment, detailed staging and mitigation overlays can require a cartographer.",
+    "proof": "The four parcels and road labels are legible on F01. F02 shows the proposed 2.40 ha footprint within the 7.92 ha site.",
+    "ask": "Bring up a job where a lot or drawing changed. Who checked the new extent?"
+  },
+  {
+    "chapter": 2,
+    "slug": "water",
+    "name": "Read wetlands and drainage together",
+    "topics": [
+      "F03"
+    ],
+    "question": "Does the map show the connected features outside the site?",
+    "demonstration": "Follow the drainage line across the boundary, read three wetland classes and inspect the paper, orientation and scale controls. Check why the context sheet was reused.",
+    "review": "A water specialist checks datasets and dates, crossings, flood levels and applicable buffers. F03 omits the works and cannot demonstrate avoidance.",
+    "proof": "The line continues beyond the eastern boundary. Revision B reuses F03 because its inputs are unchanged.",
+    "ask": "When would your team need a crossing detail in addition to this context sheet?"
+  },
+  {
+    "chapter": 3,
+    "slug": "survey",
+    "name": "Check the limits of the survey",
+    "topics": [
+      "F04",
+      "Field"
+    ],
+    "question": "What was surveyed and what condition was mapped?",
+    "demonstration": "Read five supplied condition grades and the dashed survey extent separately. Find the 0.19 ha gap on C and acknowledge the omitted clearing sheet before generating the other four drafts.",
+    "review": "Ecologists validate the original tracks, quadrats, weeds, grades and season. The product does not infer condition from observations or create a weed survey.",
+    "proof": "F04 identifies the survey extent. F05 stays held where the design exceeds it. The incomplete draft set preserves the omission.",
+    "ask": "Who decides whether a survey edge is sufficient to support the written conclusion?"
+  },
+  {
+    "chapter": 4,
+    "slug": "clearing",
+    "name": "Compare potential clearing",
+    "topics": [
+      "F05"
+    ],
+    "question": "How does a small design revision affect the mapped overlap?",
+    "demonstration": "Compare A and B on the same survey. Check the overlay, native overlap and change by condition class. Identify the two redrawn outputs and three reused ones.",
+    "review": "The environmental reviewer checks the evidence, proposed loss, avoidance and any approved limits. A computed overlap is neither an authorised area nor proof of clearing.",
+    "proof": "Both works areas are 2.40 ha. Native overlap rises from 1.05 to 1.29 ha. Degraded increases by 0.24 ha and Good remains 0.57 ha.",
+    "ask": "Would the change prompt another design option, more field work or a discussion with the client?"
+  },
+  {
+    "chapter": 5,
+    "slug": "report",
+    "name": "Check the report after a revision",
+    "topics": [
+      "Change"
+    ],
+    "question": "Which figures in the report still describe the previous design?",
+    "demonstration": "Check an extract against an earlier area, inspect its context and keep a historical reference. Edit the separate source document and recheck the text.",
+    "review": "The author verifies wording, drawing dates, units and decision records. The tool checks supported area matches in pasted text. It does not audit a permit or edit the report.",
+    "proof": "One current 1.05 ha reference needs updating, 10,500 m² is historical and 10.105 ha remains untouched. The recheck retains one historical match.",
+    "ask": "Where does the same area recur in your report, tables and appendices?"
+  },
+  {
+    "chapter": 6,
+    "slug": "review",
+    "name": "Send the right question to a specialist",
+    "topics": [
+      "Ecology",
+      "Restoration"
+    ],
+    "question": "What does the specialist need before issuing an interpretation or plan?",
+    "demonstration": "Attach a precise question to the draft. Review the correction, keep design C fixed, use survey S2 and check that the earlier hold remains on S1.",
+    "review": "Field evidence, species and habitat judgements, restoration prescriptions, management plans and bespoke cartography stay with specialists. The exercise demonstrates a local review task and rerun only.",
+    "proof": "C on S2 gives 1.53 ha. C on S1 remains withheld. The comparison declines to show a design-only difference because the survey changed.",
+    "ask": "What evidence would help your reviewer resolve the question in one exchange?"
+  }
+]

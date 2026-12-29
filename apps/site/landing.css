@@ -1,0 +1,306 @@
+/* The sales page has one on-demand player. The full exercise lives at /practice. */
+.landing .head-inner {
+  border-bottom: 0;
+}
+.landing .cover {
+  background:
+    linear-gradient(90deg, #062e2b 0%, #062e2bfa 21%, #072e2bea 36%, #042b299e 55%, #021a1512 95%),
+    linear-gradient(0deg, #062d2955, transparent 25%),
+    url('/story/aerial.webp') center 60% / cover no-repeat #062e2b;
+  color: white;
+}
+.landing .hero {
+  grid-template-columns: 0.98fr 1.08fr;
+  gap: clamp(36px, 4vw, 70px);
+  padding-block: clamp(72px, 6.2vw, 116px);
+}
+.landing .cover .kicker {
+  color: var(--lime);
+  margin-bottom: 26px;
+}
+.landing .cover h1 {
+  font-size: clamp(3.15rem, 4.76vw, 4.65rem);
+  line-height: 1.03;
+  margin: 0 0 26px;
+  font-weight: 625;
+  letter-spacing: -0.063em;
+  text-wrap: initial;
+}
+.landing h1 em {
+  display: block;
+  color: var(--lime);
+}
+.landing .lead {
+  color: #f1f6ef;
+  line-height: 1.55;
+  max-width: 42ch;
+}
+.landing .intro .play-film {
+  width: fit-content;
+  font-size: 1.035rem;
+  min-height: 57px;
+  padding: 14px 22px;
+  gap: 12px;
+  color: #062d28;
+  background: var(--lime);
+  font-weight: 670;
+  border-radius: 11px;
+  transition:
+    background 180ms ease,
+    transform 180ms ease;
+}
+.landing .play-film:hover {
+  background: #e8ffb9;
+  transform: translateY(-2px);
+}
+.play-film .lucide {
+  width: 1.55em;
+  height: 1.55em;
+}
+.play-film span {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88em;
+  font-weight: 560;
+  padding-left: 15px;
+  margin-left: 4px;
+  border-left: 1px solid #37613561;
+}
+.landing .cover :focus-visible,
+#screening :focus-visible {
+  outline-color: #fecc69;
+}
+.landing .availability {
+  color: #e4f1e7;
+  margin-top: 16px;
+  justify-content: flex-start;
+}
+.product-view {
+  border-radius: 19px;
+  background: #fff3;
+  box-shadow: 0 22px 65px #04161452;
+  border: 1px solid #ffffff7d;
+  padding: clamp(6px, 0.68vw, 11px);
+}
+.product-view img {
+  border-radius: 11px;
+  width: 100%;
+}
+.landing .workflow {
+  background: var(--paper);
+  border: 0;
+}
+.landing .specialists {
+  align-items: stretch;
+  grid-template-columns: 0.94fr 1.06fr;
+  border-bottom: 1px solid var(--edge);
+}
+.landing .roles h2 {
+  max-width: 19ch;
+  margin: 0 0 38px;
+}
+.landing .fieldwork {
+  object-fit: cover;
+  object-position: 68% center;
+  width: 100%;
+  height: 100%;
+  min-height: 350px;
+  border-radius: 18px;
+}
+body:has(#screening[open]) {
+  overflow: hidden;
+}
+#screening {
+  padding: 0;
+  width: min(1200px, 94vw, (100dvh - 150px) * 16 / 9);
+  max-width: 100vw;
+  max-height: 98dvh;
+  border-radius: 15px;
+  margin: auto;
+  background: #082f2d;
+  color: white;
+  box-shadow: 0 26px 80px #0005;
+}
+#screening::backdrop {
+  background: #021816df;
+}
+.screen-head,
+.screen-foot,
+.screen-foot a,
+#screening button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.screen-head {
+  padding: 10px 16px 10px 24px;
+}
+#screening h2 {
+  color: white;
+  font-size: 1.12rem;
+  font-weight: 575;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+  max-width: none;
+}
+#screening form {
+  float: none;
+}
+#screening button {
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+#screening button:hover {
+  background: #ffffff24;
+}
+.screen-rail {
+  aspect-ratio: 16/9;
+  background: #031d1b;
+}
+.screen-rail video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.screen-foot {
+  padding: 7px 24px;
+  font-size: 0.91rem;
+  font-weight: 560;
+  flex-wrap: wrap;
+}
+.screen-foot a {
+  gap: 8px;
+  min-height: 42px;
+}
+.screen-foot a:hover {
+  text-decoration: underline;
+}
+.screen-foot a:last-child {
+  color: var(--lime);
+}
+#screening .play-error {
+  margin: 0;
+  padding: 8px 24px 18px;
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  .landing .hero {
+    gap: 30px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .landing .cover h1 {
+    font-size: 4.83vw;
+  }
+}
+@media (max-width: 880px) {
+  .landing .hero,
+  .landing .specialists {
+    grid-template-columns: 1fr;
+  }
+  .landing .hero {
+    padding-block: 54px;
+  }
+  .landing .cover h1 {
+    font-size: clamp(2.8rem, 8vw, 4.35rem);
+  }
+  .landing .cover {
+    background:
+      linear-gradient(175deg, #062e2b 2%, #062e2bfa 24%, #062e2bdd 53%, #062e2b2e 95%),
+      url('/story/aerial.webp') center bottom / cover no-repeat #062e2b;
+  }
+  .landing .fieldwork {
+    aspect-ratio: 16/8;
+    height: auto;
+    min-height: 0;
+  }
+  .landing .lead {
+    max-width: 50ch;
+  }
+  .landing .specialists {
+    gap: 32px;
+  }
+}
+@media (max-width: 520px) {
+  .landing .hero {
+    padding-block: 42px;
+    gap: 30px;
+  }
+  .landing .cover h1 {
+    font-size: 9.55vw;
+    line-height: 1.065;
+    margin-bottom: 19px;
+  }
+  .landing .cover .kicker {
+    margin-bottom: 19px;
+  }
+  .landing .cover .lead {
+    font-size: 1.02rem;
+  }
+  .landing .intro .play-film {
+    min-height: 51px;
+    padding: 12px 16px;
+    gap: 10px;
+    font-size: 0.96rem;
+  }
+  .landing .availability {
+    font-size: 0.75rem;
+    margin-top: 13px;
+  }
+  .product-view {
+    border-radius: 13px;
+    padding: 5px;
+  }
+  .product-view img {
+    border-radius: 8px;
+  }
+  #screening {
+    width: 100vw;
+    border-radius: 0;
+  }
+  .screen-head,
+  .screen-foot {
+    padding: 7px 13px;
+    gap: 6px;
+  }
+  #screening h2 {
+    font-size: 0.96rem;
+  }
+  .screen-foot {
+    font-size: 0.8rem;
+  }
+  .screen-foot .lucide {
+    display: none;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #screening {
+    width: 100vw;
+    border-radius: 0;
+  }
+  .screen-head {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    z-index: 2;
+    padding: 0;
+    background: #052521c9;
+    border-radius: 50%;
+  }
+  #screening h2,
+  .screen-foot {
+    display: none;
+  }
+  .screen-rail {
+    height: 98dvh;
+    max-width: 100%;
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .intro .play-film {
+    transform: none;
+    transition: none;
+  }
+}

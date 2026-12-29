@@ -24,7 +24,7 @@ import {
   FileStack,
   Scan,
 } from 'lucide-react'
-import { type Props, Dialog, api, error, go, link, command, Status } from './common'
+import { type Props, Dialog, api, error, go, link, command, Status, RequestError, pilot } from './common'
 import {
   hectares,
   holds,
@@ -36,6 +36,7 @@ import {
   propose,
   surveyName,
   type Point,
+  type Project,
   type Assessment,
   type Plan,
   type Figure,
@@ -202,9 +203,10 @@ export function Workspace({ p, setProject }: Props) {
   const [rings, draw] = useState<Point[][]>([[]]),
     [edits, keep] = useState<Point[][][]>([]),
     [redo, reapply] = useState<Point[][][]>([])
-  const [editing, editingSet] = useState(location.search.includes('draw')),
+  const [editing, editingSet] = useState(!pilot && location.search.includes('draw')),
     [role, choose] = useState('Site boundary')
   const [snap, snapping] = useState(true),
+    [submitting, submit] = useState(false),
     [job, working] = useState(localStorage.getItem('job' + p.id) || ''),
     [progress, status] = useState('Checking inputs')
   const [part, setPart] = useState(false)
@@ -257,23 +259,38 @@ export function Workspace({ p, setProject }: Props) {
   useEffect(() => {
     if (!job) return
     let active = true,
-      handle: number
+      handle: number,
+      failures = 0
     const poll = async () => {
       try {
-        const j = await api('/jobs/' + job)
+        const j = await api('/jobs/' + job + '?project=' + p.id)
         if (!active) return
+        if (j.project !== p.id || j.id !== job)
+          throw Error('This draft request does not belong to the open project.')
         status(j.status)
-        if (j.status === 'Failed') throw Error(j.message)
+        if (j.status === 'Failed')
+          throw Error(j.message || 'The draft run failed. Review the inputs and try again.')
         if (j.status === 'Ready') {
-          const updated = await api('/p/' + p.id)
+          const updated = await api<Project>('/p/' + p.id)
+          if (!active) return
+          if (updated.id !== p.id || !updated.runs.some((r) => r.id === job))
+            throw new RequestError('Draft record unavailable.', true)
           localStorage.removeItem('job' + p.id)
           working('')
           setProject(updated)
           go(link(p, 'runs/' + job))
           return
         }
+        failures = 0
         handle = window.setTimeout(poll, 450)
       } catch (e) {
+        if (!active) return
+        if (e instanceof RequestError && e.transient) {
+          failures++
+          status('Reconnecting to draft run…')
+          handle = window.setTimeout(poll, Math.min(15000, 800 * 2 ** Math.min(5, failures - 1)))
+          return
+        }
         working('')
         localStorage.removeItem('job' + p.id)
         error(e)
@@ -284,20 +301,32 @@ export function Workspace({ p, setProject }: Props) {
       active = false
       clearTimeout(handle)
     }
-  }, [job])
+  }, [job, p.id])
   async function generate() {
+    if (job || submitting) return
     if (a?.held.length && !part) {
       open('partial')
       return
     }
+    const id = crypto.randomUUID()
+    submit(true)
+    status('Checking inputs')
     try {
-      const id = crypto.randomUUID()
       const j = await command(p, 'generate', { id, plan, allowPartial: part, reviewId: review?.id })
-      localStorage.setItem('job' + p.id, j.id)
-      working(j.id)
+      if (j.id !== id || j.project !== p.id)
+        throw Error('Draft reference unavailable. Check Drafts before trying again.')
+      localStorage.setItem('job' + p.id, id)
+      working(id)
       open('')
     } catch (e) {
-      error(e)
+      if (e instanceof RequestError && e.transient) {
+        // The controller may have accepted the request. Recover this exact run before retrying.
+        localStorage.setItem('job' + p.id, id)
+        working(id)
+        open('')
+      } else error(e)
+    } finally {
+      submit(false)
     }
   }
   function revision(rev: string) {
@@ -389,8 +418,13 @@ export function Workspace({ p, setProject }: Props) {
   }
   const count = a?.eligible.length || 0
   const button = (
-    <button className="primary wide generate" disabled={!count || !!job || p.studio} onClick={generate}>
-      {job ? (
+    <button
+      className="primary wide generate"
+      disabled={!count || !!job || submitting || p.studio}
+      aria-live="polite"
+      onClick={generate}
+    >
+      {job || submitting ? (
         <>
           <LoaderCircle className="spin" />
           {progress}
@@ -523,7 +557,7 @@ export function Workspace({ p, setProject }: Props) {
               onClick={() => go(link(p, review ? 'sources?review=' + review.id : 'sources?upload'))}
             >
               <Plus />
-              Add source
+              {pilot ? 'Training survey' : 'Add source'}
             </button>
           </div>
         </aside>
@@ -534,7 +568,7 @@ export function Workspace({ p, setProject }: Props) {
         a={a}
         edit={editing ? rings : undefined}
         add={add}
-        draw={displayDraw}
+        draw={pilot ? undefined : displayDraw}
         opacity={opacity}
         camera={camera}
         move={viewport}
@@ -818,7 +852,7 @@ export function Workspace({ p, setProject }: Props) {
             understand the omissions
           </label>
           <div className="actions">
-            <button className="primary" disabled={!part} onClick={generate}>
+            <button className="primary" disabled={!part || submitting} onClick={generate}>
               Generate {count} ready drafts
             </button>
           </div>

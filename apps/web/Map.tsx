@@ -41,6 +41,8 @@ type Props = {
   inspect?: () => void
   compact?: boolean
   overlay?: boolean
+  extent?: Shape[]
+  swipe?: 'prior' | 'current'
 }
 
 export function MapCanvas({
@@ -58,6 +60,8 @@ export function MapCanvas({
   move,
   compact = false,
   overlay = false,
+  extent,
+  swipe,
 }: Props) {
   const svg = useRef<SVGSVGElement>(null),
     uid = useId().replaceAll(':', '')
@@ -70,7 +74,11 @@ export function MapCanvas({
   const drag = useRef<{ x: number; y: number; c: Camera; distance: number } | null>(null)
   const l = visible(p, plan, a)
   const base = l.site?.[0]?.geometry || p.layers.parcels?.[0]?.geometry
-  const [west, south, east, north] = base ? bounds([base]) : [389970, 6459970, 390330, 6460190]
+  const [west, south, east, north] = extent?.length
+    ? bounds(extent)
+    : base
+      ? bounds([base])
+      : [389970, 6459970, 390330, 6460190]
   const cx = (west + east) / 2,
     cy = (north + south) / 2
   const fitScale = Math.min(
@@ -183,7 +191,7 @@ export function MapCanvas({
         onPointerUp={(e) => {
           const d = drag.current
           drag.current = null
-          if (!d || d.distance > 3) return
+          if (!d || d.distance > 3 || swipe) return
           const pt = ground(e.clientX, e.clientY)
           if (edit) add?.(pt)
           else if (measure) setMeasure([...measure, pt])
@@ -360,88 +368,95 @@ export function MapCanvas({
           </g>
         ))}
       </svg>
-      <div className="mapTop">
-        <div className="toolStrip">
-          {panel && (
-            <button title="Show layers" onClick={panel}>
-              <PanelLeftOpen />
-            </button>
-          )}
-          {draw && (
-            <>
-              <button
-                title="Inspect and pan"
-                className={!measure && !edit ? 'active' : ''}
-                onClick={() => {
-                  show(undefined)
-                  setMeasure(undefined)
-                  if (edit) draw()
-                }}
-              >
-                <MousePointer2 />
+      {!swipe && (
+        <div className="mapTop">
+          <div className="toolStrip">
+            {panel && (
+              <button title="Show layers" onClick={panel}>
+                <PanelLeftOpen />
               </button>
+            )}
+            {draw && (
+              <>
+                <button
+                  title="Inspect and pan"
+                  className={!measure && !edit ? 'active' : ''}
+                  onClick={() => {
+                    show(undefined)
+                    setMeasure(undefined)
+                    if (edit) draw()
+                  }}
+                >
+                  <MousePointer2 />
+                </button>
+                <button
+                  title="Draw boundary"
+                  className={edit ? 'active' : ''}
+                  onClick={() => {
+                    setMeasure(undefined)
+                    draw()
+                  }}
+                >
+                  <PenTool />
+                </button>
+              </>
+            )}
+            {!edit && (
               <button
-                title="Draw boundary"
-                className={edit ? 'active' : ''}
-                onClick={() => {
-                  setMeasure(undefined)
-                  draw()
-                }}
+                className={measure ? 'active' : ''}
+                title="Measure distance"
+                onClick={() => setMeasure(measure ? undefined : [])}
               >
-                <PenTool />
+                <Ruler />
               </button>
-            </>
-          )}
-          {!edit && (
+            )}
             <button
-              className={measure ? 'active' : ''}
-              title="Measure distance"
-              onClick={() => setMeasure(measure ? undefined : [])}
+              title="Fit to site"
+              onClick={() => update({ x: cx, y: cy - (compact ? 0 : 10), z: 1 })}
             >
-              <Ruler />
+              <Maximize />
             </button>
-          )}
-          <button title="Fit to site" onClick={() => update({ x: cx, y: cy - 10, z: 1 })}>
-            <Maximize />
-          </button>
-          {inspect && (
-            <button title="Draft request" onClick={inspect}>
-              <SlidersHorizontal />
-            </button>
+            {inspect && (
+              <button title="Draft request" onClick={inspect}>
+                <SlidersHorizontal />
+              </button>
+            )}
+          </div>
+          {measure && (
+            <div className="toolStrip">
+              <strong>{measure.length < 2 ? 'Select two points' : length.toFixed(1) + ' m'}</strong>
+              <button title="Undo point" onClick={() => setMeasure(measure.slice(0, -1))}>
+                <Undo2 />
+              </button>
+              <button title="Finish measurement" onClick={() => setMeasure(undefined)}>
+                <X />
+              </button>
+            </div>
           )}
         </div>
-        {measure && (
+      )}
+      {swipe !== 'prior' && (
+        <div className="zoomer">
+          <div className="north">
+            N
+            <svg width="19" height="22" viewBox="0 0 20 24">
+              <path fill="#153d34" d="M10 0 19 23 10 18 1 23Z" />
+              <path fill="#91ac9f" d="M10 0 19 23 10 18Z" />
+            </svg>
+          </div>
           <div className="toolStrip">
-            <strong>{measure.length < 2 ? 'Select two points' : length.toFixed(1) + ' m'}</strong>
-            <button title="Undo point" onClick={() => setMeasure(measure.slice(0, -1))}>
-              <Undo2 />
+            <button title="Zoom in" onClick={() => zoom(1.4)}>
+              <Plus />
             </button>
-            <button title="Finish measurement" onClick={() => setMeasure(undefined)}>
-              <X />
+            <button title="Zoom out" onClick={() => zoom(1 / 1.4)}>
+              <Minus />
+            </button>
+            <button title="Reset view" onClick={() => update({ x: cx, y: cy - 10, z: 1 })}>
+              <LocateFixed />
             </button>
           </div>
-        )}
-      </div>
-      <div className="zoomer">
-        <div className="north">
-          N
-          <svg width="19" height="22" viewBox="0 0 20 24">
-            <path fill="#153d34" d="M10 0 19 23 10 18 1 23Z" />
-            <path fill="#91ac9f" d="M10 0 19 23 10 18Z" />
-          </svg>
         </div>
-        <div className="toolStrip">
-          <button title="Zoom in" onClick={() => zoom(1.4)}>
-            <Plus />
-          </button>
-          <button title="Zoom out" onClick={() => zoom(1 / 1.4)}>
-            <Minus />
-          </button>
-          <button title="Reset view" onClick={() => update({ x: cx, y: cy - 10, z: 1 })}>
-            <LocateFixed />
-          </button>
-        </div>
-      </div>
+      )}
       {info && (
         <div className="feature">
           <button className="icon" title="Close details" onClick={() => show(undefined)}>

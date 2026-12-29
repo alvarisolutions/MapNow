@@ -434,6 +434,9 @@ details p {
   font-size: 1.66em;
   color: white;
 }
+.intro .brand::before {
+  background-image: url('../../apps/web/public/mark-reversed.svg');
+}
 .intro .eyebrow {
   color: #b6e7cc;
 }

@@ -1,0 +1,25 @@
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=19000
+title=Start a sample project
+[CHAPTER]
+TIMEBASE=1/1000
+START=19000
+END=38000
+title=Generate the first set
+[CHAPTER]
+TIMEBASE=1/1000
+START=38000
+END=78000
+title=Compare designs A and B
+[CHAPTER]
+TIMEBASE=1/1000
+START=78000
+END=98000
+title=Check a report extract
+[CHAPTER]
+TIMEBASE=1/1000
+START=98000
+END=139000
+title=Refer a survey gap
