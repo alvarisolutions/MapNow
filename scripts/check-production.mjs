@@ -9,7 +9,8 @@ import overviewStream from '../apps/site/overview-stream.json' with { type: 'jso
 import wattlebendStream from '../apps/site/wattlebend-stream.json' with { type: 'json' }
 const origin = 'https://mapnow-five.vercel.app'
 const connected = process.argv.includes('--connected')
-const directory = connected ? '.release/connected/public' : '.release/mapnow/public'
+const stage = process.env.MAPNOW_STAGE || (connected ? '.release/connected' : '.release/mapnow')
+const directory = join(stage, 'public')
 const sum = (data) => createHash('sha256').update(data).digest('hex')
 const request = (path, options = {}) =>
   fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(90000), ...options })
@@ -75,6 +76,7 @@ for (const name of files) {
     assert.match(response.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)
     assert.match(local.toString(), /href="\/overview" data-film="overview"/)
     assert.equal(local.toString().includes('action="/api/enquiries"'), connected)
+    assert.equal(local.toString().includes('href="/sign-in"'), connected)
     assert.doesNotMatch(local.toString(), /<a\b[^>]*href="(?:https?:)?\/\//i)
     assert.doesNotMatch(local.toString(), /map-library/)
   }
@@ -156,14 +158,15 @@ assert.equal(movie.status, 206)
 assert.equal((await movie.arrayBuffer()).byteLength, 513)
 if (connected) {
   const shell = sum(await readFile(join(directory, 'pilot.html')))
-  const config = JSON.parse(await readFile('.release/connected/vercel.json', 'utf8'))
-  const csp = config.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value
+  const workspace = config.headers.find((rule) => rule.source.includes('sign-in')) || config.headers[0]
+  const csp = workspace.headers.find((h) => h.key === 'Content-Security-Policy').value
   const endpoint = csp.match(/connect-src 'self' (https:\/\/[a-z0-9]{20}\.supabase\.co)/)?.[1]
   assert.ok(endpoint, 'A protected workspace requires its own approved Auth origin.')
   for (const path of [
     '/sign-in',
     '/projects',
     '/projects/new',
+    '/p/verification',
     '/settings',
     '/training',
     '/enquiries',
@@ -193,6 +196,10 @@ if (connected) {
 }
 for (const path of [
   '/api/projects',
+  '/dist-function/api/workspace.mjs',
+  '/dist-function/fonts/R.ttf',
+  '/apps/worker/pilot-http.ts',
+  '/docs/research/coterra-mapping/use-cases.json',
   ...(!connected ? ['/projects', '/sign-in'] : []),
   '/test-studio',
   '/MapNow-Sales-Guide.pdf',

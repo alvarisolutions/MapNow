@@ -1,5 +1,16 @@
 # MapNow release verification
 
+## Git production build · 31 December 2026 Perth
+
+The `prod` deployment at `6b9e03d` failed after Vercel removed the two JSON imports in `apps/site/library.tsx`. The previous manual deployment continued serving the public domain. A public-only Vite build would also have omitted the invited workspace. The [release procedure](../launch/README.md#git-releases) now covers the connected Git build and the independent fallback.
+
+- The clean Git export passed 57 automated tests, 14 local mapping scenarios, all 15 desktop browser checks, TypeScript and both Vite builds. The one browser timeout during an interruption cleared on a full rerun. Public-only preview and fallback each contained 77 files. Missing or shared server keys, a mismatched Auth origin and disabled production enquiries all stopped the build.
+- The compiled workspace handler ran both fictional briefs against embedded PostGIS with simulated identities. All seven ZIPs and seven PDFs matched their run manifests. The largest archive was 3,883,876 bytes. The survey hold, correction and design changes were preserved. Local isolation and sign-in checks covered concurrent requests, closed registration, role changes and private alerts.
+- Held release `dpl_BtLANxy31GToChZ2RdzsmFvz9f7p` matched all 166 source file digests and built two Sydney functions. Verified 15 clean routes, page policies, the full non-video assets and the first and last ranges of every MP4 across 98 public files. The workspace returned 403 on the temporary hostname, the enquiry GET returned 405 and nine private paths returned 404.
+- Confirm the live revision through [GitHub](https://github.com/alvarisolutions/MapNow/commits/prod/) and the canonical Vercel alias. The local post-deploy record belongs at `.release/git-production.json` with the matching stage and full-file check. A held deployment alone cannot establish the status of the public URL.
+
+This release changes packaging and verification. It requires no database migration, live identity enrolment, email delivery or client data. The manual rollback and its original verification follow.
+
 ## MapNow overview and brand update · 30 December 2026 Perth
 
 [Homepage](https://mapnow-five.vercel.app/) · [59-second overview](https://mapnow-five.vercel.app/overview) · [Full demo](https://mapnow-five.vercel.app/watch)

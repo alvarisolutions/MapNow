@@ -7,22 +7,38 @@ import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 
+// --vercel writes only to the ignored build directory. It may never use the
+// offline smoke settings or skip key validation through MAPNOW_RUNTIME_PROVISIONED.
+const vercel = process.argv.includes('--vercel')
 const checking = process.argv.includes('--check')
-await mkdir('.release', { recursive: true })
-const dest = checking ? await mkdtemp('.release/smoke-') : '.release/connected'
+if (vercel) {
+  assert.ok(!checking && process.env.VERCEL_ENV === 'production', 'Unknown deployment target')
+  assert.ok(process.env.MAPNOW_ENQUIRIES === 'enabled', 'Production enquiries must be enabled')
+} else await mkdir('.release', { recursive: true })
+const dest = vercel
+  ? 'dist-function'
+  : checking
+    ? await mkdtemp('.release/smoke-')
+    : '.release/connected'
 const source = process.env
-const project = checking ? 'x'.repeat(20) : source.MAPNOW_PROJECT_REF
+const config = JSON.parse(await readFile('vercel.json', 'utf8'))
+const workspace = config.headers.find((rule) => rule.source.includes('sign-in'))
+const policy = workspace.headers.find((h) => h.key === 'Content-Security-Policy').value
+const authProject = policy.match(/connect-src 'self' https:\/\/([a-z0-9]{20})\.supabase\.co;/)?.[1]
+const project = checking ? 'x'.repeat(20) : vercel ? authProject : source.MAPNOW_PROJECT_REF
 const url = checking ? 'https://' + project + '.supabase.co' : source.SUPABASE_URL
 const key = checking ? 'sb_publishable_offlinecheck' : source.SUPABASE_PUBLISHABLE_KEY
 const pilotKey = checking ? 'a'.repeat(64) : source.MAPNOW_PILOT_KEY
 // Production secrets stay in Vercel. A stage may be built with public values
 // once the operator verifies the server-only names in the linked project.
-const configured = !checking && source.MAPNOW_RUNTIME_PROVISIONED === '1'
-assert.match(project || '', /^[a-z0-9]{20}$/)
-assert.equal(url, 'https://' + project + '.supabase.co')
-assert.match(key || '', /^sb_publishable_[a-zA-Z0-9_-]+$/)
-if (!configured || pilotKey) assert.match(pilotKey || '', /^[0-9a-f]{64}$/)
-assert.ok(checking || source.MAPNOW_PILOT === 'enabled')
+const configured = !vercel && !checking && source.MAPNOW_RUNTIME_PROVISIONED === '1'
+assert.ok(/^[a-z0-9]{20}$/.test(project || ''), 'A project-specific Auth policy is required')
+// Never echo a misconfigured key in hosted assertion output.
+assert.ok(url === 'https://' + project + '.supabase.co', 'Unexpected Supabase origin')
+assert.ok(/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key || ''), 'Missing or invalid publishable key')
+if (!configured || pilotKey)
+  assert.ok(/^[0-9a-f]{64}$/.test(pilotKey || ''), 'Missing or invalid workspace key')
+assert.ok(checking || source.MAPNOW_PILOT === 'enabled', 'Production workspace must be enabled')
 const profile = {
   ...source,
   MAPNOW_CONNECTED_STAGE: '1',
@@ -34,8 +50,8 @@ const profile = {
 if (checking) delete profile.MAPNOW_ENQUIRIES
 if (profile.MAPNOW_ENQUIRIES === 'enabled') {
   if (!configured || profile.MAPNOW_ENQUIRY_KEY) {
-    assert.match(profile.MAPNOW_ENQUIRY_KEY || '', /^[0-9a-f]{64}$/)
-    assert.notEqual(profile.MAPNOW_ENQUIRY_KEY, pilotKey)
+    assert.ok(/^[0-9a-f]{64}$/.test(profile.MAPNOW_ENQUIRY_KEY || ''), 'Missing or invalid enquiry key')
+    assert.ok(profile.MAPNOW_ENQUIRY_KEY !== pilotKey, 'Use separate workspace and enquiry keys')
   }
 }
 async function ensurePrivate(directory) {
@@ -47,7 +63,7 @@ async function ensurePrivate(directory) {
     'Choose a fresh stage. Review and move the previous generated stage aside before rebuilding.',
   )
 }
-await ensurePrivate(dest)
+if (!vercel) await ensurePrivate(dest)
 const vite = resolve('node_modules/vite/bin/vite.js')
 const run = (args, env) =>
   execFileSync(process.execPath, [vite, ...args], { env, stdio: 'inherit', windowsHide: true })
@@ -81,7 +97,7 @@ const func = await build({
   metafile: true,
   format: 'esm',
   packages: 'external',
-  define: { 'process.env.MAPNOW_PILOT_FONTS': JSON.stringify('fonts') },
+  define: { 'process.env.MAPNOW_PILOT_FONTS': JSON.stringify(vercel ? 'dist-function/fonts' : 'fonts') },
   logLevel: 'warning',
 })
 if (profile.MAPNOW_ENQUIRIES === 'enabled') await cp('api/enquiries.mjs', dest + '/api/enquiries.mjs')
@@ -114,39 +130,26 @@ await writeFile(
     2,
   ),
 )
-const config = JSON.parse(await readFile('vercel.json', 'utf8'))
-const routes = [
-  '/sign-in',
-  '/projects',
-  '/projects/:path*',
-  '/p/:path*',
-  '/settings',
-  '/reviews',
-  '/enquiries',
-  '/training',
-]
-const csp = config.headers[0].headers.find((h) => h.key === 'Content-Security-Policy')
-csp.value = csp.value
-  .replace("connect-src 'self'", "connect-src 'self' " + url)
-  .replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")
-  .replace("img-src 'self' data:", "img-src 'self' data: blob:; worker-src 'self' blob:")
-Object.assign(config, {
-  framework: null,
-  buildCommand: null,
-  installCommand: 'npm install --omit=dev',
-  outputDirectory: 'public',
-  functions: {
-    'api/workspace.mjs': {
-      includeFiles:
-        '{packages/training/wattlebend/*,test-kit/fixtures/MN00/*,docs/training/inputs/*,fonts/*}',
-      maxDuration: 90,
+// A manual stage has its own project root. The Git stage keeps the exact
+// configuration Vercel uses so the production audit checks the right policy.
+if (!vercel) {
+  const csp = config.headers[0].headers.find((h) => h.key === 'Content-Security-Policy')
+  csp.value = policy.replace(/https:\/\/[a-z0-9]{20}\.supabase\.co/, url)
+  config.headers = config.headers.filter((rule) => rule !== workspace)
+  Object.assign(config, {
+    framework: null,
+    buildCommand: null,
+    installCommand: 'npm install --omit=dev',
+    outputDirectory: 'public',
+    functions: {
+      'api/workspace.mjs': {
+        includeFiles:
+          '{packages/training/wattlebend/*,test-kit/fixtures/MN00/*,docs/training/inputs/*,fonts/*}',
+        maxDuration: 90,
+      },
     },
-  },
-  rewrites: [
-    ...(config.rewrites || []),
-    ...routes.map((source) => ({ source, destination: '/pilot.html' })),
-  ],
-})
+  })
+}
 await writeFile(dest + '/vercel.json', JSON.stringify(config, null, 2))
 await writeFile(dest + '/.vercelignore', checking ? '**/*\n' : '.env*\n.gitignore\n')
 for (const file of await inspectPublic(dest + '/public', true)) {

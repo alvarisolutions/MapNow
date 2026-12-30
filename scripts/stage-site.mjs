@@ -29,6 +29,9 @@ Object.assign(config, {
   outputDirectory: 'public',
 })
 delete config.regions
+delete config.functions
+config.rewrites = config.rewrites.filter((rule) => rule.destination !== '/pilot.html')
+config.headers = config.headers.filter((rule) => !rule.source.includes('sign-in'))
 await mkdir(stage, { recursive: true })
 for (const name of await readdir(stage)) {
   assert.ok(

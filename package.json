@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.1.0",
   "engines": {
-    "node": ">=22.18"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "tsx apps/worker/server.ts",
@@ -28,6 +28,7 @@
     "stage:site": "npm run build:site && node scripts/stage-site.mjs",
     "format": "prettier --write apps packages tests",
     "site": "vite --config apps/site/vite.config.ts",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "build:site": "vite build --config apps/site/vite.config.ts",
     "site:examples": "node --import tsx scripts/example-assets.mjs"
   },
