@@ -6,7 +6,8 @@ import { join, basename, dirname, resolve } from 'node:path'
 import { unzipSync } from 'fflate'
 import { z } from 'zod'
 import { bundleName, type Project, type Run } from '../../packages/contracts'
-import catalogue from '../../test-kit/fixtures/catalogue.json'
+import { isExample } from '../../packages/contracts/standards'
+import { catalogue, wattlebend, extractPath } from '../../packages/training/catalogue'
 import { check, create, hash, inspect, inspectPackage, pathFor, now, read, save } from './data'
 import { assess, generate, planSchema, returnedReview } from './service'
 import { requestWorkspace } from './db'
@@ -25,7 +26,6 @@ export class PilotProblem extends Error {
 }
 const uid = z.string().uuid()
 const catalogueItem = catalogue.cases.find((c) => c.id === 'MN00')!
-const baseFile = 'test-kit/fixtures/MN00/extract.txt'
 const surveyFile = 'docs/training/inputs/MN00_S2.gpkg'
 const safeName = z
   .string()
@@ -35,7 +35,7 @@ const safeName = z
   .regex(/^[\p{L}\p{N} ._&()'-]+$/u)
 const projectInput = z
   .object({
-    caseId: z.literal('MN00'),
+    caseId: z.enum(['MN00', 'WB07']),
     name: safeName.optional(),
     lead: safeName.max(50).optional(),
     code: z
@@ -70,7 +70,7 @@ function trustedRecord(raw: string, pid?: string): Project {
   const p = JSON.parse(raw)
   uid.parse(p.id)
   check(
-    p.caseId === 'MN00' && p.srid === 7850 && !p.studio && (!pid || p.id === pid),
+    ['MN00', 'WB07'].includes(p.caseId) && p.srid === 7850 && !p.studio && (!pid || p.id === pid),
     'Training record unavailable.',
   )
   return p
@@ -140,19 +140,21 @@ async function getFile(
 function checkPlan(x: any) {
   const plan = planSchema.parse(x)
   check(
-    !plan.site &&
+    (!plan.standard || isExample(plan.standard)) &&
+      !plan.site &&
       !plan.disturbance &&
       !plan.concept &&
       !plan.parcelIds &&
       plan.provider === 'available' &&
       ['A', 'B', 'C'].includes(plan.revision) &&
       plan.source === 'works_' + plan.revision.toLowerCase(),
-    'Use the supplied Redwood Road boundaries for this exercise.',
+    'Use the supplied fictional boundaries for this exercise.',
   )
   return plan
 }
 
 async function addSurvey(p: Project) {
+  check(p.caseId === 'MN00', 'Corrected survey S2 is for Redwood Road only.')
   check(
     !p.sources.some((s) => s.info.correctedSurvey === 'S2'),
     'Training survey S2 is already available.',
@@ -184,11 +186,18 @@ export async function pilotRequest(
     return {
       json: {
         engine: 'Supabase PostgreSQL',
-        cases: [catalogueItem],
+        cases: [catalogueItem, wattlebend],
         projects,
         ...(canRead ? { inbox: true, pending: directory.pending } : {}),
       },
     }
+  }
+  if (route === '/enquiries/pending' && method === 'GET') {
+    const status = z.object({
+      pending: z.number().int().nonnegative(),
+      latest: z.number().int().nonnegative(),
+    })
+    return { json: status.parse(await db('pending', {})) }
   }
   if (route === '/enquiries' && method === 'GET') {
     const offset = z.coerce
@@ -230,7 +239,7 @@ export async function pilotRequest(
       return { json: { id: r.id, status: 'Ready', project: id } }
     }
     if (!cmd) return { json: p }
-    if (cmd === 'text') return { json: { text: readFileSync(baseFile, 'utf8') } }
+    if (cmd === 'text') return { json: { text: readFileSync(extractPath(p.caseId), 'utf8') } }
     if (cmd === 'file' && link?.[3] && link[4])
       return { file: await getFile(p, link[3], link[4], query.has('download'), db) }
   }
@@ -245,10 +254,14 @@ export async function pilotRequest(
       },
       async () => {
         if (creating) {
-          const { name, lead, code } = projectInput.parse(x)
+          const { caseId, name, lead, code } = projectInput.parse(x)
           const sample = create(
-            'MN00',
-            { name: name || 'Redwood Road', lead: lead || 'Pilot consultant', code },
+            caseId,
+            {
+              name: name || (caseId === 'WB07' ? 'Wattlebend' : 'Redwood Road'),
+              lead: lead || 'Pilot consultant',
+              code,
+            },
             false,
             id,
           )

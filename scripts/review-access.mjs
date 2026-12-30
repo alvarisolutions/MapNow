@@ -48,7 +48,11 @@ try {
   const checkLabelColours = async (name) => {
     const ratios = await page.evaluate((privacy) => {
       const selectors = privacy
-        ? ['#privacy p', '#privacy p a']
+        ? [
+            '#privacy-title',
+            '#privacy p',
+            ...(document.querySelector('#privacy a') ? ['#privacy a'] : []),
+          ]
         : [
             '.intro > .kicker',
             'h1',
@@ -112,7 +116,15 @@ try {
       root.style.backgroundImage = bg.replace(/url\([^)]+\)/, 'linear-gradient(white, white)')
       const intro = root.querySelector('.intro')
       const result = []
-      for (const selector of ['.kicker', 'h1', 'h1 em', '.lead', '.availability']) {
+      for (const selector of [
+        '.kicker',
+        'h1',
+        'h1 span',
+        'h1 em',
+        '.lead',
+        '.inspect',
+        '.availability',
+      ]) {
         const target = intro.querySelector(selector)
         const ink = getComputedStyle(target)
           .color.match(/[\d.]+/g)
@@ -211,10 +223,7 @@ try {
   const plain = await browser.newPage({ javaScriptEnabled: false })
   await plain.goto(origin)
   assert.ok(await plain.locator('#enquiry-fallback a').isVisible())
-  assert.equal(
-    await plain.locator('#enquiry-fallback a').getAttribute('href'),
-    'https://catalise.com.au/contact',
-  )
+  assert.equal(await plain.locator('#enquiry-fallback a').getAttribute('href'), '/watch')
   assert.ok(await plain.locator('#enquiry').isHidden())
   await plain.close()
   await page.goto(origin)
@@ -229,17 +238,31 @@ try {
   check(await active('.skip'), 'Skip link must be first')
   await hit('Enter')
   check(page.url().endsWith('#main'), 'Skip destination')
-  await page.locator('[data-film]').focus()
-  await hit('Enter')
-  await page.locator('#screening[open] video').waitFor()
-  await scan('screening')
-  await hit('Escape')
-  check(await active('[data-film]'), 'Closing the film returns focus')
+  for (const name of ['overview', 'redwood']) {
+    const trigger = '[data-film="' + name + '"]'
+    await page.locator(trigger).focus()
+    await hit('Enter')
+    await page.locator('#screening[open] video').waitFor()
+    await scan('screening-' + name)
+    await hit('Escape')
+    await page.locator('#screening video').waitFor({ state: 'detached' })
+    check(await active(trigger), 'Closing the film returns focus to ' + name)
+  }
+  await page.goto(origin + '/overview')
+  await scan('overview')
+  await page.locator('#transcript summary').click()
+  await page.setViewportSize({ width: 320, height: 800 })
+  await scan('overview-transcript')
+  await page.setViewportSize({ width: 1440, height: 960 })
   await page.goto(origin + '/watch')
   await scan('watch')
   await page.locator('#transcript summary').click()
   await page.setViewportSize({ width: 360, height: 800 })
   await scan('watch-transcript')
+  await page.goto(origin + '/wattlebend#hold')
+  await scan('wattlebend')
+  await page.locator('#transcript summary').click()
+  await scan('wattlebend-transcript')
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.goto(origin + '/practice')
   await scan('practice')

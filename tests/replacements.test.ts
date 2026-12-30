@@ -8,6 +8,15 @@ import { init, close } from '../apps/worker/db'
 import { create, hash, inspect, inspectPackage, pathFor, read, report, save } from '../apps/worker/data'
 import { assess, generate, intact, refer, returnedReview, useSource } from '../apps/worker/service'
 
+import wb from '../packages/training/wattlebend/checks.json'
+import {
+  applyStandard,
+  examples,
+  isExample,
+  standardSchema,
+  figureNumber,
+} from '../packages/contracts/standards'
+
 before(init)
 after(close)
 const files = 'docs/consultant-trial/Consultant/Inputs/'
@@ -165,4 +174,80 @@ test('a returned review binds the corrected survey to a new run and preserves pr
   assert.equal(prior.areas.overlapM2, null)
   assert.equal(prior.areas.gapM2, 1900)
   assert.ok(intact(saved, prior))
+})
+
+test('registered control drawing requires the matching project, grid controls and unchanged file', async () => {
+  const filename = 'WB07_works_D.dxf'
+  const source = 'packages/training/wattlebend/' + filename
+  const wrongSite = create('MN00', {}, true)
+  const wrong = await upload(wrongSite, source)
+  assert.equal(wrong.info.reason, 'HOLD_REGISTRATION')
+  await assert.rejects(useSource(wrongSite, wrong.id, false))
+  let p = create('WB07', {}, true)
+  assert.equal((await inspect(source, 'works_D.dxf')).reason, 'HOLD_REVISION')
+  const altered = pathFor(p.id) + '/' + randomUUID()
+  const original = readFileSync(source, 'ascii')
+  const changed = original.replace('401691.735', '401692.735')
+  assert.notEqual(original, changed)
+  writeFileSync(altered, changed)
+  const rejected = await inspect(altered, filename)
+  assert.equal(rejected.reason, 'HOLD_REGISTRATION')
+  assert.equal(rejected.registeredDrawing, undefined)
+  const d = await upload(p, source)
+  assert.equal(p.plan.revision, 'A')
+  assert.equal(d.info.controls.length, 3)
+  assert.equal(d.info.exclusions, 2)
+  assert.equal(d.info.units, 'metres')
+  p = await useSource(p, d.id, false)
+  const result = await assess(p, p.plan)
+  assert.equal(p.plan.revision, 'D')
+  assert.ok(Math.abs(result.areas.worksM2! - wb.drawing.works) < 0.001)
+  assert.ok(Math.abs(result.areas.overlapM2! - wb.drawing.overlap) < 0.001)
+  assert.equal((await upload(p, source)).info.reason, 'HOLD_REVISION')
+  writeFileSync(pathFor(p.id) + '/' + d.id, changed)
+  await assert.rejects(assess(p, p.plan))
+})
+
+test('consultancy standards preserve titles and verify the selected data and survey', async () => {
+  const p = create('WB07', {}, true)
+  const standard = examples[0]
+  const rekeyed = Object.fromEntries(Object.entries(standard).reverse())
+  assert.ok(isExample(rekeyed as typeof standard))
+  assert.ok(!isExample({ ...standard, company: 'Another practice' }))
+  for (const override of [
+    { mark: 'custom' },
+    { header: '#ffffff' },
+    { boundary: standard.works },
+    { first: 96 },
+    { unexpected: true },
+    { datasets: ['MN00', 'MN00'] },
+  ])
+    assert.ok(!standardSchema.safeParse({ ...standard, ...override }).success)
+  p.plan.layouts.F03 = { title: 'Surface water' }
+  const plan = { ...p.plan, ...applyStandard(p.plan, standard) }
+  assert.equal(plan.layouts.F03?.title, 'Surface water')
+  assert.equal(plan.waterWorks, true)
+  assert.equal(figureNumber(standard, 'F03'), '2.3')
+  assert.equal((await assess(p, plan)).eligible.length, 5)
+  await assert.rejects(assess(p, { ...plan, standard: { ...standard, datasets: ['MN00'] } }), /dataset/)
+  await assert.rejects(assess(p, { ...plan, standard: { ...standard, surveys: ['S2'] } }), /survey/)
+  p.layers.trees[0].properties.label = 'Changed'
+  await assert.rejects(assess(p, plan), /layer has changed/)
+})
+test('reopening a curved works drawing preserves both park exclusions without a second difference', async () => {
+  const p = create('WB07', {}, true)
+  const plan = { ...p.plan, revision: 'B', source: 'works_b' }
+  const initial = await generate(p, { ...plan, figures: ['F02', 'F05'] })
+  const again = await assess(p, plan)
+  assert.equal(initial.shapes.works?.coordinates.length, 3)
+  assert.equal(again.changes.addedM2, 0)
+  assert.equal(again.changes.removedM2, 0)
+  assert.equal(again.changes.overlapM2, 0)
+  assert.equal(again.shapes.added, null)
+  assert.deepEqual(again.changes.reused, ['F02', 'F05'])
+  const next = await assess(p, { ...plan, source: 'works_c', revision: 'C' })
+  assert.ok(Math.abs(next.areas.gapM2! - wb.plans.C.outside) < 0.001)
+  assert.equal(next.holds.F05, 'HOLD_SURVEY_GAP')
+  assert.equal(next.areas.overlapM2, null)
+  assert.ok(Math.abs(next.changes.addedM2! - (wb.plans.C.works - wb.plans.B.works)) < 0.001)
 })

@@ -13,18 +13,28 @@ export default async function launch() {
     'apps/worker/spatial.sql',
     'packages/brand/print',
     'test-kit/fixtures',
+    'packages/training/wattlebend',
     'output/pdf/MapNow-Training-Guide.pdf',
     ...['walkthrough.mp4', 'walkthrough.vtt', 'walkthrough.webp', 'transcript.txt'].map(
       (name) => 'apps/site/public/' + name,
     ),
   ]
   for (const asset of resources) await cp(asset, join(snapshot, asset), { recursive: true })
-  const child = spawn(process.execPath, ['--import', 'tsx', resolve('apps/worker/server.ts'), '--production'], {
-    cwd: snapshot,
-    env: { ...process.env, PORT: '5198', MAPNOW_HOME: join(snapshot, 'workspace'), MAPNOW_DATABASE_URL: '' },
-    stdio: 'inherit',
-    windowsHide: true,
-  })
+  const child = spawn(
+    process.execPath,
+    ['--import', 'tsx', resolve('apps/worker/server.ts'), '--production'],
+    {
+      cwd: snapshot,
+      env: {
+        ...process.env,
+        PORT: '5198',
+        MAPNOW_HOME: join(snapshot, 'workspace'),
+        MAPNOW_DATABASE_URL: '',
+      },
+      stdio: 'inherit',
+      windowsHide: true,
+    },
+  )
   const deadline = Date.now() + testTime(120000)
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw Error('Isolated browser server failed')

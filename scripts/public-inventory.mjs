@@ -5,12 +5,27 @@ import { relative, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import stream from '../apps/site/stream.json' with { type: 'json' }
 
+import overview from '../apps/site/overview-stream.json' with { type: 'json' }
+import wattlebend from '../apps/site/wattlebend-stream.json' with { type: 'json' }
+assert.match(overview.name, /^In-Minutes-[a-f0-9]{10}\.mp4$/)
+assert.match(wattlebend.name, /^Wattlebend-[a-f0-9]{10}\.mp4$/)
 assert.match(stream.name, /^Redwood-Road-[a-f0-9]{10}\.mp4$/)
 
 const films = ['overview', 'site', 'water', 'survey', 'clearing', 'report', 'review']
 const allowed = [
   'index.html',
+  'overview.html',
+  'story/MapNow-In-Minutes.mp4',
+  'story/MapNow-In-Minutes.vtt',
+  'story/MapNow-In-Minutes.txt',
+  'story/' + overview.name,
   'watch.html',
+  'wattlebend.html',
+  'story/MapNow-Wattlebend.mp4',
+  'story/MapNow-Wattlebend.vtt',
+  'story/MapNow-Wattlebend.txt',
+  'story/wattlebend.webp',
+  'story/' + wattlebend.name,
   'practice.html',
   'story/MapNow-Redwood-Road.mp4',
   'story/' + stream.name,
@@ -47,12 +62,14 @@ const allowed = [
   'walkthrough.webp',
   'walkthrough.vtt',
   'example/Redwood-Road-B.pdf',
+  'example/Wattlebend-B.pdf',
+  'example/Wattlebend-B.webp',
   ...[1, 2, 3, 4, 5].map((i) => 'example/F0' + i + '.webp'),
 ]
 
-// Vite emits the shared map viewer’s three fictional context plates even
-// when the connected training service only accepts an MN00 exercise.
-const pilotPlates = ['redwood', 'coast', 'reserve']
+// The viewer has four allowlisted fictional plates. The training service
+// admits only MN00 and WB07 and validates the approved design sources.
+const pilotPlates = ['redwood', 'coast', 'reserve', 'wattlebend']
 const pilotFonts = [
   'latin',
   'latin-ext',

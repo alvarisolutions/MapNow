@@ -1,5 +1,6 @@
+import { installCosts } from './costs'
 import { all, find } from './navigation'
-import { installFilm } from './playback'
+import { heroFilms, installFilm } from './playback'
 
 // Older PDF, training and meeting links remain valid without putting the
 // interactive exercise on the commercial landing page.
@@ -9,44 +10,68 @@ function routeExample() {
   }
 }
 routeExample()
+installCosts(find('#calculator'))
 window.addEventListener('hashchange', routeExample)
 
-const opener = find<HTMLAnchorElement>('[data-film]')
 const cinema = find<HTMLDialogElement>('#screening')
 if (typeof cinema.showModal === 'function') {
-  opener.setAttribute('aria-haspopup', 'dialog')
-  opener.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return
-    event.preventDefault()
-    if (cinema.open) return
-    find<HTMLAnchorElement>('[data-chapters]').href = '/watch'
+  const full = find<HTMLAnchorElement>('[data-film="redwood"]')
+  const next = find<HTMLAnchorElement>('#screening [data-full]')
+  let release: (() => void) | undefined
+  let returnFocus: HTMLAnchorElement | undefined
+
+  function show(opener: HTMLAnchorElement) {
+    release?.()
+    const quick = opener.dataset.film === 'overview'
+    const { route: path, base, title, stream } = quick ? heroFilms.overview : heroFilms.redwood
+    find('#screening-title').textContent = title
+    find<HTMLAnchorElement>('[data-chapters]').href = path
+    find<HTMLAnchorElement>('#screening .play-error [download]').href = base + '.mp4'
+    find<HTMLAnchorElement>('#screening .play-error a:last-child').href = path + '#transcript'
+    next.hidden = !quick
+    find('#screening [data-sheets]').hidden = quick
     const video = document.createElement('video')
-    video.setAttribute('aria-label', 'MapNow product film with English captions')
+    video.setAttribute('aria-label', title + ' with English captions')
     video.playsInline = true
     video.preload = 'none'
     video.controls = true
-    video.src = '/story/MapNow-Redwood-Road.mp4'
+    video.src = base + '.mp4'
     const captions = document.createElement('track')
     captions.kind = 'captions'
     captions.label = 'English (also visible in the film)'
     captions.srclang = 'en'
-    captions.src = '/story/MapNow-Redwood-Road.vtt'
+    captions.src = base + '.vtt'
     video.append(captions)
     find('.screen-rail').append(video)
-    cinema.showModal()
-    const film = installFilm(cinema, video)
+    if (!cinema.open) {
+      returnFocus = opener
+      cinema.showModal()
+    } else {
+      video.focus({ preventScroll: true })
+    }
+    const film = installFilm(cinema, video, stream)
+    release = () => {
+      film.stop()
+      video.removeAttribute('src')
+      video.load()
+      video.remove()
+    }
     film.play(0)
-    cinema.addEventListener(
-      'close',
-      () => {
-        film.stop()
-        video.removeAttribute('src')
-        video.load()
-        video.remove()
-        opener.focus({ preventScroll: true })
-      },
-      { once: true },
-    )
+  }
+
+  for (const link of [...all<HTMLAnchorElement>('[data-film]'), next]) {
+    if (link !== next) link.setAttribute('aria-haspopup', 'dialog')
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return
+      event.preventDefault()
+      show(link === next ? full : link)
+    })
+  }
+  cinema.addEventListener('close', () => {
+    if (cinema.open) return
+    release?.()
+    release = undefined
+    returnFocus?.focus({ preventScroll: true })
   })
   cinema.addEventListener('click', (e) => {
     if (e.target !== cinema) return
@@ -110,8 +135,7 @@ form?.addEventListener('submit', async (e) => {
     form.classList.add('done')
     const title = document.createElement('h3')
     title.textContent = 'Demo requested'
-    status.textContent =
-      'Thanks. Catalise has received your request and will contact you by email to arrange the session.'
+    status.textContent = 'Thanks. We’ve received your MapNow demo request. No automatic email is sent.'
     const link = document.createElement('a')
     link.href = '/watch'
     link.className = 'btn'
@@ -126,7 +150,7 @@ form?.addEventListener('submit', async (e) => {
     status.focus()
   }
 })
-// Show the form only once its JSON handler is installed. A blocked script leaves a direct contact.
+// Show the form only once its JSON handler is installed. The recorded demo works without it.
 if (form) {
   form.hidden = false
   find('#enquiry-fallback').hidden = true

@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import stream from '../apps/site/stream.json' with { type: 'json' }
+import overviewStream from '../apps/site/overview-stream.json' with { type: 'json' }
+import wattlebendStream from '../apps/site/wattlebend-stream.json' with { type: 'json' }
 const origin = 'https://mapnow-five.vercel.app'
 const connected = process.argv.includes('--connected')
 const directory = connected ? '.release/connected/public' : '.release/mapnow/public'
@@ -71,7 +73,9 @@ for (const name of files) {
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
     assert.equal(response.headers.get('x-frame-options'), 'DENY')
     assert.match(response.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)
-    assert.match(local.toString(), /catalise\.com\.au\/contact/)
+    assert.match(local.toString(), /href="\/overview" data-film="overview"/)
+    assert.equal(local.toString().includes('action="/api/enquiries"'), connected)
+    assert.doesNotMatch(local.toString(), /<a\b[^>]*href="(?:https?:)?\/\//i)
     assert.doesNotMatch(local.toString(), /map-library/)
   }
   if (name === 'sitemap.xml' || name === 'robots.txt')
@@ -80,21 +84,30 @@ for (const name of files) {
     assert.match(local.toString(), /href="\/watch" data-film/)
     assert.doesNotMatch(local.toString(), /<video|data-rev=|data-play=/)
   }
-  if (['watch.html', 'practice.html'].includes(name)) {
+  if (['overview.html', 'watch.html', 'wattlebend.html', 'practice.html'].includes(name)) {
     const clean = await request('/' + name.slice(0, -5))
     assert.equal(clean.status, 200)
     assert.equal(sum(Buffer.from(await clean.arrayBuffer())), sum(local))
     for (const res of [clean, response]) {
       const policy = res.headers.get('content-security-policy') || ''
       assert.match(policy, /media-src 'self'/)
-      if (name === 'watch.html') {
+      if (name !== 'practice.html') {
         assert.match(policy, /media-src 'self' blob:;/)
         assert.match(policy, /connect-src 'self';/)
       } else assert.match(policy, /connect-src 'none'/)
       assert.doesNotMatch(policy, /unsafe-inline|\.supabase\.co/)
     }
   }
-  if (name === 'story/MapNow-Redwood-Road.mp4' || name === 'story/' + stream.name) {
+  if (
+    [
+      'story/MapNow-In-Minutes.mp4',
+      'story/' + overviewStream.name,
+      'story/MapNow-Redwood-Road.mp4',
+      'story/MapNow-Wattlebend.mp4',
+      'story/' + stream.name,
+      'story/' + wattlebendStream.name,
+    ].includes(name)
+  ) {
     assert.match(response.headers.get('content-type') || '', /video\/mp4/)
     for (const at of [0, Math.floor(local.length / 2), local.length - 1024]) {
       const range = await request('/' + name, { headers: { Range: 'bytes=' + at + '-' + (at + 1023) } })
@@ -168,7 +181,7 @@ if (connected) {
     assert.ok(policy.includes("worker-src 'self' blob:"), 'Map worker not permitted on ' + path)
     assert.ok(policy.includes("script-src 'self'"), 'Unexpected script policy on ' + path)
   }
-  for (const route of ['/projects', '/enquiries', '/session']) {
+  for (const route of ['/projects', '/enquiries', '/enquiries/pending', '/session']) {
     const response = await request('/api/workspace?route=' + encodeURIComponent(route))
     assert.equal(response.status, 401, route)
     assert.match(response.headers.get('cache-control') || '', /no-store/)
@@ -183,6 +196,17 @@ for (const path of [
   ...(!connected ? ['/projects', '/sign-in'] : []),
   '/test-studio',
   '/MapNow-Sales-Guide.pdf',
+  '/MapNow-Overview-Release.zip',
+  '/docs/sales/films/backup-overview.py',
+  '/story/MapNow-In-Minutes-mix.wav',
+  '/MapNow-Wattlebend-Release.zip',
+  '/MapNow-Wattlebend-B.zip',
+  '/MapNow-Wattlebend-B-A4.pdf',
+  '/docs/consultant-trial/fictional-rehearsal.md',
+  '/MapNow-Public-Water-Check.pdf',
+  '/docs/sales/films/wattlebend_movie.py',
+  '/packages/training/wattlebend/WB07.gpkg',
+  '/packages/training/wattlebend/WB07_works_D.dxf',
   '/MapNow-Demo.pptx',
   '/docs/sales/films/series.json',
   '/docs/sales/films/story.json',
@@ -196,6 +220,11 @@ for (const path of [
   '/MapNow-Redwood-Release.zip',
   '/MapNow-Redwood-Road-B.zip',
   '/MapNow-Redwood-Road-B-A4.zip',
+  '/MapNow-Redwood-Road-A-A4.zip',
+  '/MapNow-Redwood-Comparison.pdf',
+  '/MapNow-Wattlebend-Comparison.pdf',
+  '/docs/sales/films/wattlebend_handout.py',
+  '/docs/sales/films/backup-wattlebend.py',
   '/MapNow-Redwood-Road-B-A4.pdf',
   '/MapNow-Print-Review.pdf',
   '/MapNow-Redwood-Exercise.zip',

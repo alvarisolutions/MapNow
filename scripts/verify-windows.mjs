@@ -34,6 +34,9 @@ for (const file of [
   'app/Third-party notices.txt',
   'app/LICENSE',
   'Corrected survey exercise/MN00_S2.gpkg',
+  'Wattlebend exercise/Read me.txt',
+  'Wattlebend exercise/WB07_works_D.dxf',
+  'Wattlebend exercise/Wattlebend-B.pdf',
 ])
   await access(join(unpacked, 'MapNow', file))
 const origin = 'http://127.0.0.1:5391'
@@ -147,7 +150,7 @@ try {
   assert.equal(manifest.projectId, p.id)
   assert.equal(manifest.runId, id)
   assert.equal(manifest.overlapM2, 10500)
-  assert.equal(manifest.profile, 'vector-draft-v2')
+  assert.equal(manifest.profile, 'vector-draft-v3')
   assert.equal(manifest.print.dpi, 300)
   assert.equal(manifest.print.geometry, 'PDF vector')
   assert.equal(manifest.illustration.usedForAnalysis, false)
@@ -171,6 +174,58 @@ try {
     'Passed with packaged Node 24, isolated PostGIS, matched file hashes, 10,500 m2 and five A3 pages.',
   )
 
+  // A second drawing verifies the desktop-only source and a multi-parcel
+  // export outside the development tree. The expected geometry is pinned.
+  const fixture = JSON.parse(await readFile('packages/training/wattlebend/checks.json', 'utf8'))
+  const wattle = await call('/projects', { caseId: 'WB07', name: 'Wattlebend' })
+  const route = '/p/' + wattle.id
+  assert.equal(wattle.layers.lots.length, 118)
+  assert.equal(wattle.layers.parcels.length, 4)
+  const drawing = await fromLocal(origin + '/api' + route + '/trainingDrawing')
+  assert.equal(drawing.status, 200)
+  assert.equal(hash(new Uint8Array(await drawing.arrayBuffer())), fixture.drawing.sha256)
+  assert.equal(
+    hash(await readFile(join(unpacked, 'MapNow', 'Wattlebend exercise', fixture.drawing.file))),
+    fixture.drawing.sha256,
+  )
+  const parkId = randomUUID()
+  // Merely changing the revision label must not reissue drawing A as B.
+  const stale = await fromLocal(origin + '/api' + route + '/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-MapNow': 'local' },
+    body: JSON.stringify({
+      version: wattle.version,
+      plan: { ...wattle.plan, revision: 'B', waterWorks: true },
+      id: randomUUID(),
+      allowPartial: false,
+    }),
+  })
+  assert.equal(stale.status, 400)
+  const park = await call(route + '/generate', {
+    version: wattle.version,
+    plan: { ...wattle.plan, revision: 'B', source: 'works_b', waterWorks: true },
+    id: parkId,
+    allowPartial: false,
+  })
+  assert.equal(park.id, parkId)
+  while (Date.now() < limits) {
+    await delay(850)
+    const entry = await call('/jobs/' + parkId)
+    assert.notEqual(entry.status, 'Failed', entry.message)
+    if (entry.status === 'Ready') break
+  }
+  const parkRun = (await call(route)).runs.find((r) => r.id === parkId)
+  assert.equal(parkRun.ready.length, 5)
+  assert.ok(Math.abs(parkRun.areas.overlapM2 - fixture.plans.B.overlap) < 0.001)
+  const parkUrl = origin + '/api' + route + '/file/' + parkId + '/maps.pdf'
+  const proof = await fromLocal(parkUrl)
+  assert.equal(proof.status, 200)
+  const sheets = new Uint8Array(await proof.arrayBuffer())
+  assert.equal(hash(sheets), parkRun.manifest['maps.pdf'])
+  assert.equal((await PDFDocument.load(sheets)).getPageCount(), 5)
+  console.log(
+    'Wattlebend sources, 118 original lots, registered DXF bytes and five design B maps passed.',
+  )
   // Stop the single writer before taking a snapshot of this new test workspace.
   // Keep the original, the backup and the restored workspace disjoint.
   await stop()
@@ -196,6 +251,10 @@ try {
   assert.equal(record.id, p.id)
   assert.deepEqual(record.runs.find((t) => t.id === id).manifest, run.manifest)
   assert.equal((await call('/jobs/' + id)).status, 'Ready')
+  assert.equal(
+    hash(new Uint8Array(await (await fromLocal(parkUrl)).arrayBuffer())),
+    parkRun.manifest['maps.pdf'],
+  )
   const rootUrl = origin + '/api' + base + '/file/' + id + '/'
   for (const [key, digest] of Object.entries(run.manifest)) {
     const res = await fromLocal(rootUrl + encodeURIComponent(key))

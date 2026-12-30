@@ -13,7 +13,10 @@ const share = {
   'MapNow-Overview.pdf': 'apps/site/public/MapNow-Overview.pdf',
   'MapNow-Video-Guide.pdf': 'output/pdf/MapNow-Video-Guide.pdf',
   'MapNow-Demo.pdf': 'output/internal/MapNow-Demo.pdf',
+  'MapNow-Redwood-Comparison.pdf': 'output/internal/MapNow-Redwood-Comparison.pdf',
+  'MapNow-Wattlebend-Comparison.pdf': 'output/internal/MapNow-Wattlebend-Comparison.pdf',
   'Redwood-Road-B.pdf': 'apps/site/public/example/Redwood-Road-B.pdf',
+  'Wattlebend-B.pdf': 'apps/site/public/example/Wattlebend-B.pdf',
   'MapNow-Training.mp4': 'apps/site/public/walkthrough.mp4',
   'MapNow-Training.srt': 'output/video/MapNow-Training.srt',
   'MapNow-Training.vtt': 'apps/site/public/walkthrough.vtt',
@@ -36,7 +39,10 @@ const files = {
   '03 Training/MN00_S2.gpkg': 'docs/training/inputs/MN00_S2.gpkg',
   '03 Training/MapNow-Redwood-Road-GIS.zip': 'output/internal/MapNow-Redwood-Road-GIS.zip',
   '03 Training/Survey exercise.txt': 'docs/training/inputs/README.md',
-  '04 Participant/MapNow-Consultant-Exercise.zip': 'output/internal/MapNow-Redwood-Exercise.zip',
+  '03 Training/Wattlebend exercise.txt': 'docs/training/wattlebend.md',
+  '03 Training/WB07_works_D.dxf': 'packages/training/wattlebend/WB07_works_D.dxf',
+  '03 Training/Wattlebend-B-A4.pdf': 'output/internal/MapNow-Wattlebend-B-A4.pdf',
+  '04 Participant/MapNow-Consultant-Exercise.zip': 'output/internal/MapNow-Redwood-Participant.zip',
   '05 Facilitator/MapNow-Print-Review.pdf': 'output/internal/MapNow-Print-Review.pdf',
   '05 Facilitator/Trial procedure.txt': 'docs/consultant-trial/README.md',
   '05 Facilitator/Facilitator_Key.pdf': 'docs/consultant-trial/Facilitator/Facilitator_Key.pdf',
@@ -47,10 +53,18 @@ const files = {
   '05 Facilitator/scorecard.js': 'docs/launch/scorecard.js',
   '06 Operations/Operator instructions.txt': 'docs/launch/operators.txt',
   '06 Operations/Readiness.html': 'docs/launch/readiness.html',
+  '06 Operations/MapNow-Public-Water-Check.pdf': 'output/internal/MapNow-Public-Water-Check.pdf',
+  '06 Operations/Fictional rehearsal.txt': 'docs/consultant-trial/fictional-rehearsal.md',
+  '06 Operations/map-quality.json': 'docs/evidence/map-quality.json',
 }
 const hash = (buffer) => createHash('sha256').update(buffer).digest('hex')
 const kit = {}
 const publicFiles = {}
+const records = new Set([
+  '05 Facilitator/Observation_log.csv',
+  '05 Facilitator/MapNow-Pilot-Costs.xlsx',
+  '05 Facilitator/MapNow-Print-Review.pdf',
+])
 for (const [relative, source] of Object.entries(files)) {
   let bytes = await readFile(source)
   if (relative.endsWith('.txt') && source.endsWith('.md')) {
@@ -65,6 +79,14 @@ for (const [relative, source] of Object.entries(files)) {
       .replace(/\r?\n/g, '\r\n')
     bytes = Buffer.from(plain, 'utf8')
   }
+  if (relative.endsWith('MapNow-Redwood-Comparison.pdf')) {
+    // The comparison must be the reviewed fictional packet with two original F05 sheets.
+    assert.equal(hash(bytes), '62c33325b14e1ba88bff09df83d84364059c8b4273aff4f051c6c493d7cddbfb')
+  }
+  if (relative.endsWith('MapNow-Wattlebend-Comparison.pdf')) {
+    // The two plans and two overlap pages must be the reviewed A4 originals.
+    assert.equal(hash(bytes), '38238a909354ccd8a98fbf166b33a9935033133bc133e8c18ce263747e550290')
+  }
   if (relative.endsWith('MapNow-Print-Review.pdf')) {
     const doc = await PDFDocument.load(bytes)
     const form = doc.getForm()
@@ -75,11 +97,6 @@ for (const [relative, source] of Object.entries(files)) {
         assert.deepEqual(form.getDropdown(id).getSelected(), ['Unchecked'], 'Keep reviews private')
       else assert.ok(!form.getTextField(id).getText(), 'Keep completed reviews out of the kit')
     }
-    // A reviewer might have filled the local copy before saving it elsewhere.
-    const previous = await readFile(resolve(folder, relative)).catch((err) => {
-      if (err.code !== 'ENOENT') throw err
-    })
-    if (previous) assert.equal(hash(previous), hash(bytes), 'Preserve the previous print record first')
   }
   if (relative.endsWith('MapNow-Pilot-Costs.xlsx')) {
     // A facilitator might have edited the local workbook. Accept the reviewed blank file only.
@@ -90,23 +107,25 @@ for (const [relative, source] of Object.entries(files)) {
     )
   }
   if (relative.endsWith('Observation_log.csv')) {
-    // The released observation sheet is the unfilled template only.
-    const original = await import('node:child_process')
-    const tracked = original.execFileSync(
-      'git',
-      ['show', '00100ce:docs/consultant-trial/Facilitator/Observation_log.csv'],
-      { windowsHide: true },
+    // SHA-256 of the blank form at 00100ce. A private restore has no Git history.
+    assert.equal(
+      hash(bytes),
+      '0c70b71377b6957f51b060144aa4a55de0857739e638a9459abc251143a06f29',
+      'Do not package a completed observation log.',
     )
-    assert.equal(hash(bytes), hash(tracked), 'Do not package a completed observation log.')
   }
-  const location = resolve(folder, relative)
-  await mkdir(dirname(location), { recursive: true })
-  await writeFile(location, bytes)
+  if (records.has(relative)) {
+    // Protect a working copy even when the source template is still blank.
+    const previous = await readFile(resolve(folder, relative)).catch((err) => {
+      if (err.code !== 'ENOENT') throw err
+    })
+    if (previous) assert.equal(hash(previous), hash(bytes), 'Preserve the edited copy of ' + relative)
+  }
   assert.ok(bytes.length > 100, relative)
   const content = [
     bytes,
     {
-      mtime: new Date(2026, 11, 29),
+      mtime: new Date(2026, 11, 30),
       level: /\.(pdf|pptx|xlsx|mp4|zip|webp|woff2)$/.test(relative) ? 0 : 6,
     },
   ]
@@ -120,6 +139,26 @@ assert.deepEqual(
     .map((k) => 'MapNow/' + k)
     .sort(),
 )
+// Validate the full inventory before touching any files. Never write through
+// a record already on disk, including one edited since the check above.
+for (const relative of Object.keys(files)) {
+  const location = resolve(folder, relative)
+  const bytes = kit['MapNow/' + relative][0]
+  await mkdir(dirname(location), { recursive: true })
+  if (!records.has(relative)) await writeFile(location, bytes)
+  else {
+    try {
+      await writeFile(location, bytes, { flag: 'wx' })
+    } catch (err) {
+      if (err.code !== 'EEXIST') throw err
+      assert.equal(
+        hash(await readFile(location)),
+        hash(bytes),
+        'Preserve the edited copy of ' + relative,
+      )
+    }
+  }
+}
 for (const [name, items] of [
   ['MapNow-Launch-Kit', kit],
   ['MapNow-Share', publicFiles],
@@ -161,7 +200,11 @@ try {
       assert.equal(url.protocol, 'file:')
       const file = fileURLToPath(url)
       assert.ok((await readFile(file)).length > 100)
-      if (url.hash) assert.equal(await page.locator(url.hash).count(), 1)
+      if (url.hash && file.endsWith('.pdf')) {
+        assert.match(url.hash, /^#page=[1-9]\d*$/)
+        const doc = await PDFDocument.load(await readFile(file))
+        assert.ok(Number(url.hash.slice(6)) <= doc.getPageCount())
+      } else if (url.hash) assert.equal(await page.locator(url.hash).count(), 1)
     }
     for (const width of [375, 1350]) {
       await page.setViewportSize({ width, height: 850 })

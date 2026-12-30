@@ -46,6 +46,8 @@ export type Plan = {
   surveyRevision?: 'S1' | 'S2'
   basis: string
   source: string
+  standard?: import('./standards').Standard
+  waterWorks?: boolean
   layouts: Partial<Record<Figure, Layout>>
   provider: string
   site?: Shape

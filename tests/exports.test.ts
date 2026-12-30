@@ -104,7 +104,7 @@ test('draft exports match the selected set, suppress withheld results and retain
     assert.equal(first.overlap.hectares, '1.05')
     assert.equal(first.overlap.delta_m2, '')
     assert.equal(first.manifest.sources[0].date, '2026-12-24')
-    assert.equal(first.manifest.profile, 'vector-draft-v2')
+    assert.equal(first.manifest.profile, 'vector-draft-v3')
     assert.equal(first.manifest.scales.F01, 2000)
     assert.equal(first.manifest.scales.F05, 1500)
     assert.equal(first.manifest.illustration.usedForAnalysis, false)

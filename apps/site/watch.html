@@ -35,31 +35,7 @@
           <h1>Generate maps in minutes.</h1>
           <p>{{Clock3}} {{RUNTIME}} <span>English captions</span></p>
         </div>
-        <div class="theatre" data-length="{{SECONDS}}">
-          <div class="cinema">
-            <p class="cue" hidden></p>
-            <div class="screen">
-              <video controls playsinline preload="none" width="1920" height="1080" poster="/story/poster.webp"
-                aria-label="MapNow product film with visible English captions" aria-describedby="film-description">
-                <source src="/story/MapNow-Redwood-Road.mp4" type="video/mp4">
-                <track kind="captions" srclang="en" label="English (captions also visible in video)" src="/story/MapNow-Redwood-Road.vtt">
-                <a href="/story/MapNow-Redwood-Road.mp4">Download the film</a>
-              </video>
-              <button class="start-film" aria-label="Play film" hidden>{{Play}}</button>
-            </div>
-            <p class="play-error" role="status" hidden>Playback interrupted. Try the download or read the transcript below.</p>
-            <div class="media-links">
-              <a href="#transcript">{{FileText}} Transcript</a>
-              <a href="/story/MapNow-Redwood-Road.mp4" download>{{Download}} Download<span> MP4 · 58 MB</span></a>
-              <button class="copy" hidden>{{Link2}} Copy chapter link</button>
-            </div>
-            <p class="notice" role="status"></p>
-          </div>
-          <section class="chapter-menu" aria-labelledby="chapters-title">
-            <h2 id="chapters-title">Chapters</h2>
-            <ol>{{STORY_CHAPTERS}}</ol>
-          </section>
-        </div>
+        {{THEATRE}}
       </div>
     </div>
     <div class="wrap notes">
@@ -67,7 +43,11 @@
         <p class="kicker"><span class="bar"></span>The project</p>
         <h2>One site. Three options.</h2>
         <p id="film-description">Would moving the proposed works east increase the overlap with native vegetation? Maya, an environmental consultant, needs an answer for the design team. Watch MapNow automatically draft five maps, then follow Maya as she compares the options and checks her report.</p>
+        <a class="filelink" href="/overview">Watch the 59-second overview {{ArrowRight}}</a>
         <a class="filelink" href="/practice">Explore the maps and training lesson {{ArrowRight}}</a>
+        <a class="filelink" target="_blank" rel="noopener" href="/example/Redwood-Road-B.pdf">Inspect the five maps in the film {{ArrowUpRight}}</a>
+        <a class="filelink" href="/wattlebend">Watch Wattlebend · A second park · 2:24 {{ArrowRight}}</a>
+        <a class="filelink" target="_blank" rel="noopener" href="/example/Wattlebend-B.pdf#page=2">Inspect the revised Wattlebend plan {{ArrowUpRight}}</a>
       </div>
       <div class="method">
         <h2>What the clock measures</h2>
@@ -86,7 +66,7 @@
     </div>
   </main>
   <footer class="wrap">
-    <div class="foot-brand"><a href="/" class="logo"><img width="30" height="30" alt="" src="/mark.svg">MapNow</a> <span>Powered by Catalise</span></div>
+    <div class="foot-brand"><a href="/" class="logo"><img width="30" height="30" alt="" src="/mark.svg">MapNow</a></div>
     <div><a href="/#privacy">Privacy</a><a href="/#demo">Request a demo</a><a href="#main">Back to video {{ArrowUp}}</a></div>
   </footer>
 </body>

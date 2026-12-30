@@ -34,7 +34,9 @@ try {
     await document.fonts.ready
     await document.querySelector('.product-view img').decode()
   })
-  for (const width of [1440, 390, 1280, 1141, 1024, 971, 970, 881, 796, 768, 360, 320]) {
+  for (const width of [
+    1440, 390, 1280, 1151, 1141, 1024, 971, 970, 881, 796, 768, 536, 486, 461, 460, 360, 320,
+  ]) {
     await page.setViewportSize({ width, height: width < 800 ? 840 : 900 })
     console.log(
       width,
@@ -52,6 +54,23 @@ try {
       await page.screenshot({ path: folder + '/' + width + '.png' })
     if (width === 1440) await page.screenshot({ path: folder + '/page.png', fullPage: true })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    const sizes = await page.locator('.intro [data-film]').evaluateAll((links) =>
+      links.map((link) => {
+        const rect = link.getBoundingClientRect()
+        return {
+          top: rect.top,
+          height: rect.height,
+          oneLine: rect.height < 61,
+          fits: link.scrollWidth <= link.clientWidth,
+        }
+      }),
+    )
+    assert.equal(sizes.length, 2)
+    assert.ok(
+      sizes.every((entry) => entry.oneLine && entry.fits),
+      'Keep both film choices legible at ' + width,
+    )
+    assert.equal(sizes[0].top === sizes[1].top, width > 460, 'Film choice layout at ' + width)
     const cramped = await page.locator('header a:visible').evaluateAll((links) =>
       links.some((a, i) => {
         const box = a.getBoundingClientRect()
@@ -86,15 +105,19 @@ try {
   })
   // Check the actual dot (not the text box) against the plotted centre in metres.
   const mapWidths = [
-    320, 321, 330, 340, 350, 355, 356, 358, 360, 365, 369, 374, 375, 380, 390, 400, 414, 420,
-    440, 460, 480, 485, 486, 490, 500, 512, 520, 544, 560, 576, 600, 629, 640, 675, 680, 681,
-    720, 768, 795, 796, 880, 881, 944, 970, 971, 1024, 1100, 1140, 1141, 1280, 1440, 1920,
+    320, 321, 330, 340, 350, 355, 356, 358, 360, 365, 369, 374, 375, 380, 390, 400, 414, 420, 440, 460,
+    480, 485, 486, 490, 500, 512, 520, 544, 560, 576, 600, 629, 640, 675, 680, 681, 720, 768, 795, 796,
+    880, 881, 944, 970, 971, 1024, 1100, 1140, 1141, 1280, 1440, 1920,
   ]
   let smallestStreet = Infinity
   let tightestGap = Infinity
   for (const width of mapWidths) {
     await page.setViewportSize({ width, height: 900 })
-    for (const [design, east] of [['A', 264.375], ['B', 279.375], ['C', 380.5]]) {
+    for (const [design, east] of [
+      ['A', 264.375],
+      ['B', 279.375],
+      ['C', 380.5],
+    ]) {
       const result = await page.evaluate((design) => {
         document.querySelector('[data-rev="' + design + '"]').click()
         const box = (sel) => document.querySelector(sel).getBoundingClientRect()
@@ -141,8 +164,13 @@ try {
       tightestGap = Math.min(tightestGap, result.gap)
     }
   }
-  console.log('Verified A/B/C across', mapWidths.length, 'widths. Minimum street size and key gap in px',
-    smallestStreet.toFixed(2), tightestGap.toFixed(2))
+  console.log(
+    'Verified A/B/C across',
+    mapWidths.length,
+    'widths. Minimum street size and key gap in px',
+    smallestStreet.toFixed(2),
+    tightestGap.toFixed(2),
+  )
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.locator('[data-rev="A"]').click()
   await page.locator('[data-design="A"]').waitFor()
@@ -190,10 +218,7 @@ try {
     await page.locator('#enquiry button').click()
     await page.locator('form.done').waitFor()
   } else {
-    assert.equal(
-      await page.locator('#contact-options a').getAttribute('href'),
-      'https://catalise.com.au/contact',
-    )
+    assert.equal(await page.locator('#contact-options a').getAttribute('href'), '/watch')
   }
   if (process.argv.includes('--media')) {
     await page.goto(origin + '/#training')

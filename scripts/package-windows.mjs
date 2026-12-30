@@ -58,6 +58,7 @@ for (const path of [
 for (const file of [
   'apps/worker/spatial.sql',
   'packages/brand/print',
+  'packages/training/wattlebend',
   'dist',
   'test-kit/fixtures',
   'output/pdf/MapNow-Training-Guide.pdf',
@@ -73,6 +74,9 @@ for (const name of [
   await add('apps/site/public/' + name)
 await add('scripts/windows-launcher.mjs', 'start.mjs')
 await add('docs/training/inputs', '../Corrected survey exercise')
+await add('docs/training/wattlebend.md', '../Wattlebend exercise/Read me.txt')
+await add('packages/training/wattlebend/WB07_works_D.dxf', '../Wattlebend exercise/WB07_works_D.dxf')
+await add('apps/site/public/example/Wattlebend-B.pdf', '../Wattlebend exercise/Wattlebend-B.pdf')
 const modules = new Set()
 for (const f of Object.keys(env.metafile.inputs)) {
   if (!f.includes('node_modules')) continue

@@ -1,7 +1,8 @@
 # MapNow | Business requirements and technical architecture
 
 **Environmental maps, on demand.**  
-**Product** MapNow by Catalise · **First pilot** Coterra Environment · **Version** 1.0 · **24 December 2026**  
+**Product** MapNow · **First pilot** Coterra Environment · **Version** 1.0 · **24 December 2026**
+
 **Audience** Product owner, consultants, cartographers, environmental reviewers and the Codex implementation team  
 **Status** Build specification for review. Pilot targets, system limits and technical defaults require validation.
 
@@ -78,7 +79,7 @@ These affect the live pilot. Engineering can start with the defaults and the sup
 
 | ID | Owner and decision | Recommended starting position | What remains restricted until confirmed |
 |---|---|---|---|
-| G01 | Paul and Coterra IT choose ownership, hosting, support access and retention | Catalise-managed pilot in Australia with a documented transfer, deletion and exit process. Use named project access with expiry | Real client files, backups, external processing and support access |
+| G01 | Paul and Coterra IT choose ownership, hosting, support access and retention | MapNow-managed pilot in Australia with a documented transfer, deletion and exit process. Use named project access with expiry | Real client files, backups, external processing and support access |
 | G02 | Data owner approves address, cadastre, roads, imagery, wetlands and drainage sources | Prefer existing Coterra entitlements where they extend to MapNow. Confirm commercial use, caching, derived data, printed exports and subcontractor processing separately | Each unapproved source and figures that require it. No automatic purchase or acceptance of supplier terms |
 | G03 | Cartographer approves supported drawing versions, converter and registration standard | Test actual DWG/DXF versions and ordinary PDFs. Use a controlled server-side converter and a reviewed alignment where required | Native DWG release sign-off, unregistered drawings and quantitative use of traced data |
 | G04 | Cartographer and ecologist agree on the five templates, coordinate operations, coverage rules and tolerances | Use the definitions below for tests. Require a named approved disturbance footprint and complete survey evidence | Real numerical acceptance, buffers and changes to shared styles |
@@ -86,7 +87,7 @@ These affect the live pilot. Engineering can start with the defaults and the sup
 | G06 | Sponsor identifies users, historical jobs and acceptable output standards | Two consultants, a cartographer, an ecologist, a lead and a data owner. Review ten requests and select five comparable cases | Claims about time saved or accuracy in Coterra work |
 | G07 | Product owner confirms support for the full release and customer-specific deliverables | Re-estimate after testing the live sources, drawing formats and rendering. Preserve editability through approved GIS handover files | Delivery dates, supplier commitments and production service terms |
 
-The [Catalise pilot proposal](https://chatgpt.com/space/page_b2f7fa7769208191be1520738a87297c) is the baseline for the five figures, quality controls and timing targets. Its indicative four-week, A$7,500 ex GST pilot assumed a narrower file-based workflow. The complete scope here adds live lookup, drawing and editing, CAD/PDF registration and provider integrations. Re-estimate that work separately. The software has no dependency on a sales approval or billing process.
+The [original pilot proposal](https://chatgpt.com/space/page_b2f7fa7769208191be1520738a87297c) is the baseline for the five figures, quality controls and timing targets. Its indicative four-week, A$7,500 ex GST pilot assumed a narrower file-based workflow. The complete scope here adds live lookup, drawing and editing, CAD/PDF registration and provider integrations. Re-estimate that work separately. The software has no dependency on a sales approval or billing process.
 
 ## Measures of success
 
@@ -170,7 +171,7 @@ flowchart TD
 
 ### Visual direction
 
-Build a quiet, professional desktop application. Use the green and charcoal cues in the [Coterra reference](https://www.coterra.com.au/) and the Piara Waters title block. These are proposed MapNow tokens. They are not official Coterra brand values. Use the **MapNow** wordmark, a discreet **Powered by Catalise** in sign-in and help, and a text workspace name. Only apply an approved client logo to a template or tenant.
+Build a quiet, professional desktop application. Use the green and charcoal cues in the [Coterra reference](https://www.coterra.com.au/) and the Piara Waters title block. These are proposed MapNow tokens. They are not official Coterra brand values. Use the **MapNow** wordmark on its own across the site, sign-in, help and sales materials. Show the workspace name as text. Only apply an approved client logo to a template or tenant.
 
 | Token | Value | Use |
 |---|---|---|

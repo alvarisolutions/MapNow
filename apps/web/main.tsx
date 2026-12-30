@@ -27,6 +27,7 @@ import {
   X,
   ChevronRight,
 } from 'lucide-react'
+import { EnquiryAlert } from './EnquiryAlert'
 import { Workspace } from './Workspace'
 import { Training } from './Training'
 const Enquiries =
@@ -51,6 +52,7 @@ import {
 } from '../../packages/contracts'
 import { titleCase } from '../../packages/contracts/layers'
 import './style.css'
+import projectStyles from './Projects.module.css'
 const Geographic = lazy(() => import('./Geographic'))
 type Data = {
   engine: string
@@ -89,7 +91,7 @@ function Projects({ data }: { data: Data }) {
           </button>
         </div>
       </div>
-      <div className="row">
+      <div className={'row ' + projectStyles.filters}>
         <input
           aria-label="Search projects"
           placeholder="Search by code, name or lead"
@@ -101,31 +103,53 @@ function Projects({ data }: { data: Data }) {
           {archived ? 'View active' : 'View archived'}
         </button>
       </div>
-      <div className="card tableWrap">
-        <table>
-          <thead>
-            <tr>
+      <div className={'card tableWrap ' + projectStyles.list}>
+        <table aria-label={archived ? 'Archived projects' : 'Active projects'} role="table">
+          <thead role="rowgroup">
+            <tr role="row">
               {['Project', 'Lead', 'Revision', 'Last activity', 'Ready / held', ''].map((k) => (
-                <th key={k}>{k}</th>
+                <th role="columnheader" scope="col" key={k} aria-label={k || 'Actions'}>
+                  {k}
+                </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {matches.map((p) => {
               const r = p.runs.at(-1)
               return (
-                <tr key={p.id}>
-                  <td>
+                <tr role="row" key={p.id} className={projectStyles.project}>
+                  <td role="cell">
                     <button className="link" disabled={p.archived} onClick={() => go(link(p))}>
                       <Folder />
                       {p.code} · {p.name}
                     </button>
                   </td>
-                  <td>{p.lead}</td>
-                  <td>{p.plan.revision}</td>
-                  <td>{date(p.date)}</td>
-                  <td>{r ? r.ready.length + ' / ' + r.held.length : 'No drafts'}</td>
-                  <td>
+                  <td role="cell">
+                    <span aria-hidden="true" className={projectStyles.label}>
+                      Lead
+                    </span>
+                    {p.lead}
+                  </td>
+                  <td role="cell">
+                    <span aria-hidden="true" className={projectStyles.label}>
+                      Revision
+                    </span>
+                    {p.plan.revision}
+                  </td>
+                  <td role="cell">
+                    <span aria-hidden="true" className={projectStyles.label}>
+                      Last activity
+                    </span>
+                    {date(p.date)}
+                  </td>
+                  <td role="cell">
+                    <span aria-hidden="true" className={projectStyles.label}>
+                      Ready / held
+                    </span>
+                    {r ? r.ready.length + ' / ' + r.held.length : 'No drafts'}
+                  </td>
+                  <td role="cell">
                     <button
                       title={archived ? 'Restore' : 'Archive'}
                       onClick={() =>
@@ -141,8 +165,8 @@ function Projects({ data }: { data: Data }) {
               )
             })}
             {!matches.length && (
-              <tr>
-                <td colSpan={6}>
+              <tr role="row">
+                <td role="cell" colSpan={6}>
                   {q.trim()
                     ? 'No matches. Check the code, name or lead.'
                     : archived
@@ -206,7 +230,7 @@ function NewProject({ data }: { data: Data }) {
               maxLength={pilot ? 72 : 80}
               value={name}
               onChange={(e) => set(e.target.value)}
-              placeholder={pilot ? 'Redwood Road' : 'Project name'}
+              placeholder={pilot ? 'Use the sample name' : 'Project name'}
             />
           </label>
           <label>
@@ -225,7 +249,7 @@ function NewProject({ data }: { data: Data }) {
         </label>
         <div className="row wrap">
           {pilot ? (
-            <p>Use the fictional Redwood Road project. Do not enter client details.</p>
+            <p>Choose a fictional project. Do not enter client details.</p>
           ) : (
             ['Find a site', 'Draw boundary', 'Upload files', 'Open sample'].map((s, i) => {
               const I = [MapPin, PenTool, Upload, Box][i]
@@ -375,7 +399,9 @@ function Sources({ p, setProject }: Props) {
     <main className="page">
       <div className="row between wrap">
         <h1>Sources</h1>
-        {pilot ? (
+        {pilot && p.caseId === 'WB07' ? (
+          <p>Survey S1 · WB07 · Fictional inputs only</p>
+        ) : pilot ? (
           <button
             className="primary"
             disabled={busy}
@@ -425,7 +451,11 @@ function Sources({ p, setProject }: Props) {
       </div>
       <p>
         {pilot ? (
-          'Only the supplied training survey is available. Check the revision before using it.'
+          p.caseId === 'WB07' ? (
+            'Compare designs A, B and C against survey S1. Refer the gap on design C to an ecologist.'
+          ) : (
+            'Only the supplied training survey is available. Check the revision before using it.'
+          )
         ) : (
           <>
             Trusted synthetic files only · 12 MB per source. Inspect the revision, role and coordinate
@@ -434,6 +464,14 @@ function Sources({ p, setProject }: Props) {
         )}
       </p>
       <div className="card">
+        {!pilot && p.caseId === 'WB07' && (
+          <p className="note">
+            <a href={'/api/p/' + p.id + '/trainingDrawing'} download>
+              Download the fictional revision D drawing (DXF)
+            </a>{' '}
+            then upload it to check the footprint, both park exclusions and three grid controls.
+          </p>
+        )}
         <h3>Source versions</h3>
         {[...p.sources].reverse().map((s) => (
           <button
@@ -535,6 +573,12 @@ function Sources({ p, setProject }: Props) {
           {replacement && !source.info.reason && (
             <div className="stack">
               <h3>Replacement works · Revision {replacement.revision}</h3>
+              {source.info.registeredDrawing && (
+                <p className="note">
+                  WB-214 · Three grid controls matched. Two parks excluded. Registered fictional DXF
+                  only.
+                </p>
+              )}
               <p>
                 {replacement.layer} · {hectares(replacement.areaM2)} · {replacement.units} · Source{' '}
                 {date(replacement.sourceDate)}
@@ -574,29 +618,33 @@ function Sources({ p, setProject }: Props) {
               )}
             </pre>
           </details>
-          {source.info.counts && !replacement && !correction && !source.info.verifiedFixture && (
-            <>
-              <label>
-                Map a polygon layer
-                <select value={key} onChange={(e) => layer(e.target.value)}>
-                  <option value="">Choose layer</option>
-                  {Object.keys(source.info.counts).map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-              </label>
-              {key && source.info.srid === p.srid && (
-                <div className="actions">
-                  <button className="outline" onClick={() => apply(true)}>
-                    Use as concept site
-                  </button>
-                  <button className="primary" onClick={() => apply(false)}>
-                    Use as concept works
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+          {source.info.counts &&
+            !source.info.registeredDrawing &&
+            !replacement &&
+            !correction &&
+            !source.info.verifiedFixture && (
+              <>
+                <label>
+                  Map a polygon layer
+                  <select value={key} onChange={(e) => layer(e.target.value)}>
+                    <option value="">Choose layer</option>
+                    {Object.keys(source.info.counts).map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+                {key && source.info.srid === p.srid && (
+                  <div className="actions">
+                    <button className="outline" onClick={() => apply(true)}>
+                      Use as concept site
+                    </button>
+                    <button className="primary" onClick={() => apply(false)}>
+                      Use as concept works
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
         </Dialog>
       )}
     </main>
@@ -794,7 +842,6 @@ function Admin({ data }: { data: Data }) {
           </details>
         ))}
       </div>
-      <p>MapNow · Powered by Catalise</p>
     </main>
   )
 }
@@ -905,6 +952,22 @@ function App() {
             ))}
         </nav>
         <div className="rightNav">
+          {pilot && data?.inbox && (
+            <EnquiryAlert
+              count={data.pending}
+              change={(n) =>
+                refresh((current) =>
+                  current?.inbox
+                    ? n === null
+                      ? { ...current, inbox: false, pending: undefined }
+                      : current.pending === n
+                        ? current
+                        : { ...current, pending: n }
+                    : current,
+                )
+              }
+            />
+          )}
           {!pilot && (
             <button
               className={path === '/test-studio' ? 'active' : ''}
@@ -1064,7 +1127,6 @@ function App() {
           <button className="primary" onClick={() => go('/projects')}>
             Open local examples
           </button>
-          <small>Powered by Catalise</small>
         </div>
       ) : props ? (
         <div className="route" key={props.p.id}>

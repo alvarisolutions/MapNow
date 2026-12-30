@@ -3,6 +3,19 @@ import type { Project } from '../../packages/contracts'
 import { check, report, hash, save, now } from './data'
 import { assess, planSchema, refer, useSource } from './service'
 
+// Keep the existing decision identity even when extra display fields are added.
+const matchKey = ({
+  start,
+  end,
+  match,
+  context,
+}: {
+  start: number
+  end: number
+  match: string
+  context: string
+}) => hash(JSON.stringify({ start, end, match, context }))
+
 // Both transports use the same project rules. Generation has its own lifecycle
 // (local queue or atomic hosted publish), so never accept a posted run here.
 export async function projectCommand(p: Project, cmd: string, x: any) {
@@ -23,7 +36,7 @@ export async function projectCommand(p: Project, cmd: string, x: any) {
       ...result,
       hits: result.hits.map((h) => ({
         ...h,
-        decision: p.decisions[x.run + '-' + hash(JSON.stringify(h))],
+        decision: p.decisions[x.run + '-' + matchKey(h)],
       })),
     }
   }
@@ -59,18 +72,7 @@ export async function projectCommand(p: Project, cmd: string, x: any) {
     }
     case 'decision':
       check(run && ['Update needed', 'Historical', 'Unrelated', 'Reviewed'].includes(x.decision))
-      p.decisions[
-        run.id +
-          '-' +
-          hash(
-            JSON.stringify({
-              start: x.match.start,
-              end: x.match.end,
-              match: x.match.match,
-              context: x.match.context,
-            }),
-          )
-      ] = x.decision
+      p.decisions[run.id + '-' + matchKey(x.match)] = x.decision
       return save(p, 'Report match · ' + x.decision)
     case 'accept':
       check(run && run.ready.length && run === p.runs.at(-1) && !run.held.length && x.confirm === true)

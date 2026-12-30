@@ -11,7 +11,6 @@ import {
   create,
   hash,
   pathFor,
-  fixtures,
   check,
   now,
   search,
@@ -21,7 +20,8 @@ import {
 import { history, rpc } from './scenarios'
 import { projectCommand } from './commands'
 import { generate, assess, planSchema, returnedReview } from './service'
-import catalogue from '../../test-kit/fixtures/catalogue.json'
+import wb from '../../packages/training/wattlebend/checks.json'
+import { catalogue, extractPath } from '../../packages/training/catalogue'
 import { bundleName, type Plan } from '../../packages/contracts'
 const app = express()
 app.disable('x-powered-by')
@@ -103,9 +103,16 @@ app.post('/api/projects', (req, res) => {
   res.json(p)
 })
 app.get('/api/p/:id', (req, res) => res.json(read(req.params.id)))
+app.get('/api/p/:id/trainingDrawing', (req, res) => {
+  const p = read(req.params.id)
+  check(p.caseId === 'WB07' && !p.studio)
+  const bytes = readFileSync('packages/training/wattlebend/' + wb.drawing.file)
+  check(hash(bytes) === wb.drawing.sha256, 'Training drawing changed.')
+  res.attachment(wb.drawing.file).type('application/octet-stream').send(bytes)
+})
 app.get('/api/p/:id/text', (req, res) => {
   const p = read(req.params.id),
-    file = fixtures + '/' + p.caseId + '/extract.txt'
+    file = extractPath(p.caseId)
   res.json({ text: existsSync(file) ? readFileSync(file, 'utf8') : '' })
 })
 app.get('/api/p/:id/file/:run/:key', (req, res) => {
@@ -199,7 +206,7 @@ app.post(
     writeFileSync(file, req.body, { flag: 'wx' })
     const info = await inspect(file, name, p.plan.revision)
     const source = { name, id, info, hash: hash(req.body), date: now() }
-    if (name.toLowerCase().endsWith('.gpkg')) await inspectPackage(p, source)
+    if (name.toLowerCase().endsWith('.gpkg') || info.registeredDrawing) await inspectPackage(p, source)
     p.sources.push(source)
     res.json(save(p, 'Inspected ' + name))
   },

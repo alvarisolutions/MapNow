@@ -74,7 +74,7 @@ def png_check(data, pdf, scale, portrait=False):
         return dict(siteMm=extents, meanChannelDifference=round(float(delta.mean()), 2))
 
 
-def layout_check(page, paths, scale, portrait):
+def layout_check(page, paths, scale, portrait, *, redwood=True):
     # Measure the objects that actually made it into the PDF. A label whose
     # characters are present in extracted text may still be misplaced.
     spans = [
@@ -91,7 +91,7 @@ def layout_check(page, paths, scale, portrait):
     for (a, ra, *_), (b, rb, *_) in combinations(spans, 2):
         assert (ra & rb).is_empty, ("Text collision", a, b)
     minimum_pt = min(s for _, _, s, _ in spans)
-    assert minimum_pt >= (6.85 if portrait else 7.59)
+    assert minimum_pt >= 7.59
 
     def line_colour(path):
         return tuple(round(c * 255) for c in path.get("color") or ())
@@ -99,35 +99,43 @@ def layout_check(page, paths, scale, portrait):
     def longest(colour):
         return max((p["rect"] for p in paths if line_colour(p) == colour), key=lambda r: r.get_area())
 
-    site = longest(SITE)
-    roads = [p["rect"] for p in paths if line_colour(p) == (89, 100, 103)]
     main_streets = {}
-    # The original MN00 GeoPackage has an east edge at 390330 E, south
-    # edge at 6459970 N and centrelines at 390344 E and 6459961 N.
-    for street, axis, offset, direction in [
-        ("Redwood Road", 1, 9, (1, 0)), ("Smith Street", 0, 14, (0, -1))
-    ]:
-        road = max(roads, key=lambda r: r[3-axis] - r[1-axis])
-        assert abs(road[axis + 2] - road[axis]) < .01
-        ground = (road[axis] - site[axis + 2]) * MM * scale / 1000
-        assert math.isclose(ground, offset, abs_tol=.01), (street, ground)
-        # Locate the primary road label, ignoring the separate street index.
-        label, = [s for s in spans if s[0] == street and
-                  abs((s[1][axis] + s[1][axis+2]) / 2 - road[axis]) * MM < .25]
-        _, rect, size, rotation = label
-        assert rotation == direction and size >= (8.27 if portrait else 10.2)
-        assert (rect & site).is_empty
-        assert road[1-axis] <= rect[1-axis] < rect[3-axis] <= road[3-axis]
-        main_streets[street] = dict(distanceFromSiteM=round(ground, 2), pointSize=round(size, 2))
+    if redwood:
+        site = longest(SITE)
+        roads = [p["rect"] for p in paths if line_colour(p) == (89, 100, 103)]
+        # The original MN00 GeoPackage has an east edge at 390330 E, south
+        # edge at 6459970 N and centrelines at 390344 E and 6459961 N.
+        for street, axis, offset, direction in [
+            ("Redwood Road", 1, 9, (1, 0)), ("Smith Street", 0, 14, (0, -1))
+        ]:
+            road = max(roads, key=lambda r: r[3-axis] - r[1-axis])
+            assert abs(road[axis + 2] - road[axis]) < .01
+            ground = (road[axis] - site[axis + 2]) * MM * scale / 1000
+            assert math.isclose(ground, offset, abs_tol=.01), (street, ground)
+            # Locate the primary road label, ignoring the separate street index.
+            label, = [s for s in spans if s[0] == street and
+                      abs((s[1][axis] + s[1][axis+2]) / 2 - road[axis]) * MM < .25]
+            _, rect, size, rotation = label
+            assert rotation == direction and size >= (8.27 if portrait else 10.2)
+            assert (rect & site).is_empty
+            assert road[1-axis] <= rect[1-axis] < rect[3-axis] <= road[3-axis]
+            main_streets[street] = dict(distanceFromSiteM=round(ground, 2), pointSize=round(size, 2))
+    else:
+        # WB07 has bent frontages, with a main label for Sheoak Rise
+        # and a separate street index for roads outside the frame.
+        for street in ("Sheoak Rise", "Tuart Way"):
+            sizes = [size for t, _, size, _ in spans if t == street]
+            assert sizes and max(sizes) >= (11.9 if street == "Sheoak Rise" else 7.59)
+            main_streets[street] = dict(pointSize=round(max(sizes), 2))
 
     # Derive distance from the actual labels at the ends, rather than the
     # denominator in the title block. Check every intermediate division.
     zero, = [r for word, r, *_ in spans if word == "0"]
     last, = [(word, r) for word, r, *_ in spans if re.fullmatch(r"\d+ m", word)]
     distance = int(last[0].split()[0])
-    bars = sorted((p for p in paths if abs(p["rect"].height * MM - 1.72) < .01),
+    bars = sorted((p for p in paths if p["rect"].width * MM > 1 and abs(p["rect"].height * MM - 1.72) < .01),
                   key=lambda p: p["rect"].x0)
-    assert len(bars) in (3, 4)
+    assert len(bars) in ((3, 4) if redwood else (2, 3, 4))
     left, right = bars[0]["rect"].x0, bars[-1]["rect"].x1
     width = (right - left) * MM
     assert math.isclose(width, distance * 1000 / scale, abs_tol=.01)

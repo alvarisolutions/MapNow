@@ -1,5 +1,6 @@
 import { testTime } from './limits'
 import { test, expect } from '@playwright/test'
+import { PDFDocument } from 'pdf-lib'
 test('map and revised draft', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -74,6 +75,23 @@ test('S03 protects an incomplete result', async ({ page }) => {
   await expect(page.getByText('Download partial bundle')).toBeVisible()
   await page.getByRole('button', { name: /F05 · Potential clearing/ }).click()
   await expect(page.getByText('Held', { exact: true }).first()).toBeVisible()
+})
+test('S12 keeps the revised street name on the sheet and in the PDF title', async ({ page }) => {
+  await page.goto('/test-studio')
+  await page.getByTestId('scenario-S12').click()
+  await page.getByRole('button', { name: 'Run automatically' }).click()
+  await expect(page.getByTestId('scenario-status')).toHaveText('Passed', { timeout: testTime(80000) })
+  await expect(page.getByTestId('figure-F05')).toContainText('Held')
+  await page.getByRole('button', { name: 'Inspect sheets' }).click()
+  const title = 'Redwood Road | Site location'
+  await expect(page.getByRole('heading', { name: 'F01 · ' + title, exact: true })).toBeVisible()
+  const url = await page.getByRole('link', { name: 'PDF', exact: true }).getAttribute('href')
+  expect(url).toMatch(/_F01_002_DRAFT\.pdf$/)
+  const pdf = await page.request.get(url!)
+  expect(pdf.ok()).toBe(true)
+  expect((await PDFDocument.load(await pdf.body())).getTitle()).toBe(
+    'MN00 / F01 / ' + title + ' / Internal draft',
+  )
 })
 test('small view retains the map and request', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

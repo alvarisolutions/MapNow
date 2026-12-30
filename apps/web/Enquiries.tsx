@@ -33,6 +33,16 @@ export function Enquiries() {
   const [remove, confirm] = useState<Entry>()
   const [copied, copy] = useState('')
   useEffect(() => {
+    function openNew() {
+      select(false)
+      move(0)
+      notify('')
+      refresh((v) => v + 1)
+    }
+    window.addEventListener('mapnow-open-inbox', openNew)
+    return () => window.removeEventListener('mapnow-open-inbox', openNew)
+  }, [])
+  useEffect(() => {
     let current = true
     show(undefined)
     fail('')
@@ -61,6 +71,7 @@ export function Enquiries() {
         '/enquiries',
         erase ? { id: row.id, confirm: true } : { id: row.id, contacted: !contacted },
       )
+      window.dispatchEvent(new Event('mapnow-inbox-changed'))
       notify(
         erase
           ? 'Enquiry removed.'
@@ -104,7 +115,7 @@ export function Enquiries() {
       <div className={styles.heading}>
         <h1>Demo enquiries</h1>
         <p>
-          For the Catalise team. Use these details only to arrange the requested demonstration. Reply
+          Use these details only to arrange the requested demonstration. Reply
           from your business email, then mark the request as contacted.
         </p>
       </div>

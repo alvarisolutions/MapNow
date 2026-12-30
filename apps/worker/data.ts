@@ -13,10 +13,12 @@ import {
   sameSurvey,
   ids,
   num,
+  hectares,
   type Run,
 } from '../../packages/contracts'
 import { trainingName } from '../../packages/contracts/redwood'
-import catalogue from '../../test-kit/fixtures/catalogue.json'
+import { catalogue, dataPath, fixtureDate } from '../../packages/training/catalogue'
+import wb from '../../packages/training/wattlebend/checks.json'
 import { unzipSync } from 'fflate'
 import * as shapefile from 'shapefile'
 import { SaxesParser } from 'saxes'
@@ -145,8 +147,9 @@ export function create(
 ) {
   const item = catalogue.cases.find((c) => c.id === caseId)
   check(item || caseId === 'CUSTOM', 'Unknown example')
-  const file = item ? fixtures + '/' + item.source : ''
+  const file = item ? dataPath(item) : ''
   const { layers, srid } = item ? gpkg(file) : { layers: {} as Layers, srid: 7850 }
+  if (caseId === wb.id) check(hash(readFileSync(file)) === wb.sha256, 'Wattlebend source has changed.')
   const p: Project = {
     id,
     caseId,
@@ -167,6 +170,7 @@ export function create(
       figures: ids,
       provider: 'available',
       layouts: {},
+      ...(caseId === 'WB07' ? { waterWorks: true } : {}),
     },
     runs: [],
     tasks: [],
@@ -178,13 +182,13 @@ export function create(
           {
             name: item.source,
             id: randomUUID(),
-            date: catalogue.fixtureDate,
+            date: fixtureDate(caseId),
             hash: hash(readFileSync(file)),
             info: {
               srid,
               layers: Object.keys(layers),
               verifiedFixture: item.id,
-              sourceDate: catalogue.fixtureDate,
+              sourceDate: fixtureDate(caseId),
             },
           },
         ]
@@ -278,16 +282,61 @@ export function report(text: string, run?: Run, old?: Run, historical = false) {
     previous != null &&
     current != null &&
     (run?.plan && old?.plan ? sameSurvey(run.plan, old.plan) : !run?.plan && !old?.plan)
-  const hits = [] as { start: number; end: number; context: string; match: string }[]
-  if (text && compatible && previous !== current && !historical) {
+  const hits = [] as {
+    start: number
+    end: number
+    context: string
+    match: string
+    metric?: 'works' | 'ambiguous'
+    currentArea?: string
+  }[]
+  const fromWorks = old?.areas.worksM2,
+    toWorks = run?.areas.worksM2
+  const comparableWorks = !!(
+    old?.ready?.includes('F02') &&
+    run?.ready?.includes('F02') &&
+    fromWorks != null &&
+    toWorks != null
+  )
+  if (text && compatible && !historical) {
     for (const m of text.matchAll(
       /(?<![\w.,])([0-9]+(?:,\d{3})*(?:\.\d+)?)\s*(hectares?|ha|m²|m2|sq\.?\s*m)(?!\w)/gi,
     )) {
       const isHa = /^h/i.test(m[2])
-      if (Number(m[1].replaceAll(',', '')) === (isHa ? Number(num(previous)) : previous)) {
+      const value = Number(m[1].replaceAll(',', ''))
+      // Compare at the precision printed in the extract. Do not round a
+      // small, non-zero area down to an apparent confirmed zero.
+      const places = Math.min(6, Math.max(isHa ? 2 : 0, m[1].split('.')[1]?.length ?? 0))
+      const factor = 10 ** places
+      const display = (area: number) => Math.round((isHa ? area / 10000 : area) * factor + 1e-9) / factor
+      const sameValue = (area: number) => value === display(area) && (area === 0 || value !== 0)
+      const overlap = sameValue(previous)
+      const works = comparableWorks && sameValue(fromWorks!)
+      const replacement = (area: number) => {
+        if (isHa && places === 2) return hectares(area)
+        if (area !== 0 && !display(area)) return hectares(area)
+        return (
+          display(area).toLocaleString('en-AU', { maximumFractionDigits: places }) +
+          (isHa ? ' ha' : ' m²')
+        )
+      }
+      if (
+        (overlap && display(previous) !== display(current)) ||
+        (works && display(fromWorks!) !== display(toWorks!))
+      ) {
         const start = m.index!,
           end = start + m[0].length
-        hits.push({ start, end, match: m[0], context: text.slice(Math.max(0, start - 60), end + 60) })
+        hits.push({
+          start,
+          end,
+          match: m[0],
+          context: text.slice(Math.max(0, start - 60), end + 60),
+          ...(works
+            ? overlap
+              ? { metric: 'ambiguous' as const }
+              : { metric: 'works' as const, currentArea: replacement(toWorks!) }
+            : { currentArea: replacement(current) }),
+        })
       }
     }
   }
@@ -295,8 +344,11 @@ export function report(text: string, run?: Run, old?: Run, historical = false) {
     matches: hits.length,
     hits,
     sourceChanged: false,
-    newValueHa: hits.length && current != null ? num(current) : null,
-    proposedReplacements: historical ? 0 : hits.length,
+    newValueHa:
+      hits.some((h) => !h.metric) && current != null && (current === 0 || current >= 50)
+        ? num(current)
+        : null,
+    proposedReplacements: historical ? 0 : hits.filter((h) => h.metric !== 'ambiguous').length,
     status: !text
       ? 'not_supplied'
       : historical
@@ -325,6 +377,67 @@ function extract(input: Buffer) {
     },
   })
 }
+// Read the supplied control drawing only. The exact byte check is the
+// registration evidence here. Unrecognised DXFs remain inspection-only.
+function readWattleDrawing(bytes: Buffer, name: string) {
+  if (hash(bytes) !== wb.drawing.sha256) return
+  if (name !== wb.drawing.file)
+    return { reason: 'HOLD_REVISION', notice: 'The control drawing must keep its registered file name.' }
+  const parts = bytes
+    .toString('ascii')
+    .trim()
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+  const pairs = Array.from(
+    { length: parts.length / 2 },
+    (_, i) => [Number(parts[i * 2]), parts[i * 2 + 1]] as const,
+  )
+  const units = pairs.findIndex(([code, tag]) => code === 9 && tag === '$INSUNITS')
+  check(units >= 0 && pairs[units + 1][0] === 70 && pairs[units + 1][1] === '6', 'DXF must use metres.')
+  const rings: Point[][] = []
+  for (let i = 0; i < pairs.length; i++) {
+    if (pairs[i][0] !== 0 || pairs[i][1] !== 'LWPOLYLINE') continue
+    const start = i + 1
+    while (i + 1 < pairs.length && pairs[i + 1][0] !== 0) i++
+    const fields = pairs.slice(start, i + 1)
+    const field = (code: number) => fields.find((row) => row[0] === code)?.[1]
+    check(
+      field(8) === (rings.length ? 'WB07_D_EXCLUDE' : 'WB07_D_WORKS') && field(70) === '1',
+      'Check the closed works and exclusions.',
+    )
+    const pts: Point[] = []
+    fields.forEach(([code, value], j) => {
+      if (code !== 10) return
+      check(fields[j + 1]?.[0] === 20)
+      pts.push([Number(value), Number(fields[j + 1][1])])
+    })
+    check(pts.length >= 3 && pts.length === Number(field(90)) && pts.flat().every(Number.isFinite))
+    rings.push([...pts, pts[0]])
+  }
+  check(
+    rings.length === 3 &&
+      wb.drawing.controls.every(([e, n]) => rings[0].some(([x, y]) => e === x && n === y)),
+    'Check the three survey controls.',
+  )
+  return {
+    registeredDrawing: true,
+    controls: wb.drawing.controls,
+    exclusions: rings.length - 1,
+    validProfile: true,
+    sourceDate: wb.sourceDate,
+    srid: wb.drawing.srid,
+    units: 'metres',
+    needsRegistration: false,
+    layers: {
+      works_d: [
+        {
+          geometry: { type: 'Polygon', coordinates: rings },
+          properties: { revision: 'D', drawing: 'WB-214', case_id: wb.id, data_kind: 'synthetic' },
+        },
+      ],
+    },
+  }
+}
 export async function inspect(file: string, name: string, expectedRevision?: string) {
   const data = readFileSync(file),
     ext = name.split('.').pop()!.toLowerCase()
@@ -347,6 +460,9 @@ export async function inspect(file: string, name: string, expectedRevision?: str
     info.reason = 'HOLD_DWG'
   } else if (ext === 'dxf') {
     check(text().includes('ENTITIES'), 'Invalid DXF')
+    const registered = readWattleDrawing(data, name)
+    if (registered)
+      return { ...info, ...registered, ...(registered.layers ? { counts: { works_d: 1 } } : {}) }
     info.layers = [...new Set([...text().matchAll(/^\s*8\s*\r?\n([^\n\r]+)/gm)].map((m) => m[1]))]
     info.units = text().match(/\$INSUNITS\s+70\s+(\d+)/)?.[1] ?? 'Unknown'
     info.needsRegistration = true
@@ -476,7 +592,7 @@ function kitSource(p: Project) {
   const item = catalogue.cases.find((c) => c.id === p.caseId)
   if (!item) return
   const source = p.sources.find((s) => s.info.verifiedFixture === p.caseId || s.name === item.source)
-  const path = fixtures + '/' + item.source
+  const path = dataPath(item)
   if (
     source &&
     (source.name === item.source || sourceIntact(p, source)) &&
@@ -484,6 +600,46 @@ function kitSource(p: Project) {
     source.hash === hash(readFileSync(path))
   )
     return path
+}
+
+// A saved house style may be restricted to a reviewed source package. Compare
+// the original bytes and the in-memory layers before allowing it to be used.
+export function standardSource(p: Project, plan: Plan) {
+  const s = plan.standard
+  if (!s) return
+  const id = p.caseId
+  check(
+    (id === 'WB07' || id === 'MN00') && s.datasets.includes(id),
+    'This print standard does not include the selected dataset.',
+  )
+  check(
+    !plan.site && !plan.concept && !plan.disturbance && !plan.parcelIds,
+    'This standard requires the supplied project boundary and design.',
+  )
+  check(
+    !plan.survey || s.surveys.includes(plan.surveyRevision ?? 'S1'),
+    'The selected survey is outside this print standard.',
+  )
+  const file = kitSource(p)
+  const expected =
+    id === 'WB07' ? wb.sha256 : 'bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc'
+  check(
+    file && hash(readFileSync(file)) === expected,
+    'Check the approved source file before applying this standard.',
+  )
+  const original = gpkg(file)
+  check(
+    original.srid === p.srid &&
+      Object.keys(original.layers).every(
+        (k) => JSON.stringify(original.layers[k]) === JSON.stringify(p.layers[k]),
+      ),
+    'An approved map layer has changed.',
+  )
+  check(
+    original.layers[plan.source] ||
+      p.sources.some((src) => src.info.replacement?.layer === plan.source && sourceIntact(p, src)),
+    'Select an inspected works revision.',
+  )
 }
 
 export function sourceIntact(p: Project, source: Source) {
@@ -508,7 +664,13 @@ export function verifiedInventory(p: Project, plan: Plan, selected: Layers) {
 }
 
 export function replacementSite(p: Project) {
-  if (p.caseId !== 'MN00' || !p.plan.basis || p.plan.site || p.plan.concept || p.plan.disturbance)
+  if (
+    !['MN00', 'WB07'].includes(p.caseId) ||
+    !p.plan.basis ||
+    p.plan.site ||
+    p.plan.concept ||
+    p.plan.disturbance
+  )
     return false
   return (
     p.srid === 7850 &&
@@ -528,14 +690,15 @@ export async function inspectPackage(p: Project, source: Source) {
   const layers: Layers = info.layers
   const keys = Object.keys(layers)
   if (p.caseId === 'CUSTOM' && !p.runs.length && !p.plan.site && !p.plan.disturbance) {
-    const kit = catalogue.cases.find((c) => hash(readFileSync(fixtures + '/' + c.source)) === digest)
+    const kit = catalogue.cases.find((c) => hash(readFileSync(dataPath(c))) === digest)
     if (kit) {
       p.layers = { ...layers }
       p.srid = info.srid
       p.caseId = kit.id
+      if (kit.id === 'WB07') p.plan.waterWorks = true
       p.plan.survey = true
       info.verifiedFixture = kit.id
-      info.sourceDate = catalogue.fixtureDate
+      info.sourceDate = fixtureDate(kit.id)
       return
     }
   }
@@ -550,10 +713,22 @@ export async function inspectPackage(p: Project, source: Source) {
       'HOLD_REVIEW',
       'Only a single, identified works revision or a verified sample can be assigned for measurement.',
     )
+  if (
+    (p.caseId === 'WB07' || info.registeredDrawing) &&
+    (p.caseId !== 'WB07' ||
+      digest !== wb.drawing.sha256 ||
+      !info.registeredDrawing ||
+      (p.sources[0]?.hash !== wb.sha256 &&
+        !p.sources.some((s) => s.hash === wb.sha256 && s.info.verifiedFixture === 'WB07')))
+  )
+    return decline(
+      'HOLD_REGISTRATION',
+      'Use the registered Wattlebend control drawing with its original WB07 site only.',
+    )
   if (!replacementSite(p))
     return decline(
       'HOLD_SURVEY',
-      'Use a confirmed MN00 sample with its verified site, survey and complete inventory.',
+      'Confirm the sample site, survey and complete inventory before adding a revision.',
     )
   if (survey) {
     if (p.sources.some((s) => s.info.correctedSurvey))
@@ -597,6 +772,8 @@ export async function inspectPackage(p: Project, source: Source) {
   )
   if (a.reason === 'HOLD_OUTSIDE')
     return decline('HOLD_OUTSIDE', 'Verify the site and drawing with the designer.')
+  if (info.registeredDrawing && Math.abs(a.areas.worksM2 - wb.drawing.works) > 0.001)
+    return decline('HOLD_REVIEW', 'Check the CAD area and park exclusions.')
   info.replacement = {
     layer,
     revision,

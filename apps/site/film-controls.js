@@ -18,6 +18,7 @@ export function setupTour(clipLabel, openTour) {
   let active
   let playing = false
   let pending
+  const endMessage = 'End of the tour. Choose a chapter to replay it.'
   let timeOut
   let helpTimer
   let retryTimer
@@ -28,6 +29,11 @@ export function setupTour(clipLabel, openTour) {
     timeOut = setTimeout(() => {
       notice.textContent = ''
     }, 4500)
+  }
+  function clearEnd() {
+    if (notice.textContent !== endMessage) return
+    clearTimeout(timeOut)
+    notice.textContent = ''
   }
   function display(link) {
     if (active === link) return
@@ -56,6 +62,17 @@ export function setupTour(clipLabel, openTour) {
   function select(link, focusVideo = false) {
     clearWait()
     retried = false
+    clearEnd()
+    // On the final frame native WebKit can still have a pause queued, even
+    // after its clock has reset to zero. Reset only while the old play is
+    // still finishing. Normal replays keep the already buffered movie.
+    if (
+      !stream &&
+      !video.paused &&
+      (video.ended || (active === jumps.at(-1) && video.currentTime === 0))
+    ) {
+      video.load()
+    }
     display(link)
     lastTime = pending = Number(link.dataset.seconds)
     start.hidden = true
@@ -120,7 +137,9 @@ export function setupTour(clipLabel, openTour) {
     if (!helpTimer || retried || location.protocol === 'file:') return
     clearTimeout(retryTimer)
     retryTimer = setTimeout(() => {
-      if (waiting() && !help.contains(document.activeElement)) retry()
+      if (!waiting() || help.contains(document.activeElement)) return
+      if (stream?.reading()) progress()
+      else retry()
     }, 12000)
   }
   function watchWait() {
@@ -149,6 +168,7 @@ export function setupTour(clipLabel, openTour) {
   video.addEventListener('error', failed)
   video.addEventListener('loadedmetadata', seek)
   video.addEventListener('playing', () => {
+    clearEnd()
     playing = true
     start.hidden = true
     video.controls = true
@@ -156,8 +176,9 @@ export function setupTour(clipLabel, openTour) {
   video.addEventListener('timeupdate', identify)
   video.addEventListener('seeked', identify)
   video.addEventListener('ended', () => {
+    if (!video.ended || video.seeking) return
     display(jumps.at(-1))
-    announce('End of the tour. Choose a chapter to replay it.')
+    announce(endMessage)
   })
   for (const link of document.querySelectorAll('.jump, [data-cue]')) {
     link.addEventListener('click', (e) => {

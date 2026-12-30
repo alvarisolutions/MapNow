@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { pilotRequest, type Broker } from '../apps/worker/pilot'
 import { hash } from '../apps/worker/data'
 import { unzipSync, strFromU8 } from 'fflate'
+import { applyStandard, examples } from '../packages/contracts/standards'
+import wb from '../packages/training/wattlebend/checks.json'
 import type { Project, Plan, Run } from '../packages/contracts'
 
 export async function exercisePilot(db: Broker) {
@@ -17,8 +19,8 @@ export async function exercisePilot(db: Broker) {
   }
   await assert.rejects(call('/projects', { caseId: 'CUSTOM' }))
   await assert.rejects(call('/projects', { caseId: 'MN00', layers: {} }))
-  const sample: Project = await call('/projects', { caseId: 'MN00', name: 'Redwood Road' })
-  const route = '/p/' + sample.id
+  let sample: Project = await call('/projects', { caseId: 'MN00', name: 'Redwood Road' })
+  let route = '/p/' + sample.id
   const get = (): Promise<Project> => call(route)
   await assert.rejects(call(route + '/upload', { data: 'unsupported' }))
   await assert.rejects(
@@ -95,4 +97,34 @@ export async function exercisePilot(db: Broker) {
   await assert.rejects(call(route + '/archive', { version: sample.version }))
   assert.equal((await call(route + '/archive', { version: final.version })).archived, true)
   console.log('Invited workflow passed on embedded PostGIS. A, B, C, review and S2.')
+  sample = await call('/projects', { caseId: 'WB07' })
+  route = '/p/' + sample.id
+  assert.equal(sample.layers.lots.length, 118)
+  assert.equal(sample.sources[0].hash, wb.sha256)
+  await assert.rejects(call(route + '/trainingSurvey', { version: 1 }))
+  await assert.rejects(
+    call(route + '/plan', {
+      version: 1,
+      plan: { ...sample.plan, standard: { ...examples[0], company: 'Altered' } },
+    }),
+  )
+  await assert.rejects(call(route + '/upload', { data: 'blocked' }))
+  await call(route + '/plan', {
+    version: 1,
+    plan: { ...sample.plan, ...applyStandard(sample.plan, examples[0]) },
+  })
+  const w1 = await calculate('A')
+  const w2 = await calculate('B')
+  assert.deepEqual(w2.changes.redrawn, ['F02', 'F03', 'F05'])
+  assert.deepEqual(w2.changes.reused, ['F01', 'F04'])
+  assert.equal(w2.origins.F01, w1.origins.F01)
+  assert.ok(Math.abs(w2.areas.overlapM2! - wb.plans.B.overlap) < 0.001)
+  const draft = await call(route + '/text')
+  const results = await call(route + '/report', { old: w1.id, run: w2.id, text: draft.text })
+  assert.equal(results.hits.length, 2)
+  const w3 = await calculate('C', true)
+  assert.equal(w3.areas.overlapM2, null)
+  assert.equal(w3.holds.F05, 'HOLD_SURVEY_GAP')
+  assert.ok(Math.abs(w3.areas.gapM2! - wb.plans.C.outside) < 0.001)
+  console.log('Wattlebend A, B and partial C passed. Custom styles and foreign surveys rejected.')
 }

@@ -19,6 +19,7 @@ export async function installLaunch(user: string, other: string, org: string, or
     '20261227132047_pilot_access',
     '20261227132132_demo_enquiries',
     '20261227143714_operator_access',
+    '20261229140345_wattlebend_pilot',
   ]) {
     await execute(readFileSync('supabase/migrations/' + f + '.sql', 'utf8'))
   }
@@ -88,6 +89,24 @@ export async function verifyLaunch(user: string, other: string, org: string, org
   assert.deepEqual(await pilot('create', create), { saved: true })
   assert.equal((await pilot('list', {})).length, 1)
   assert.deepEqual(await pilot('list', {}, other), [])
+  const wb = randomUUID()
+  const w = { ...state, id: wb, name: 'Wattlebend', caseId: 'WB07' }
+  await pilot('create', { project: wb, state: JSON.stringify(w) })
+  for (const changed of [{ caseId: 'MN00' }, { layers: { vegetation_s2: [] } }])
+    await assert.rejects(
+      pilot('save', {
+        project: wb,
+        version: 1,
+        state: JSON.stringify({ ...w, version: 2, ...changed }),
+      }),
+    )
+  await assert.rejects(
+    pilot('save', {
+      project: pid,
+      version: 1,
+      state: JSON.stringify({ ...state, version: 2, caseId: 'WB07' }),
+    }),
+  )
   await assert.rejects(pilot('open', { project: pid }, other))
   await assert.rejects(pilot('save', { project: pid, version: 1, state: create.state }, other))
   const doc = { ...state, version: 2, runs: [{ id: run, manifest: { 'DRAFT.zip': digest('test') } }] }
@@ -135,10 +154,17 @@ export async function verifyLaunch(user: string, other: string, org: string, org
   const options = { contacted: false, offset: 0 }
   assert.equal((await pilot('directory', {}, other)).inbox, false)
   assert.equal((await pilot('directory', {}, other)).pending, null)
+  await assert.rejects(pilot('pending', {}, other))
   await assert.rejects(pilot('inbox', options, other))
   await execute(
     `insert into private.demo_managers(actor,expires) values('${other}',now()+interval '24 hours')`,
   )
+  const badge = await pilot('pending', {}, other)
+  assert.equal(badge.pending, 1)
+  assert.ok(badge.latest > 0)
+  assert.deepEqual(Object.keys(badge).sort(), ['latest', 'pending'])
+  await assert.rejects(pilot('pending', {}, other, formKey))
+  await assert.rejects(pilot('pending', {}, other, pilotKey, 'aal1'))
   assert.equal((await pilot('directory', {}, other)).pending, 1)
   await assert.rejects(pilot('inbox', options, other, pilotKey, 'aal1'))
   await assert.rejects(pilot('inbox', options, other, formKey))
@@ -149,11 +175,13 @@ export async function verifyLaunch(user: string, other: string, org: string, org
   const { id } = result.rows[0]
   await assert.rejects(pilot('erase', { id, confirm: false }, other))
   assert.deepEqual(await pilot('contacted', { id, contacted: true }, other), { updated: true })
+  assert.deepEqual(await pilot('pending', {}, other), { pending: 0, latest: 0 })
   assert.equal((await pilot('directory', {}, other)).pending, 0)
   assert.equal((await pilot('inbox', { ...options, contacted: true }, other)).total, 1)
   assert.deepEqual(await pilot('erase', { id, confirm: true }, other), { updated: true })
   assert.equal((await pilot('inbox', { ...options, contacted: true }, other)).total, 0)
   await execute(`update private.demo_managers set enabled=false where actor='${other}'`)
+  await assert.rejects(pilot('pending', {}, other))
   await assert.rejects(pilot('inbox', options, other))
   for (const role of ['anon', 'authenticated']) {
     for (const table of [

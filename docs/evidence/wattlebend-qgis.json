@@ -1,0 +1,40 @@
+{
+  "scope": "Synthetic WB07 only. Areas in square metres.",
+  "qgis": "3.44.14-Solothurn",
+  "crs": "EPSG:7850",
+  "features": 156,
+  "layers": 15,
+  "site": 218614.55525016785,
+  "fixtureSha256": "a20c0900c6c5ae8d0a23baf85d8792f6f0ba2ab45ab57338cf79546332abecdf",
+  "drawingSha256": "e7054eccaf00ef5f71b956021e2329115274c6b0338968c0d581e60dd3c76ae0",
+  "results": {
+    "A": {
+      "overlap": 20764.158669186174,
+      "lotLineRoundingM2": 0.11604547910974361,
+      "works": 109591.91550780088,
+      "lots": 118,
+      "outside": 0
+    },
+    "B": {
+      "overlap": 14129.857945475378,
+      "lotLineRoundingM2": 0.10596049405285157,
+      "works": 100990.8361012917,
+      "lots": 104,
+      "outside": 0
+    },
+    "C": {
+      "outside": 1636.2064041495323,
+      "overlap": null,
+      "works": 105105.4801171571,
+      "lots": 104
+    },
+    "D": {
+      "works": 102551.70194230229,
+      "overlap": 14129.85794542858,
+      "outside": 0,
+      "parkExclusions": 2,
+      "maxControlOffsetM": 0,
+      "matchedControls": 3
+    }
+  }
+}

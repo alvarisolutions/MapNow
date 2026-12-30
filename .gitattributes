@@ -6,3 +6,4 @@ docs/consultant-trial/Facilitator/Observation_log.csv -text
 *.gpkg binary
 *.tif binary
 *.pdf binary
+packages/training/wattlebend/*.dxf -text

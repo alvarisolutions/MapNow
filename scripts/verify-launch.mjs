@@ -13,21 +13,43 @@ const name = 'MapNow/05 Facilitator/Pilot results.html'
 const data = unzipSync(await readFile(out + '/MapNow-Launch-Kit.zip'))
 const participant = unzipSync(data['MapNow/04 Participant/MapNow-Consultant-Exercise.zip'])
 const baseline = unzipSync(await readFile('output/MapNow-Consultant-Exercise.zip'))
-assert.deepEqual(Object.keys(participant).sort(), Object.keys(baseline).sort())
+// This reference is for reading labels in a GIS. The app and test kit retain
+// the original inventory. Pin both editions independently after QGIS review.
+const originalReference = 'Consultant/Inputs/MN00.gpkg'
+const namedReference = 'Consultant/Inputs/MN00-Redwood-Road.gpkg'
+const expectedFiles = Object.keys(baseline).map((k) => (k === originalReference ? namedReference : k))
+assert.deepEqual(Object.keys(participant).sort(), expectedFiles.sort())
 for (const [name, file] of Object.entries(baseline)) {
   if (name === 'Consultant/Consultant_Brief.pdf') {
     const brief = await PDFDocument.load(participant[name])
     assert.equal(brief.getPageCount(), 1)
     assert.equal(brief.getTitle(), 'MapNow | Redwood Road consultant exercise')
+  } else if (name === originalReference) {
+    const named = Buffer.from(participant[namedReference])
+    assert.equal(
+      createHash('sha256').update(file).digest('hex'),
+      'bc9ed23dc1c112cbeb74cd05ffe88bf90d5d09f80f5c4f5101084b071231d0bc',
+    )
+    assert.equal(
+      createHash('sha256').update(named).digest('hex'),
+      '325da096d1addb8c93fb96e96a34f33aa88376d981ebe76ff0b0e7b179011f38',
+    )
+    assert(named.includes('Redwood Road') && named.includes('Smith Street'))
+    assert(!named.includes('Example Road') && !named.includes('Sample Avenue'))
   } else assert.deepEqual(participant[name], file)
 }
 const proof = await PDFDocument.load(data['MapNow/05 Facilitator/MapNow-Print-Review.pdf'])
 assert.equal(proof.getPageCount(), 6)
 for (const page of proof.getPages()) {
-  assert.ok(Math.abs(page.getWidth() * 25.4 / 72 - 420) < 0.02)
-  assert.ok(Math.abs(page.getHeight() * 25.4 / 72 - 297) < 0.02)
+  assert.ok(Math.abs((page.getWidth() * 25.4) / 72 - 420) < 0.02)
+  assert.ok(Math.abs((page.getHeight() * 25.4) / 72 - 297) < 0.02)
 }
 assert.equal(proof.getForm().getFields().length, 24)
+assert.equal(
+  createHash('sha256').update(data['MapNow/05 Facilitator/Observation_log.csv']).digest('hex'),
+  '0c70b71377b6957f51b060144aa4a55de0857739e638a9459abc251143a06f29',
+  'Only issue the original blank observation log',
+)
 const costs = unzipSync(data['MapNow/05 Facilitator/MapNow-Pilot-Costs.xlsx'])
 const sheetNames = Object.keys(costs).filter((p) => /^xl\/worksheets\/sheet\d+\.xml$/.test(p))
 assert.equal(sheetNames.length, 2)
@@ -74,6 +96,14 @@ assert.ok(demo.getPages().every((p) => Math.abs(p.getWidth() / p.getHeight() - 1
 const share = unzipSync(await readFile(out + '/MapNow-Share.zip'))
 const videoGuide = await PDFDocument.load(share['MapNow/MapNow-Video-Guide.pdf'])
 assert.equal(videoGuide.getPageCount(), 1)
+const comparison = await PDFDocument.load(share['MapNow/MapNow-Redwood-Comparison.pdf'])
+assert.equal(comparison.getPageCount(), 3)
+const park = await PDFDocument.load(share['MapNow/MapNow-Wattlebend-Comparison.pdf'])
+assert.equal(park.getPageCount(), 5)
+for (const p of [...comparison.getPages(), ...park.getPages()]) {
+  assert(Math.abs((p.getWidth() * 25.4) / 72 - 210) < 0.01)
+  assert(Math.abs((p.getHeight() * 25.4) / 72 - 297) < 0.01)
+}
 const planner = await PDFDocument.load(data['MapNow/02 Sales/MapNow-Demo-Planner.pdf'])
 assert.equal(planner.getPageCount(), 2)
 const sheetIndex = Buffer.from(data['MapNow/02 Sales/MapNow-Source-Index.csv']).toString('utf8')
@@ -86,9 +116,36 @@ assert.deepEqual(
   new Set(storyLinks),
   new Set(['site', 'water', 'survey', 'clearing', 'report', 'review']),
 )
+const guide = await PDFDocument.load(data['MapNow/02 Sales/MapNow-Sales-Guide.pdf'])
+assert.equal(guide.getPageCount(), 8)
+const evidence = JSON.parse(Buffer.from(data['MapNow/06 Operations/map-quality.json']).toString('utf8'))
+assert.equal(evidence.profile, 'vector-draft-v3')
+for (const [name, mode, id, size] of [
+  ['01 Share/Redwood-Road-B.pdf', 'desktop-landscape', 'MN00-B', [420, 297]],
+  ['01 Share/Wattlebend-B.pdf', 'desktop-landscape', 'WB07-B', [420, 297]],
+  ['03 Training/Wattlebend-B-A4.pdf', 'desktop-portrait', 'WB07-B', [210, 297]],
+]) {
+  const bytes = data['MapNow/' + name]
+  const doc = await PDFDocument.load(bytes)
+  assert.equal(doc.getPageCount(), 5)
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), evidence.modes[mode].proofs[id].pdf)
+  for (const page of doc.getPages()) {
+    assert.ok(Math.abs((page.getWidth() * 25.4) / 72 - size[0]) < 0.02)
+    assert.ok(Math.abs((page.getHeight() * 25.4) / 72 - size[1]) < 0.02)
+  }
+}
+const drawing = data['MapNow/03 Training/WB07_works_D.dxf']
+assert.deepEqual(Buffer.from(drawing), await readFile('packages/training/wattlebend/WB07_works_D.dxf'))
+assert.equal(
+  (await PDFDocument.load(data['MapNow/06 Operations/MapNow-Public-Water-Check.pdf'])).getPageCount(),
+  1,
+)
 const allowed = [
   'Redwood-Road-B.pdf',
+  'Wattlebend-B.pdf',
   'MapNow-Demo.pdf',
+  'MapNow-Redwood-Comparison.pdf',
+  'MapNow-Wattlebend-Comparison.pdf',
   'MapNow-Overview.pdf',
   'MapNow-Training.mp4',
   'MapNow-Training.srt',
@@ -96,10 +153,7 @@ const allowed = [
   'MapNow-Video-Guide.pdf',
   'Transcript.txt',
 ]
-assert.deepEqual(
-  Object.keys(share).sort(),
-  allowed.map((n) => 'MapNow/' + n).sort(),
-)
+assert.deepEqual(Object.keys(share).sort(), allowed.map((n) => 'MapNow/' + n).sort())
 for (const file of allowed) assert.deepEqual(share['MapNow/' + file], data['MapNow/01 Share/' + file])
 for (const [key, bytes] of Object.entries(data)) {
   const full = resolve(scratch, key)

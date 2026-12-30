@@ -190,6 +190,33 @@
   color: #062e2b;
   font-weight: 655;
 }
+.watch-next {
+  border-top: 1px solid #ffffff42;
+  margin: 24px 12px 0;
+  padding-top: 24px;
+}
+.watch-next h3 {
+  font-size: 1.22rem;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+.watch-next p {
+  color: #deeee9;
+  font-size: 0.96rem;
+  margin: 6px 0 12px;
+}
+.chapter-menu .watch-next a {
+  color: var(--lime);
+  font-weight: 620;
+  width: fit-content;
+  margin-left: -12px;
+}
+.chapter-menu .watch-next span {
+  color: inherit;
+  width: auto;
+  border-left: 1px solid #ffffff52;
+  padding-left: 11px;
+}
 .notes {
   padding-block: 64px;
   display: grid;
@@ -209,8 +236,17 @@
   font-size: 1.1rem;
 }
 .case-notes .filelink {
-  margin-top: 24px;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
   color: var(--green);
+}
+.case-notes .filelink svg {
+  flex: none;
 }
 .method {
   border-left: 1px solid var(--edge);
@@ -280,6 +316,14 @@
   .theatre {
     grid-template-columns: 1fr;
     gap: 22px;
+  }
+  .watch-next {
+    margin: 12px 8px 0;
+    padding-top: 12px;
+  }
+  .watch-next h3,
+  .watch-next p {
+    display: none;
   }
   .chapter-menu ol {
     grid-template-columns: 1fr 1fr;

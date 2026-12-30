@@ -2,9 +2,13 @@
 
 ## What the release can handle
 
-[The hosted workspace](https://mapnow-five.vercel.app/sign-in) runs Redwood Road with design revisions A, B and C and the supplied S2 replacement survey. Each user has their own projects. A specialist referral is a saved exercise within the same account. It does not send an email or grant someone else access. Use the Windows edition for Test Studio and practice imports. Keep client information out of both.
+[The hosted workspace](https://mapnow-five.vercel.app/sign-in) offers Redwood Road (MN00) and Wattlebend (WB07), each with designs A, B and C and two built-in consultancy standards. The supplied S2 survey belongs to MN00 only. Wattlebend C remains on hold for F05. Local standard files and the registered practice DXF stay on desktop. Each user has their own projects. A specialist referral is a saved exercise within the same account. It does not send an email or grant someone else access. Use the Windows edition for Test Studio and practice imports. Keep client information out of both.
 
-A user can create up to eight samples, including archived ones. Each sample holds up to sixteen saved sets. Stored project text has a 384,000-byte limit and each archive is at most 4,200,000 bytes. The hosted function reconstructs a private working directory for each command, verifies previous files, calculates through Supabase PostGIS and saves state with a checked version. It cleans up scratch files at the end of the request. The pilot uses bounded requests and private database archives. Large imports, durable production queues and a separate GIS worker still require the work listed in [implementation](../implementation.md).
+A user can create up to eight samples, including archived ones. Each sample holds up to sixteen saved sets. Stored project text has a 480,000-byte limit and each archive is at most 4,200,000 bytes. The hosted function reconstructs a private working directory for each command, verifies previous files, calculates through Supabase PostGIS and saves state with a checked version. It cleans up scratch files at the end of the request. The pilot uses bounded requests and private database archives. Large imports, durable production queues and a separate GIS worker still require the work listed in [implementation](../implementation.md).
+
+## Sign-in template
+
+Use the MapNow sign-in code template under `deploy/hosted/supabase/templates`. Keep the eight-digit token and ten-minute expiry consistent with the project. Check the linked project and database dry run, then preview `supabase config push --workdir deploy/hosted --remote=<approved-ref>` without `--yes`. Review the listed fields before approving any change. `config diff` alone omits changes to local template HTML. Repeat the preview to confirm the remote template matches. Updating this template leaves enquiry email disabled.
 
 ## Give an approved user access
 
@@ -17,7 +21,9 @@ A user can create up to eight samples, including archived ones. Each sample hold
 
 ## Manage demo requests
 
-Only a designated Catalise operator may see names and work emails. For a separately approved operator, fill the two declarations in [enquiry-manager.sql](enquiry-manager.sql) in a private admin session. Use the verified Auth UUID and the agreed end time with its time zone. A new grant must end within the active training membership. The statement refuses an existing grant. Review renewals and earlier withdrawals individually. Verify that the operator sees the inbox while a trainee does not. There is no operator grant in a new training invitation.
+Only a designated MapNow operator may see names and work emails. For a separately approved operator, fill the two declarations in [enquiry-manager.sql](enquiry-manager.sql) in a private admin session. Use the verified Auth UUID and the agreed end time with its time zone. A new grant must end within the active training membership. The statement refuses an existing grant. Review renewals and earlier withdrawals individually. Verify that the operator sees the inbox while a trainee does not. There is no operator grant in a new training invitation.
+
+In an open, focused workspace, a private bell checks the number of New requests about every 45 seconds and on return. It requests a count and latest identifier only. A new arrival shows a temporary alert. A failed check displays an unavailable state. The next check retries. Loss of the operator grant removes access. A closed tab receives nothing. Email notifications, auto-replies and automatic invitations remain disabled. When no operator is assigned, an authorised administrator must check the register directly.
 
 Open **Projects → Demo enquiries**. Review New, copy the work email, respond through the approved business account, then select Mark contacted. This button records status only. Check for duplicate requests before contacting anyone. Use Contacted → Return to New to correct a mistaken status. A confirmed removal deletes the entry from the active register. Handle corrections, retention, backups and any external correspondence under the approved business policy. Keep names, case notes and contacts out of Git, screenshots and training recordings.
 
@@ -28,7 +34,7 @@ select count(*) as waiting, min(created_at) as oldest
 from private.demo_enquiries where contacted_at is null;
 ```
 
-The public form accepts business contact details and a fixed topic only. It uses a separate gateway key. The register suppresses duplicates within fifteen minutes. A daily keyed digest of the request address supports a five-attempt, ten-minute limit and the overall 120-attempt hourly limit. Expired quota records are cleared during intake. Review old contacts and quota records regularly. No contact is forwarded automatically. For a form outage, restore the verified public-only site with the Catalise contact link.
+The public form accepts business contact details and a fixed topic only. It uses a separate gateway key. The register suppresses duplicates within fifteen minutes. A daily keyed digest of the request address supports a five-attempt, ten-minute limit and the overall 120-attempt hourly limit. Expired quota records are cleared during intake. Review old contacts and quota records regularly. No contact is forwarded automatically. During a form outage the public-only build offers the recorded demonstration without collecting contact details. Restore the connected release after checking the register.
 
 ## Withdraw access and recover
 

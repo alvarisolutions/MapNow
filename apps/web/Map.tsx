@@ -82,9 +82,13 @@ export function MapCanvas({
       : [389970, 6459970, 390330, 6460190]
   const cx = (west + east) / 2,
     cy = (north + south) / 2
+  // Keep the complete survey inside the view with room for the request bar.
+  // Only the fictional subdivision has this inset and survey extent.
+  const subdivision = p.caseId === 'WB07' && !plan.site && !extent?.length && !compact
   const fitScale = Math.min(
-    (w * (compact ? 0.73 : 0.66)) / (east - west),
-    (h * (compact ? 0.68 : 0.57)) / (north - south),
+    (w * (compact ? 0.73 : subdivision ? 0.765 : 0.66)) / (east - west),
+    (h * (compact ? 0.68 : subdivision && h >= 790 ? 0.675 : subdivision && h >= 670 ? 0.625 : 0.57)) /
+      (north - south),
   )
   const c = camera || local || { x: cx, y: cy - (compact ? 0 : 10), z: 1 }
   const scale = fitScale * c.z
@@ -124,15 +128,17 @@ export function MapCanvas({
   }
   const shown = [
     'parcels',
-    'roads',
+    ...(p.caseId === 'WB07' ? [] : ['roads']),
     'wetlands',
     'drainage',
     'vegetation',
+    ...(p.caseId === 'WB07' ? ['roads'] : []),
     'survey_extent',
     'retention',
     'earthworks',
     'envelope',
     'works',
+    ...(!overlay && !compact ? ['streets', 'lots', 'open_space', 'trees', 'quadrats'] : []),
     ...(!compact ? ['overlap'] : []),
     ...(overlay ? ['added', 'removed'] : []),
     'site',
@@ -235,7 +241,7 @@ export function MapCanvas({
               <rect width="9" height="9" fill={palette[k][2]} opacity={k === 'added' ? 0.58 : 0.18} />
               <path
                 d={k === 'gap' ? 'M1 0V9M0 1H9' : 'M1 0V9'}
-                stroke={palette[k][1]}
+                stroke={k === 'works' && plan.standard ? plan.standard.works : palette[k][1]}
                 opacity=".64"
                 strokeWidth="1.4"
               />
@@ -244,7 +250,7 @@ export function MapCanvas({
         </defs>
         {aerial ? (
           <g transform={`translate(${bx} ${by}) scale(${scale})`} opacity={opacity.context ?? 1}>
-            <Basemap asset={plate.asset} />
+            <Basemap layer={plate} />
           </g>
         ) : (
           <rect width={w} height={h} fill={'url(#' + uid + 'grid)'} />
@@ -252,7 +258,13 @@ export function MapCanvas({
         {shown.map((k) => (
           <g key={k} opacity={opacity[k] ?? 1} display={opacity[k] === 0 ? 'none' : undefined}>
             {l[k]?.map((f, i) => {
-              const [, stroke, fill, dash] = palette[k],
+              const [, baseStroke, fill, dash] = palette[k],
+                stroke =
+                  (k === 'works'
+                    ? plan.standard?.works
+                    : k === 'site'
+                      ? plan.standard?.boundary
+                      : undefined) || baseStroke,
                 d = path(f.geometry)
               const cls = f.properties.class_code
               const isBoundary = ['site', 'survey_extent', 'works', 'added', 'removed', 'gap'].includes(
@@ -260,7 +272,8 @@ export function MapCanvas({
               )
               const isRoad = k === 'roads',
                 isLine = k === 'drainage' || isRoad
-              const color = colors[cls] || fill
+              const color =
+                (p.caseId === 'WB07' && cls === 'completely_degraded' ? '#e3c6a6' : colors[cls]) || fill
               const sw = isBoundary
                 ? 2.9
                 : isRoad
@@ -268,9 +281,44 @@ export function MapCanvas({
                   : k === 'drainage'
                     ? 2.6
                     : 1.2
-              const [x, y] = pos(points(f.geometry)[0] || [0, 0])
+              const wbRoad = k === 'roads' && p.caseId === 'WB07'
+              const anchor = wbRoad ? (i === 0 ? 2 : 6) : 0
+              const [x, y] = pos(points(f.geometry)[anchor] || [0, 0])
+              if (f.geometry.type === 'Point') {
+                const quad = k === 'quadrats'
+                return (
+                  <g key={i} data-layer={k} data-i={i} transform={`translate(${x},${y})`}>
+                    {quad ? (
+                      <rect
+                        x="-4"
+                        y="-4"
+                        width="8"
+                        height="8"
+                        stroke={stroke}
+                        strokeWidth="2"
+                        fill={fill}
+                      />
+                    ) : (
+                      <circle r="4.4" stroke={stroke} strokeWidth="2" fill={fill} />
+                    )}
+                    <title>
+                      {palette[k][0]} · {f.properties.label}
+                    </title>
+                    {scale > 1.1 && (
+                      <text
+                        className="roadText"
+                        x={6}
+                        y={k === 'quadrats' ? 10 : -4}
+                        pointerEvents="none"
+                      >
+                        {f.properties.label}
+                      </text>
+                    )}
+                  </g>
+                )
+              }
               const vertical = isRoad && points(f.geometry)[1][0] === points(f.geometry)[0][0]
-              const [x1, y1] = isRoad ? pos(points(f.geometry)[1]) : [x, y]
+              const [x1, y1] = isRoad ? pos(points(f.geometry)[anchor + 1]) : [x, y]
               return (
                 <g key={i} data-layer={k} data-i={i}>
                   {(isRoad || isBoundary) && (
@@ -289,7 +337,11 @@ export function MapCanvas({
                     stroke={stroke}
                     strokeOpacity={isRoad && aerial ? 0.32 : 1}
                     strokeWidth={sw}
-                    strokeDasharray={dash || (k === 'parcels' ? '4 3' : undefined)}
+                    strokeDasharray={
+                      k === 'works' && plan.standard?.symbol === 'dashed'
+                        ? '9 5'
+                        : dash || (k === 'parcels' ? '4 3' : undefined)
+                    }
                     fill={
                       ['works', 'gap', 'retention', 'removed', 'added', 'overlap'].includes(k)
                         ? 'url(#' + uid + k + ')'
@@ -318,16 +370,45 @@ export function MapCanvas({
                       <title>Illustrative lot layout · excluded from calculations</title>
                     </path>
                   )}
-                  {isRoad && f.properties.label && scale > 0.59 && (
-                    <text
-                      className="roadText"
-                      textAnchor="middle"
-                      transform={`translate(${(x + x1) / 2} ${(y + y1) / 2}) rotate(${vertical ? -90 : 0})`}
-                      dy="4"
-                    >
-                      {mapName(p.caseId, f.properties.label)}
-                    </text>
-                  )}
+                  {k === 'open_space' &&
+                    scale > 0.9 &&
+                    (() => {
+                      const [w, s, e, n] = bounds([f.geometry])
+                      const [u, v] = pos([(w + e) / 2, (s + n) / 2])
+                      const marker =
+                        opacity.quadrats !== 0 &&
+                        l.quadrats?.some((q) => {
+                          const [qx, qy] = pos(q.geometry.coordinates)
+                          return Math.abs(qx - u) < 56 && Math.abs(qy - v) < 23
+                        })
+                      return (
+                        <text
+                          className="roadText"
+                          textAnchor="middle"
+                          x={u}
+                          y={v + (marker ? -14 : 3)}
+                          pointerEvents="none"
+                        >
+                          {f.properties.label}
+                        </text>
+                      )
+                    })()}
+                  {isRoad &&
+                    f.properties.label &&
+                    scale > 0.59 &&
+                    (!wbRoad ||
+                      (i === 1
+                        ? (x + x1) / 2 < w - 20 && (x + x1) / 2 > 20
+                        : (x + x1) / 2 < w - 52 && (x + x1) / 2 > 52)) && (
+                      <text
+                        className="roadText"
+                        textAnchor="middle"
+                        transform={`translate(${(x + x1) / 2} ${(y + y1) / 2}) rotate(${wbRoad && i === 1 ? 73.8 : vertical ? -90 : 0})`}
+                        dy="4"
+                      >
+                        {mapName(p.caseId, f.properties.label)}
+                      </text>
+                    )}
                 </g>
               )
             })}
@@ -335,7 +416,7 @@ export function MapCanvas({
         ))}
         {base && opacity.site !== 0 && !compact && scale > 0.55 && (
           <g
-            transform={`translate(${pos([cx, north])[0]} ${pos([cx, north])[1] - 14})`}
+            transform={`translate(${pos([cx, north])[0]} ${pos([cx, north])[1] - 14 - (subdivision && opacity.survey_extent !== 0 && h >= 720 ? 35 * scale : 0)})`}
             pointerEvents="none"
           >
             <rect x="-68" y="-26" width="136" height="28" rx="6" fill="#144c3c" />

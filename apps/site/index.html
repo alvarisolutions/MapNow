@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://mapnow-five.vercel.app/">
   <link rel="canonical" href="https://mapnow-five.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:image:alt" content="A fictional aerial landscape and the MapNow film title, Generate maps in minutes.">
+  <meta property="og:image:alt" content="MapNow shows the Redwood Road works plan over a fictional aerial. Maps in minutes.">
   <link rel="icon" href="/mark.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/inter-latin.woff2">
   <link rel="preload" as="image" href="/story/aerial.webp">
@@ -29,7 +29,7 @@
       <nav aria-label="Main" id="navigation">
         <a href="#workflow">Why MapNow</a>
         <a href="#specialists">Specialist review</a>
-        <a href="#questions">FAQs</a>
+        <a href="#savings">Estimate savings</a>
       </nav>
       <div class="head-actions">
         {{PILOT_LINK}}
@@ -43,16 +43,18 @@
       <div class="wrap hero">
         <div class="intro">
           <p class="kicker"><span class="bar"></span>For environmental consultants</p>
-          <h1>Generate maps <em>in minutes.</em></h1>
-          <p class="lead">MapNow automates routine cartography. Generate five draft maps in-house as you write, shorten report lead times and save on repeat drafting.</p>
+          <h1>Generate environmental <span>report maps</span> <em>in minutes.</em></h1>
+          <p class="lead">MapNow automates routine cartography. Generate five draft maps in-house while you write, so you can shorten report lead times and save on repeat drafting.</p>
           <div class="actions">
-            <a class="btn play-film" href="/watch" data-film>{{CirclePlay}} Watch the video <span>{{RUNTIME}}</span></a>
+            <a class="btn play-film" href="/overview" data-film="overview" aria-label="Watch quick overview, 59 seconds">{{CirclePlay}} Quick overview <span>{{OVERVIEW_RUNTIME}}</span></a>
+            <a class="btn play-film full-demo" href="/watch" data-film="redwood" aria-label="Watch full demo, 4 minutes 22 seconds">{{CirclePlay}} Full demo <span>{{RUNTIME}}</span></a>
           </div>
+          <a class="inspect" href="/example/Wattlebend-B.pdf#page=2" target="_blank" rel="noopener">{{FileText}} Inspect a sample map {{ArrowUpRight}}</a>
           <p class="availability">{{LockKeyhole}} Invitation-only pilot <span aria-hidden="true">·</span> Fictional data</p>
         </div>
         <figure class="product-view">
-          <img src="/story/workspace.webp" width="1728" height="1116" fetchpriority="high"
-            alt="Five maps ready to generate in MapNow. The fictional site, proposed works and vegetation layers appear over an AI-generated aerial illustration.">
+          <img src="/story/workspace.webp" width="1800" height="904" fetchpriority="high"
+            alt="Five drafts ready to generate for the fictional Wattlebend subdivision. The site, proposed lots, parks and survey records appear over an AI-generated aerial.">
         </figure>
       </div>
     </div>
@@ -68,14 +70,92 @@
           </article>
           <article>
             <div class="step-symbol">{{RefreshCw}}</div>
-            <h3>Repeated drafting eats into a fixed fee.</h3>
+            <h3>Small revisions eat into a fixed fee.</h3>
             <p>When the works boundary moves, MapNow identifies the affected sheets. Generate the revision in-house and reuse the unchanged maps to save drafting time.</p>
           </article>
           <article>
             <div class="step-symbol">{{ScanText}}</div>
-            <h3>A design change leaves old figures in the text.</h3>
-            <p>MapNow checks a report extract for the old area in hectares and square metres. You decide which references to update and which describe an earlier design.</p>
+            <h3>Old figures slip into the report.</h3>
+            <p>MapNow flags previous works and overlap areas in a report extract, in hectares or square metres. You decide which references to update and which describe an earlier design.</p>
           </article>
+        </div>
+      </div>
+    </section>
+    <section class="process" aria-labelledby="automatic-title">
+      <div class="wrap">
+        <div class="sequence">
+          <p class="kicker"><span class="bar"></span>How it works</p>
+          <h2 id="automatic-title">From one brief to five draft maps.</h2>
+          <ol>
+            <li><h3>Confirm the inputs</h3><p>Choose the site boundary, proposed works and survey version. Select your team’s print standard.</p></li>
+            <li><h3>Generate automatically</h3><p>MapNow draws the maps, calculates areas and prepares a PDF set, individual images and a change log.</p></li>
+            <li><h3>Review with your team</h3><p>Check the figures as you write. If survey coverage falls short, keep the unaffected maps and refer the gap.</p></li>
+          </ol>
+        </div>
+        <figure class="output-proof">
+          <a href="/example/Wattlebend-B.pdf#page=2" target="_blank" rel="noopener">
+            <img loading="lazy" src="/example/Wattlebend-B.webp" width="1420" height="1004" alt="Development footprint on a generated MapNow sheet with numbered lots, two parks, legend and title block.">
+            <span>Open the five A3 sheets {{ArrowUpRight}}</span>
+          </a>
+          <figcaption>Fictional inputs · AI aerial for context only · PDF</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="savings" class="estimate wrap block" aria-labelledby="estimate-title">
+      <div>
+        <p class="kicker"><span class="bar"></span>Savings calculator</p>
+        <h2 id="estimate-title">What could you save on routine maps?</h2>
+        <p class="estimate-lead">Start with the external fees your team could avoid. Leave complex work with specialists and include the time your consultants need to prepare and check each map.</p>
+      </div>
+      <noscript>Multiply annual report volume by maps per report, the routine share and the avoidable fee per map. Deduct extra staff time, software and setup for a first-year comparison.</noscript>
+      <div id="calculator" hidden>
+        <div class="assumptions">
+          <div class="estimate-top">
+            <h3>Try your figures</h3>
+            <button type="button" data-reset>{{RefreshCw}} Reset example</button>
+          </div>
+          <p>Illustrative figures in Australian dollars. Use the same GST basis throughout.</p>
+          <div class="estimate-grid">
+            <label>Reports per month<input id="cost-reports" type="number" inputmode="numeric" min="0" required step="1" value="12" autocomplete="off"></label>
+            <label>Maps per report<input id="cost-maps" type="number" inputmode="numeric" min="0" required step="1" value="5" autocomplete="off"></label>
+            <label>Routine share (%)<input id="cost-share" type="number" inputmode="decimal" min="0" max="100" required step="0.01" value="60" autocomplete="off"></label>
+            <label>Avoidable fee per map ($)<input id="cost-fee" type="number" inputmode="decimal" min="0" required step="0.01" value="150" autocomplete="off"></label>
+          </div>
+          <details>
+            <summary>Include staff, software and setup costs {{Plus}}</summary>
+            <p>Enter all four amounts to estimate the first year. Use zero where a cost doesn’t apply. Include internal revisions and review. Use your own software and setup estimates.</p>
+            <div class="estimate-grid">
+              <label>Internal minutes per map<input id="cost-minutes" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off"></label>
+              <label>Staff cost per hour ($)<input id="cost-hourly" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off"></label>
+              <label>Software per month ($)<input id="cost-software" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off"></label>
+              <label>One-off setup ($)<input id="cost-setup" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off"></label>
+            </div>
+          </details>
+          <p data-value="error" role="alert"></p>
+          <p class="estimate-privacy">{{LockKeyhole}} Calculated in your browser. MapNow never receives these figures.</p>
+        </div>
+        <div class="estimate-result">
+          <h3>Annual fees you could avoid</h3>
+          <strong data-value="gross"></strong>
+          <p data-value="routine"></p>
+          <div data-value="costs" hidden>
+            <dl>
+              <div><dt>Extra staff time</dt><dd data-value="labour"></dd></div>
+              <div><dt>Software and setup</dt><dd data-value="fixed"></dd></div>
+            </dl>
+            <p data-value="netLabel"></p>
+            <strong data-value="net"></strong>
+            <p data-value="breakeven"></p>
+          </div>
+          <p data-value="incomplete">Before internal costs. Enter staff, software and setup costs to see the first-year result and break-even point.</p>
+          <p class="estimate-speech" role="status" aria-atomic="true" data-value="spoken"></p>
+          <p class="formula" data-value="method"></p>
+          <p data-value="summary"></p>
+          <p class="qualified">A planning estimate only. Actual savings depend on your workload, data readiness and review process.</p>
+          <div class="result-actions">
+            <button type="button" data-print>{{Printer}} Print estimate</button>
+            <a href="#demo">Discuss a pilot {{ArrowRight}}</a>
+          </div>
         </div>
       </div>
     </section>
@@ -89,7 +169,7 @@
           {{DraftingCompass}}
           <div>
             <h3>Bring in a cartographer for complex maps.</h3>
-            <p>Use agreed templates for routine drafts. Ask a cartographer to align drawings, check projections or design a custom layout.</p>
+            <p>Have a cartographer set the logo, colours, numbering and data sources once. Involve them again for drawing registration, projection checks or a complex layout.</p>
           </div>
         </article>
         <article>
@@ -109,13 +189,13 @@
       </div>
       <div class="answers">
         <details><summary>How much time and money could we save? {{Plus}}</summary>
-          <p>Compare similar reports from the first complete brief to internal review. Count preparation, handovers, drafting and revisions. Time saved on the critical path can bring the report forward. Cost savings depend on the staff hours or external fees you avoid.</p></details>
+          <p><a href="#savings">Estimate your costs</a> using your own figures. Compare similar reports from the first complete brief to internal review. Count preparation, handovers, drafting and revisions. Time saved on the critical path can bring the report forward. Cost savings depend on the staff hours or external fees you avoid.</p></details>
         <details><summary>What does “in minutes” include? {{Plus}}</summary>
           <p>It refers to generating drafts from confirmed inputs. In the filmed local test, it took 18.25 seconds to generate and download five fictional maps and run automated file checks. Input preparation and professional review take additional time. We haven’t measured customer turnaround or savings.</p></details>
         <details><summary>Which maps can our consultants prepare in-house? {{Plus}}</summary>
           <p>Try site location, development footprint, wetlands and drainage, vegetation condition and potential clearing in the fictional exercise. A cartographer should handle complex maps. An ecologist decides what the survey evidence supports.</p></details>
         <details><summary>How can I check the quality of the maps? {{Plus}}</summary>
-          <p><a href="/example/Redwood-Road-B.pdf" target="_blank" rel="noopener">Inspect the five-page sample PDF</a> at full size. Zoom in on the vector boundaries and labels, then check the scale, legend, survey limit and source dates. Print at 100% on A3. This fictional exercise uses an AI-generated aerial for context. The measurements come from the supplied polygons. Every sheet needs professional review before issue.</p></details>
+          <p>Open the <a href="/example/Wattlebend-B.pdf" target="_blank" rel="noopener">subdivision set</a> or the <a href="/example/Redwood-Road-B.pdf" target="_blank" rel="noopener">five sheets in the film</a> at full size. Zoom in on the vector boundaries and labels, then check the scale, legend, survey limit and source dates. Print at 100% on A3. This fictional exercise uses an AI-generated aerial for context. The measurements come from the supplied polygons. Every sheet needs professional review before issue.</p></details>
         <details><summary>Can I use my own client files? {{Plus}}</summary>
           <p>The current demonstration uses fictional sites and surveys. Please keep client addresses, drawings, coordinates and reports out of the demo. A live project needs its own access, data permissions and specialist checks.</p></details>
         <details><summary>What if only four maps are ready? {{Plus}}</summary>
@@ -125,21 +205,21 @@
         <details><summary>Can I send the maps straight to a client? {{Plus}}</summary>
           <p>All sheets carry an internal draft mark. Your team retains responsibility for quality checks and external issue. A mapped overlap alone cannot establish clearing, approval or ecological impact.</p></details>
         <details><summary>How do we get access? {{Plus}}</summary>
-          <p>Request a demonstration with Catalise. We’ll discuss a routine mapping task your team handles often and show it using fictional data. We agree the scope and cost of a pilot separately. A demo request creates no account or subscription.</p></details>
+          <p><a href="#demo">Request a MapNow demonstration</a>. We’ll discuss a routine mapping task your team handles often and show it using fictional data. We agree the scope and cost of a pilot separately. A demo request creates no account or subscription.</p></details>
       </div>
     </section>
     <section class="contact" id="demo">
       <div class="wrap block get-in-touch">
         <div>
           <p class="kicker"><span class="bar"></span>Request a demo</p>
-          <h2>Which maps could your team take on?</h2>
+          <h2>Which maps could your consultancy bring in-house?</h2>
           <p>{{CONTACT_TEXT}}</p>
         </div>
         <!-- ENQUIRY -->
         <div id="enquiry-fallback" class="direct">
-          <h3>Arrange a demonstration</h3>
-          <p>Contact Catalise and mention MapNow. Please leave client information out of your enquiry.</p>
-          <a class="btn" href="https://catalise.com.au/contact">Contact Catalise {{ArrowUpRight}}</a>
+          <h3>Watch a recorded demo</h3>
+          <p>To request a live demo, enable JavaScript and reload this page. You can watch the full demo without entering any details.</p>
+          <a class="btn" href="/watch">{{CirclePlay}} Watch the full demo</a>
         </div>
         <form id="enquiry" method="post" action="/api/enquiries" hidden>
           <div class="fields">
@@ -166,8 +246,8 @@
     </section>
   </main>
   <footer class="wrap">
-    <div class="foot-brand"><a href="#top" class="logo"><img width="30" height="30" alt="" src="/mark.svg">MapNow</a> <span>Powered by Catalise</span></div>
-    <div><a href="#privacy" data-privacy>Privacy</a>{{PILOT_FOOT}}<a href="#top">Back to top {{ArrowUp}}</a></div>
+    <div class="foot-brand"><a href="#top" class="logo"><img width="30" height="30" alt="" src="/mark.svg">MapNow</a></div>
+    <div><a href="#questions">FAQs</a><a href="#privacy" data-privacy>Privacy</a>{{PILOT_FOOT}}<a href="#top">Back to top {{ArrowUp}}</a></div>
   </footer>
   <dialog id="screening" aria-labelledby="screening-title">
     <div class="screen-head">
@@ -177,6 +257,8 @@
     <div class="screen-rail"></div>
     <div class="screen-foot">
       <a href="/watch" data-chapters>{{ListVideo}} Chapters &amp; transcript</a>
+      <a href="/watch" data-full hidden>{{CirclePlay}} Watch full demo · {{RUNTIME}}</a>
+      <a href="/example/Redwood-Road-B.pdf" data-sheets target="_blank" rel="noopener">Open the maps in the film {{ArrowUpRight}}</a>
       <a href="#demo">Request a demo {{ArrowRight}}</a>
     </div>
     <p class="play-error" hidden role="status">Playback interrupted. <a download href="/story/MapNow-Redwood-Road.mp4">Download the film</a> or <a href="/watch#transcript">read the transcript</a>.</p>
@@ -185,9 +267,9 @@
     <form method="dialog"><button aria-label="Close">{{X}}</button></form>
     <h2 id="privacy-title">Your demo enquiry</h2>
     <!-- PRIVACY -->
-    <p>Catalise uses your name, work email, organisation and selected topic to arrange a MapNow demonstration and follow up on your request.</p>
+    <p>The MapNow team uses your name, work email, organisation and selected topic to arrange a demonstration and follow up on your request.</p>
     <p>The form passes through Vercel and stores your enquiry in a restricted Supabase register. Hosting providers may process technical request details to operate the site. There are no advertising trackers on this page.</p>
-    <p>To correct or remove an enquiry, <a href="https://catalise.com.au/contact">contact Catalise</a> and mention MapNow. Watch the video without entering any contact details.</p>
+    <p>To correct or withdraw your enquiry, reply to the MapNow team when we contact you. You can watch both videos without entering any contact details.</p>
     <!-- /PRIVACY -->
     <p>The aerial and field images are AI-generated illustrations. The software screens use fictional training data.</p>
   </dialog>

@@ -1,12 +1,16 @@
 # MapNow consultant trial
 
-**For the facilitator.** This exercise uses only fictional data on one local machine. Keep this page, the [scoring key](Facilitator/Facilitator_Key.pdf), the [observation log](Facilitator/Observation_log.csv) and the detailed review away from participants until the attempt is over. The supplied PDFs, inputs, passage and blank log are unchanged. Use the checklist below for this build’s updated controls.
+**For the facilitator.** This exercise uses only fictional data on one local machine. Keep this page, the [scoring key](Facilitator/Facilitator_Key.pdf), the [observation log](Facilitator/Observation_log.csv) and the detailed review away from participants until the attempt is over. The original exercise, source fixtures and blank observation log remain available for reproducing earlier sessions. Use the checklist below for this build’s updated controls.
+
+The [five fictional briefs](fictional-rehearsal.md) are an engineering check. They do not count as the five paired observations. After the trial, use the [Wattlebend walkthrough](../training/wattlebend.md) to demonstrate four parcels, a second park, a works outline on F03 and a separate CAD exercise. Keep worked answers out of the participant pack.
 
 ## Before the session
 
 1. Follow [local setup](../../README.md#start-locally). Check the workspace on the same computer at [127.0.0.1:5173](http://127.0.0.1:5173). Use one server per workspace. Set `MAPNOW_HOME` to a separate folder before starting if running an isolated class. Keep the input limit at 12 MB per file until representative files have been assessed.
 2. Check that a fresh MN00 sample has the fictional site, S1 and its inventory. Use a separate sample for the demonstration. Leave every participant's project untouched.
-3. Choose a teaching session or a baseline observation. For an unaided baseline, **observe before demonstrating**. For the current trial give access only to the exercise ZIP in the launch kit’s 04 Participant folder. It contains the Redwood Road brief and unchanged original data. To reproduce an earlier session, use the [original participant ZIP](../../output/MapNow-Consultant-Exercise.zip). Record which edition you used. Extract it locally to find the brief, passage and individual files. Keep all outputs local. Do not upload a ZIP, the key or the log to MapNow.
+3. Choose a teaching session or a baseline observation. For an unaided baseline, **observe before demonstrating**. For the current trial give access only to the exercise ZIP in the launch kit’s 04 Participant folder. It contains the Redwood Road brief, the original report passage and the three unchanged replacement drawings. To reproduce an earlier session, use the [original participant ZIP](../../output/MapNow-Consultant-Exercise.zip). Record which edition you used. Extract it locally to find the brief, passage and individual files. Keep all outputs local. Do not upload a ZIP, the key or the log to MapNow.
+
+**Road names in the reference file.** The new participant copy of `MN00-Redwood-Road.gpkg` shows Redwood Road and Smith Street in desktop GIS. Only two labels and the roads layer timestamp differ from the original reference. QGIS reproduced the same areas and coverage from all ten layers. Use a fresh built-in MN00 sample in the app. The separate reference is for inspection. Only works D, E and F are replacement drawings in this exercise. Never overwrite the original test fixture.
 
 ## A 12-minute demonstration
 
@@ -20,7 +24,7 @@ Ask the consultant, “If the design moves during the meeting, can we update bot
 | 7–10 min | Select C. Leave F05 requested. Confirm the omission, open the four sheets and index, then send the F05 question to the local Ecology queue. | If the context-only F03 sheet is reused, do the new works avoid wetlands? Inspect the north-east corner. What evidence is missing? |
 | 10–12 min | Run **S12** in Test Studio. Check both location sheets and the new title. Expand the edit step. | Which sheet was redrawn? What happened to the measurements, earlier set and two held sheets? Record a block if a step is unavailable. |
 
-**Water and vegetation are separate checks.** A touches the wetland boundary for 10 m with no shared area. B has no contact. In C the 15 m × 20 m wetland intersection lies inside the 19 m × 100 m unsurveyed strip. Never add those two areas. F03 can be reused because its context layers are unchanged and it omits works. A sheet that displays the revised works needs new content. Wetland evidence cannot fill a vegetation survey gap.
+**Water and vegetation are separate checks.** A touches the wetland boundary for 10 m with no shared area. B has no contact. In C the 15 m × 20 m wetland intersection lies inside the 19 m × 100 m unsurveyed strip. Never add those two areas. In this MN00 exercise, leave Show works on F03 off. F03 can be reused because its context layers are unchanged and it omits works. A sheet that displays the revised works needs new content. Wetland evidence cannot fill a vegetation survey gap.
 
 **Escalation practice.** Use PW01 / S04 to discuss the 9103 versus 9010 lot discrepancy. Confirm only the exercise polygon. The earthworks intersect 500 m² of proposed retention. Stop for a decision. Do not infer real boundaries or impacts from this exercise.
 

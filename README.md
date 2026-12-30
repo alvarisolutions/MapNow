@@ -1,14 +1,15 @@
 # MapNow
 
-MapNow is an environmental mapping workspace for internal drafts. This checkout runs as a **single-user synthetic development environment** on the local machine. It includes six test projects, the five figure types and Test Studio. It has no live data connection, user account requirement or Docker dependency for the local workflow.
+MapNow is an environmental mapping workspace for internal drafts. This checkout runs as a **single-user synthetic development environment** on the local machine. It includes the six original test projects plus Wattlebend, the five figure types and Test Studio. It has no live data connection, user account requirement or Docker dependency for the local workflow.
 
 ## Release entry points
 
-- [MapNow](https://mapnow-five.vercel.app) shows consultants how to automate routine cartography and prepare the maps alongside the report. See the [print comparison](docs/research/coterra-mapping/sheet-quality.md) before assessing draft quality. [Watch the 4:22 film](https://mapnow-five.vercel.app/watch) for one fictional project from brief to design meeting. [Try the training exercise](https://mapnow-five.vercel.app/practice) or open the [example sheets](https://mapnow-five.vercel.app/example/Redwood-Road-B.pdf).
-- The hosted training profile uses invitation-only Supabase authentication and the supplied Redwood Road files. The desktop edition adds the other training cases, local upload and Test Studio. Keep client material out of both.
+- [MapNow](https://mapnow-five.vercel.app) shows consultants how to automate routine cartography and prepare the maps alongside the report. See the [print comparison](docs/research/coterra-mapping/sheet-quality.md) before assessing draft quality. [Watch the 59-second overview](https://mapnow-five.vercel.app/overview) or [see the 4:22 demo](https://mapnow-five.vercel.app/watch) for one fictional project from brief to design meeting. [Try the training exercise](https://mapnow-five.vercel.app/practice) or open the [example sheets](https://mapnow-five.vercel.app/example/Redwood-Road-B.pdf).
+- [Watch Wattlebend](https://mapnow-five.vercel.app/wattlebend) for the 2:24 subdivision revision. [Inspect the A3 plan](https://mapnow-five.vercel.app/example/Wattlebend-B.pdf#page=2), [try the cost estimate](https://mapnow-five.vercel.app/#savings) or follow the [WB07 exercise](docs/training/wattlebend.md).
+- The hosted training profile uses invitation-only Supabase authentication and the supplied Redwood Road and Wattlebend examples. The desktop edition adds the other training cases, local upload and Test Studio. Keep client material out of both.
 - Read the [product brief](PRODUCT.md), [current status](STATUS.md), [release operations](docs/launch/README.md) and [private pilot operations](docs/launch/pilot.md). A public page does not authorise real projects.
 
-The private launch kit on the release workstation opens at `output/launch/MapNow/Start here.html`. It separates the editable presentation and facilitator resources from the prospect materials. Extract `MapNow-Redwood-Road.zip` and open `Start here.html` for the film, 59-second introduction, captions, overview and example sheets. `MapNow-Share.zip` contains training and meeting handouts. `MapNow-Films.zip` holds the separate follow-up clips. See [STATUS](STATUS.md) for the unlisted narrated tour and meeting materials. Present the exercise only after any unaided baseline.
+The private launch kit on the release workstation opens at `output/launch/MapNow/Start here.html`. It separates the editable presentation and facilitator resources from the prospect materials. Extract `MapNow-Redwood-Road.zip` and open `Start here.html` for the film, 59-second introduction, captions, overview and example sheets. `MapNow-Share.zip` includes a three-page A4 comparison of the two designs, their original clearing sheets and the training material. `MapNow-Films.zip` holds the separate follow-up clips. See [STATUS](STATUS.md) for the unlisted narrated tour and meeting materials. Present the exercise only after any unaided baseline.
 
 ## Training guide
 
@@ -38,6 +39,19 @@ Open [MapNow](http://127.0.0.1:5173) or [Test Studio](http://127.0.0.1:5173/test
 3. Choose **Revision C**. Inspect the hatched 0.19 ha gap. Acknowledge the omission to generate four drafts. Open F05 to request ecological review. The incomplete bundle contains an omission index and a blank overlap cell. In **Reviews**, respond, return for rerun and prepare a new set. Reopen **View evidence** to see the original C hold.
 4. Open **Test Studio** for independent, guided or automatic runs. S02 covers the revised design and S03 the gap. Each new run creates a separate test project. Reset clears the current view. Prior evidence remains local.
 5. Choose **MapNow → New project** for fictional address search, drawing, upload or a fresh example. Search for `10 Redwood Road`. For a complete file-based example, choose Upload and select `test-kit/fixtures/MN00/MN00.gpkg` in an empty project. Confirm the site on the map. Only a byte-identical test package can acquire the kit's predefined inventory status.
+
+## Reproduce the five fictional briefs
+
+Use Node 24 from the repository root. Each run creates a new temporary directory, uses a local database and prints the path to its proofs. The hosted switch exercises the compact renderer in isolation. It does not contact Supabase.
+
+```sh
+node --import tsx scripts/rehearse-figures.mjs
+node --import tsx scripts/rehearse-figures.mjs --portrait
+node --import tsx scripts/rehearse-figures.mjs --hosted
+node --import tsx scripts/rehearse-figures.mjs --hosted --portrait
+```
+
+Use `python docs/research/coterra-mapping/compare_proofs.py --record tmp/new-check.json` followed by those four proof directories in order. This requires PyMuPDF, Pillow and NumPy. Use a fresh record path for each run. Review the [five cases](docs/consultant-trial/fictional-rehearsal.md) and compare the results with [the release evidence](docs/evidence/map-quality.json). Run IDs and file checksums change. Keep the [regional water check](docs/evidence/public-water.md) separate.
 
 ## Verify
 

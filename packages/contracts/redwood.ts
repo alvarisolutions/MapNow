@@ -34,9 +34,7 @@ export function mapName(caseId: string, label: string) {
   return trainingName(label)
 }
 
-// The context plates share the same local extent in metres. The control
-// points belong only to these three fictional exercises. Calculations always
-// use original geometries in the native project CRS.
+// Coordinates anchor fictional artwork only. Measurements use the project CRS.
 export const redwood = {
   e: 390150,
   n: 6460080,
@@ -53,6 +51,20 @@ export const redwood = {
 }
 const plates: Record<string, typeof redwood> = {
   MN00: redwood,
+  WB07: {
+    e: 401500,
+    n: 6458600,
+    west: -499.2,
+    top: -332.8,
+    width: 998.4,
+    height: 665.6,
+    srid: 7850,
+    asset: 'wattlebend',
+    address: '28 Sheoak Rise, Marri Park',
+    plan: 'Lots 182–185 on DP 64092',
+    streets: ['Sheoak Rise', 'Tuart Way'],
+    sha256: '73642648954b848bd4b7a95f29ee17557c2fbf836811722cfb309ffe61c31fb1',
+  },
   WG02: {
     ...redwood,
     e: 405150,

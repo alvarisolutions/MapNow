@@ -12,11 +12,12 @@ import {
   type Run,
   type Shape,
 } from '../../packages/contracts'
-import { colors, figureKeys, palette, titleCase, visible } from '../../packages/contracts/layers'
+import { figureNumber } from '../../packages/contracts/standards'
+import { colors, keysFor, palette, titleCase, visible } from '../../packages/contracts/layers'
 import { mapIllustration, lotSketch, mapName } from '../../packages/contracts/redwood'
 import { check } from './data'
 
-export const sheetProfile = 'vector-draft-v2'
+export const sheetProfile = 'vector-draft-v3'
 const scales = [1000, 1500, 2000, 2500, 3000, 5000, 6000, 7500, 10000, 15000, 20000, 25000, 50000]
 const white = '#ffffff',
   ink = '#112d30',
@@ -66,13 +67,46 @@ function frame(p: Project, plan: Plan, id: Figure) {
   const height = portrait ? (w === 210 ? 135 : 220) : h - 57,
     legend = left ? 7 : w - rail - 7
   const l = visible(p, plan)
-  const required = figureKeys[id].filter(
-    (k) => !['roads', 'parcels', 'wetlands', 'drainage'].includes(k),
-  )
-  const [west, south, east, north] = bounds(required.flatMap((k) => (l[k] || []).map((f) => f.geometry)))
-  const padding = id === 'F01' ? (style.paper === 'A4' ? 1.5 : 1.68) : id === 'F03' ? 1.22 : 1.13
+  const wb = p.caseId === 'WB07'
+  const required = (
+    wb && !plan.site && !plan.disturbance
+      ? id === 'F04' || id === 'F05'
+        ? ['site', 'survey_extent']
+        : ['site']
+      : keysFor(p, plan, id)
+  ).filter((k) => !['roads', 'parcels', 'wetlands', 'drainage'].includes(k))
+  let [west, south, east, north] = bounds(required.flatMap((k) => (l[k] || []).map((f) => f.geometry)))
+  const padding = wb
+    ? id === 'F01' || id === 'F03'
+      ? style.paper === 'A4' && portrait
+        ? 1.34
+        : 1.3
+      : 1.045
+    : id === 'F01'
+      ? style.paper === 'A4'
+        ? 1.5
+        : 1.68
+      : id === 'F03'
+        ? 1.22
+        : 1.13
   const min = padding * 1000 * Math.max((east - west) / width, (north - south) / height)
-  const scale = scales.find((v) => v >= min && (!style.scale || v === style.scale))
+  const standards = wb ? [1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, ...scales.slice(5)] : scales
+  const scale = standards.find((v) => v >= min && (!style.scale || v === style.scale))
+  if (wb && scale && !plan.site && !plan.disturbance) {
+    // Keep the western wetland label and eastern road bend inside their frames.
+    const span = (width * scale) / 1000
+    const centre =
+      401500 +
+      (id === 'F03' ? Math.min(0, span / 2 - 448) : id === 'F01' ? Math.max(0, 448 - span / 2) : 0)
+    const offset = centre - (west + east) / 2
+    west += offset
+    east += offset
+    if (id === 'F04' || id === 'F05') {
+      const adjust = 6458600 - (north + south) / 2
+      north += adjust
+      south += adjust
+    }
+  }
   return { w, h, x, y, width, height, legend, rail, scale, style, west, south, east, north }
 }
 export function scaleFor(p: Project, plan: Plan, id: Figure) {
@@ -113,7 +147,35 @@ const veg: Record<string, string> = {
   completely_degraded: '#d16d4e',
 }
 
-function symbol(pg: PrintPage, k: string, paths: Paths, cls: string, legend: boolean, aerial: boolean) {
+function pointSymbol(pg: PrintPage, k: string, x: number, y: number, radius = 1.75) {
+  if (k === 'trees') {
+    const ring = Array.from({ length: 24 }, (_, i): Point => [
+      x + radius * Math.cos((i * Math.PI) / 12),
+      y + radius * Math.sin((i * Math.PI) / 12),
+    ])
+    pg.path([ring], true, { fill: '#ffe99f', stroke: '#452b50', width: 0.53 })
+    pg.line(x - radius * 0.52, y, x + radius * 0.52, y, '#452b50', 0.32)
+    pg.line(x, y - radius * 0.52, x, y + radius * 0.52, '#452b50', 0.32)
+  } else {
+    pg.rect(x - radius, y - radius, radius * 2, radius * 2, {
+      fill: white,
+      stroke: '#293e82',
+      width: 0.53,
+    })
+    pg.rect(x - 0.55, y - 0.55, 1.1, 1.1, { fill: '#293e82' })
+  }
+}
+function symbol(
+  pg: PrintPage,
+  k: string,
+  paths: Paths,
+  cls: string,
+  legend: boolean,
+  aerial: boolean,
+  style?: Plan['standard'],
+  overlay = false,
+  wb = false,
+) {
   if (!paths.length) return
   const closed =
     !isLine(k) && (!legend || !['survey_extent', 'parcels', 'envelope', 'earthworks'].includes(k))
@@ -124,7 +186,7 @@ function symbol(pg: PrintPage, k: string, paths: Paths, cls: string, legend: boo
   switch (k) {
     case 'site':
       line(white, 1.9)
-      line('#be2838', 0.92)
+      line(style?.boundary || '#be2838', 0.92)
       break
     case 'parcels':
       line(white, 0.82)
@@ -140,15 +202,36 @@ function symbol(pg: PrintPage, k: string, paths: Paths, cls: string, legend: boo
       }
       break
     case 'works':
-      fill('#ffdb5c', 0.46)
-      line(white, 1.48)
-      line('#a64b04', 0.85)
+      if (!overlay) fill('#ffdb5c', 0.46)
+      line(white, overlay ? 1.26 : 1.48)
+      line(
+        style?.works || '#a64b04',
+        overlay ? 0.71 : 0.85,
+        style?.symbol === 'dashed' || (!style && overlay) ? '4 1.45' : undefined,
+      )
       break
+    case 'open_space':
+      fill('#a4cf84', 0.89)
+      line('#285d43', 0.35)
+      break
+    case 'streets':
+      fill('#fffdf6', 0.88)
+      line('#555c64', 0.23)
+      break
+    case 'trees':
+    case 'quadrats': {
+      const [a, , c] = paths[0]
+      pointSymbol(pg, k, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, Math.min(1.66, 0.39 * (c[1] - a[1])))
+      break
+    }
     case 'lots':
       line('#343b3e', 0.24, undefined, 0.88)
       break
     case 'vegetation':
-      fill(veg[cls] || colors[cls] || '#8dbb81', 0.76)
+      fill(
+        wb && cls === 'completely_degraded' ? '#e3c6a6' : veg[cls] || colors[cls] || '#8dbb81',
+        wb && cls === 'completely_degraded' ? 0.58 : 0.76,
+      )
       line('#42604a', 0.35)
       break
     case 'wetlands':
@@ -228,17 +311,20 @@ function footer(
     slim = w < 260,
     end = w - 7,
     fig = end - (slim ? 20 : 32),
-    info = fig - (slim ? 52 : 77)
+    info = fig - (slim ? 58 : 77)
   const text = slim ? 44 : w < 400 ? 57 : 68
   const meta = { colour: muted, max: fig - info - 8 }
-  const sub = { bold: true, colour: green, max: info - text - 8 }
+  const standard = r.plan.standard
+  const sub = { bold: true, colour: standard?.header || green, max: info - text - 8 }
   const paperSize = r.plan.layouts[id]?.paper || 'A3'
   const seq = String(p.runs.length + 1).padStart(3, '0')
-  const design = id === 'F02' || id === 'F05'
+  const design = keysFor(p, r.plan, id).includes('works')
   const survey = id === 'F04' || id === 'F05'
   const revision = [
     p.code,
-    ...(design ? ['Design ' + r.plan.revision] : []),
+    ...(design
+      ? [(p.caseId === 'WB07' && !r.plan.disturbance ? 'WB-214  /  ' : '') + 'Design ' + r.plan.revision]
+      : []),
     ...(survey ? ['Survey ' + surveyName(r.plan)] : []),
     'Sheet ' + seq,
   ].join('   /   ')
@@ -246,10 +332,28 @@ function footer(
   for (const a of [text, info, fig]) pg.line(a, y, a, y + 29, ink, 0.31)
   const mark = slim ? 8 : 12.3
   pg.image(slim ? 9 : 11, y + (slim ? 6 : 3.4), mark, mark, 'Mark')
-  pg.label((slim ? 9 : 11) + mark + 1, y + 12.5, 'MapNow', slim ? 5.5 : 7, {
-    bold: true,
-    max: text - (slim ? 9 : 11) - mark - 4,
-  })
+  if (standard) {
+    const name = standard.company
+    const words = name.split(' ')
+    const split = words
+      .slice(1)
+      .map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+      .sort((a, b) => Math.max(...a.map((t) => t.length)) - Math.max(...b.map((t) => t.length)))[0]
+    const lines = split && name.length > 11 ? split : [name]
+    lines.forEach((line, i) =>
+      pg.label(
+        (slim ? 9 : 11) + mark + 1.8,
+        y + (lines.length === 2 ? 8.05 + i * 6.3 : 12),
+        line,
+        slim ? 3.8 : 4.88,
+        { bold: true, colour: standard.header, max: text - (slim ? 9 : 11) - mark - 3.6 },
+      ),
+    )
+  } else
+    pg.label((slim ? 9 : 11) + mark + 1, y + 12.5, 'MapNow', slim ? 5.5 : 7, {
+      bold: true,
+      max: text - (slim ? 9 : 11) - mark - 4,
+    })
   pg.label((text + 7) / 2, y + 22.83, 'INTERNAL DRAFT', slim ? 3.05 : 3.67, {
     bold: true,
     colour: rust,
@@ -277,9 +381,10 @@ function footer(
     3.05,
     { ...meta, bold: true, colour: rust },
   )
-  pg.rect(fig, y, end - fig, 29, { fill: '#073e38' })
+  pg.rect(fig, y, end - fig, 29, { fill: standard?.header || '#073e38' })
   pg.label((fig + end) / 2, y + 9, 'FIGURE', 3.15, { bold: true, colour: white, align: 'centre' })
-  pg.label((fig + end) / 2, y + 21.3, id, slim ? 7.5 : 9.6, {
+  pg.label((fig + end) / 2, y + 21.3, figureNumber(standard, id), slim ? 7.5 : 9.6, {
+    max: end - fig - 3,
     bold: true,
     colour: white,
     align: 'centre',
@@ -297,6 +402,8 @@ function keyPanel(
   outside: boolean,
 ) {
   const { legend, rail: rw, y, height } = frm
+  const standard = r.plan.standard
+  const wb = p.caseId === 'WB07'
   const portrait = !!frm.style.portrait
   const width = rw - 9
   let x = legend + 4.5,
@@ -312,22 +419,30 @@ function keyPanel(
   const note = (v: number, s: string, bold = false, colour = muted) =>
     pg.label(x, v, s, short ? 2.99 : 3.26, { colour, bold, max: width })
   const label = (v: number, s: string) =>
-    pg.label(x, v, s, short ? 3.28 : 3.61, { bold: true, colour: green, max: width })
+    pg.label(x, v, s, short ? 3.28 : 3.61, { bold: true, colour: standard?.header || green, max: width })
   const measure = (v: number, s: string, num: string) => {
     pg.label(x, v, s, short ? 3.02 : 3.4, { colour: muted, max: width * 0.6 })
     pg.label(end, v, num, short ? 3.1 : 3.56, { bold: true, align: 'right', max: width * 0.37 })
   }
   pg.rect(portrait ? 7 : legend, top, portrait ? rw * 3 : rw, bottom - top, { stroke: ink, width: 0.44 })
   if (portrait) for (const col of [7 + rw, 7 + 2 * rw]) pg.line(col, top, col, bottom, light, 0.35)
-  pg.rect(legend, top, rw, short ? 11 : 14, { fill: '#073e38' })
+  pg.rect(legend, top, rw, short ? 11 : 14, { fill: standard?.header || '#073e38' })
   pg.label(x, top + (short ? 7.17 : 9.4), 'Map key', short ? 4.1 : 4.84, { bold: true, colour: white })
-  pg.label(end, top + (short ? 7 : 9.1), id, 3.56, { bold: true, align: 'right', colour: '#c3f3d4' })
+  pg.label(end, top + (short ? 7 : 9.1), id, 3.56, {
+    bold: true,
+    align: 'right',
+    colour: standard ? white : '#c3f3d4',
+  })
   const order = [
     'site',
     'parcels',
     'roads',
     'works',
     'lots',
+    'streets',
+    'open_space',
+    'trees',
+    'quadrats',
     'earthworks',
     'envelope',
     'retention',
@@ -341,7 +456,13 @@ function keyPanel(
   items.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
   const ruler = bottom - (short ? 24 : 29)
   const reserve =
-    id === 'F05' ? 32 + 6 * Object.keys(r.areas.classes || {}).length : id === 'F01' ? 43 : 34
+    id === 'F05'
+      ? 32 + 6 * Object.keys(r.areas.classes || {}).length
+      : id === 'F01'
+        ? 43
+        : id === 'F02' && wb
+          ? 43
+          : 34
   const step = Math.min(
     short ? 7.42 : 9.45,
     (portrait ? bottom - top - 17 : ruler - top - 20 - reserve) / Math.max(items.length, 1),
@@ -359,8 +480,12 @@ function keyPanel(
           ],
         ]
       : box(x, v - iconH * 0.5, iconW, iconH)
-    symbol(pg, k, path, cls, true, aerial)
-    pg.label(x + iconW + 3.05, v + 1.1, name, short ? 3.11 : 3.44, { max: width - iconW - 3.05 })
+    symbol(pg, k, path, cls, true, aerial, standard, id === 'F03' || (id === 'F05' && wb), wb)
+    const captionMax = width - iconW - 3.05
+    if (short && name === 'Completely degraded (non-native)') {
+      pg.label(x + iconW + 3.05, v - 0.91, 'Completely degraded', 2.95, { max: captionMax })
+      pg.label(x + iconW + 3.05, v + 2.94, '(non-native)', 2.81, { max: captionMax })
+    } else pg.label(x + iconW + 3.05, v + 1.1, name, short ? 3.11 : 3.44, { max: captionMax })
     v += step
   }
   if (portrait) {
@@ -377,11 +502,33 @@ function keyPanel(
     label(v, 'Site reference')
     if (plate && !r.plan.site) {
       note(v + 7, plate.address, true, ink)
-      note(v + 13, 'Corner of ' + plate.streets[1])
-      note(v + 19, plate.plan + '  ·  Fictional address')
+      note(v + 13, (wb ? 'West of ' : 'Corner of ') + plate.streets[1])
+      note(v + 19, plate.plan + (short ? '  ·  Fictional' : '  ·  Fictional address'))
     } else note(v + 7, p.code + '  /  ' + p.caseId, true, ink)
     v += aerial && !r.plan.site ? 28 : 15
     if (areas.siteM2 != null) measure(v, 'Site area', hectares(areas.siteM2))
+    if (wb && !r.plan.site && (!short || portrait)) {
+      rule(v + 6)
+      label(v + 14, 'Parcels  /  DP 64092')
+      v += 15
+      for (const parcel of p.layers.parcels) {
+        v += 6.4
+        const ring = parcel.geometry.coordinates[0] as Point[]
+        const [u0, v0] = ring[0]
+        const area = Math.abs(
+          ring
+            .slice(1)
+            .reduce(
+              (sum, [u, v], i) =>
+                sum + ((ring[i][0] - u0) * (v - v0) - (ring[i][1] - v0) * (u - u0)) / 2,
+              0,
+            ),
+        )
+        measure(v, parcel.properties.label, hectares(area))
+      }
+      note(v + 8, 'Rounded individually to 0.01 ha.')
+      v += 8
+    }
   }
   if (id === 'F02') {
     label(v, 'Design ' + r.plan.revision)
@@ -393,13 +540,21 @@ function keyPanel(
       measure(v, 'Envelope', hectares(areas.envelopeM2))
     }
     if (items.some((s) => s.key === 'lots')) {
-      note(v + 9, 'Lot lines are illustrative.')
+      note(
+        v + 9,
+        wb
+          ? visible(p, r.plan).lots.length +
+              ' proposed lots  /  ' +
+              visible(p, r.plan).open_space.length +
+              (r.plan.revision === 'A' ? ' park' : ' parks')
+          : 'Lot lines are illustrative.',
+      )
       note(v + 15, 'The works boundary defines the area.')
       v += 15
     }
   }
   if (id === 'F03') {
-    label(v, 'Water features')
+    label(v, r.plan.waterWorks ? 'Water features  /  Design ' + r.plan.revision : 'Water features')
     if (r.plan.provider === 'complete_empty') {
       note(v + 7, 'Complete test coverage')
       note(v + 13, 'No mapped wetlands returned.')
@@ -443,7 +598,11 @@ function keyPanel(
     measure(v, 'Evaluated area', hectares(areas.evaluatedM2))
     for (const [name, value] of Object.entries(areas.classes || {})) {
       v += short ? 5.76 : 7
-      measure(v, titleCase(name), hectares(value))
+      measure(
+        v,
+        titleCase(name),
+        wb && value >= 50 ? (value / 10000).toFixed(3) + ' ha' : hectares(value),
+      )
     }
     if (v + 18 < (portrait ? bottom : ruler)) {
       note(v + 9, 'Overlap is a screening result.')
@@ -467,36 +626,71 @@ function keyPanel(
     pg.rect(x, b, width, h, { fill: '#e4e9e7' })
     const u = (a: number) => x + ((a - plate.west) * width) / plate.width
     const t = (a: number) => b + ((a - plate.top) * h) / plate.height
-    pg.rect(u(-323), t(-122), u(194) - u(-323), t(119) - t(-122), { fill: '#c8dfcb' })
-    pg.crop(x, b, width, h, () => {
-      for (const east of [-324, -184, -64, 68, 194, 312, 421]) {
-        if (east === -324 || east >= 194) pg.line(u(east), b, u(east), b + h, white, 1.26)
-        else {
-          pg.line(u(east), b, u(east), t(-122), white, 1.07)
-          pg.line(u(east), t(119), u(east), b + h, white, 1.07)
+    if (wb) {
+      // The inset covers a wider area than the main map and uses the very
+      // same georeferenced lines. No additional cadastral context is implied.
+      const inset: XY = ([east, north]) => [
+        centre + ((east - plate.e) * width) / 1370,
+        b + h / 2 + ((plate.n - north) * width) / 1370,
+      ]
+      const index = visible(p, r.plan)
+      pg.crop(x, b, width, h, () => {
+        for (const f of index.roads) {
+          pg.path(rows(f.geometry, inset), false, { stroke: white, width: 1.35 })
+          pg.path(rows(f.geometry, inset), false, { stroke: muted, width: 0.33 })
         }
+        for (const f of index.site) {
+          pg.path(rows(f.geometry, inset), true, { fill: '#c8dfcb', stroke: white, width: 1.18 })
+          pg.path(rows(f.geometry, inset), true, {
+            stroke: standard?.boundary || '#be2838',
+            width: 0.58,
+          })
+        }
+      })
+      pg.label(centre - 2, b + h * 0.882, plate.streets[0], 2.68, {
+        bold: true,
+        align: 'centre',
+        halo: 1.25,
+      })
+      pg.label(x + width * 0.9, b + h * 0.49, plate.streets[1], 2.68, {
+        bold: true,
+        align: 'centre',
+        halo: 1.25,
+        angle: -90,
+      })
+      pg.rect(x, b, width, h, { stroke: muted, width: 0.23 })
+    } else {
+      pg.rect(u(-323), t(-122), u(194) - u(-323), t(119) - t(-122), { fill: '#c8dfcb' })
+      pg.crop(x, b, width, h, () => {
+        for (const east of [-324, -184, -64, 68, 194, 312, 421]) {
+          if (east === -324 || east >= 194) pg.line(u(east), b, u(east), b + h, white, 1.26)
+          else {
+            pg.line(u(east), b, u(east), t(-122), white, 1.07)
+            pg.line(u(east), t(119), u(east), b + h, white, 1.07)
+          }
+        }
+        for (const north of [-279, -198, -122, 119, 201, 284])
+          pg.line(x, t(north), north < 0 ? u(194) : end, t(north), white, 1.19)
+        pg.line(x, t(119), end, t(119), muted, 0.37)
+        pg.line(u(194), b, u(194), b + h, muted, 0.37)
+      })
+      pg.rect(x, b, width, h, { stroke: muted, width: 0.23 })
+      const extent = (pt: Point): Point => [
+        x + ((pt[0] - plate.e - plate.west) * width) / plate.width,
+        b + ((plate.n - pt[1] - plate.top) * h) / plate.height,
+      ]
+      for (const f of visible(p, r.plan).site || []) {
+        pg.path(rows(f.geometry, extent), true, { stroke: white, width: 1.2 })
+        pg.path(rows(f.geometry, extent), true, { stroke: standard?.boundary || '#be2838', width: 0.59 })
       }
-      for (const north of [-279, -198, -122, 119, 201, 284])
-        pg.line(x, t(north), north < 0 ? u(194) : end, t(north), white, 1.19)
-      pg.line(x, t(119), end, t(119), muted, 0.37)
-      pg.line(u(194), b, u(194), b + h, muted, 0.37)
-    })
-    pg.rect(x, b, width, h, { stroke: muted, width: 0.23 })
-    const extent = (pt: Point): Point => [
-      x + ((pt[0] - plate.e - plate.west) * width) / plate.width,
-      b + ((plate.n - pt[1] - plate.top) * h) / plate.height,
-    ]
-    for (const f of visible(p, r.plan).site || []) {
-      pg.path(rows(f.geometry, extent), true, { stroke: white, width: 1.2 })
-      pg.path(rows(f.geometry, extent), true, { stroke: '#be2838', width: 0.59 })
+      pg.label(u(-18), t(189), plate.streets[0], 2.68, { bold: true, align: 'centre', halo: 1.25 })
+      pg.label(u(261), t(0), plate.streets[1], 2.68, {
+        bold: true,
+        align: 'centre',
+        halo: 1.25,
+        angle: -90,
+      })
     }
-    pg.label(u(-18), t(189), plate.streets[0], 2.68, { bold: true, align: 'centre', halo: 1.25 })
-    pg.label(u(261), t(0), plate.streets[1], 2.68, {
-      bold: true,
-      align: 'centre',
-      halo: 1.25,
-      angle: -90,
-    })
     pg.label(centre, b + h + 6, 'Street index  /  Not to scale', 2.91, {
       colour: muted,
       align: 'centre',
@@ -573,6 +767,9 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
   const data = visible(p, r.plan, r)
   const plate = mapIllustration(p)
   const aerial = !!plate
+  const wb = p.caseId === 'WB07'
+  const standard = r.plan.standard
+  if (standard) pg.identity(standard)
   const items = new Map<string, Entry>()
   const record = (k: string, cls = '', nonNative = false) => {
     const prefix =
@@ -586,13 +783,15 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
         : ''
     const label = cls
       ? prefix + (codeLabel[cls] || titleCase(cls)) + (nonNative ? ' (non-native)' : '')
-      : special[k] || palette[k][0]
+      : wb && k === 'lots'
+        ? 'Proposed lot boundary'
+        : special[k] || palette[k][0]
     items.set(k + label, { key: k, cls, label })
   }
-  const layers = [...figureKeys[id]]
+  const layers = keysFor(p, r.plan, id)
   if (aerial && !layers.includes('roads')) layers.unshift('roads')
-  if (aerial && !layers.includes('parcels')) layers.unshift('parcels')
-  const sketch = layers.includes('works') ? lotSketch(p, r.plan) : []
+  if (aerial && !wb && !layers.includes('parcels')) layers.unshift('parcels')
+  const sketch = id !== 'F03' && layers.includes('works') ? lotSketch(p, r.plan) : []
   const survey = layers.includes('survey_extent')
   const outside = !!(
     aerial &&
@@ -623,7 +822,7 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
     }
     // On the clearing sheet the class swatches must remain the same colour
     // as the vegetation sheet, even beneath the overlap hatch.
-    if (id === 'F05')
+    if (id === 'F05' && !wb)
       for (const f of data.works || [])
         pg.path(rows(f.geometry, xy), true, { fill: '#ffdb5c', alpha: 0.46 })
     const annotate: Array<() => void> = []
@@ -633,6 +832,24 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
     ]) {
       for (const f of data[k] || []) {
         const shape = f.geometry
+        if (wb && shape.type === 'Point' && (k === 'trees' || k === 'quadrats')) {
+          const [cx, cy] = xy(shape.coordinates)
+          if (cx < x + 2 || cy < y + 2 || cx > x + width - 2 || cy > y + height - 2) continue
+          record(k)
+          annotate.push(() => {
+            const left = ['T03', 'Q03', 'Q06', 'T07', 'T08'].includes(f.properties.label)
+            const raise = ['T01', 'T05', 'T04', 'Q01', 'Q04', 'Q05'].includes(f.properties.label)
+            pointSymbol(pg, k, cx, cy, m > 3 ? 1.33 : 1.67)
+            if (m <= 5)
+              pg.label(cx + (left ? -2.5 : 2.5), cy + (raise ? -1.2 : 2.9), f.properties.label, 3.01, {
+                bold: true,
+                colour: k === 'trees' ? '#452b50' : '#293e82',
+                align: left ? 'right' : undefined,
+                halo: 1.25,
+              })
+          })
+          continue
+        }
         const path = rows(shape, xy)
         if (!path.length) continue
         const [a, b, c, d] = bounds([shape])
@@ -640,9 +857,63 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
         const cls = f.properties.class_code || ''
         if (k === 'works' && id === 'F05') {
           pg.path(path, true, { stroke: white, width: 1.48 })
-          pg.path(path, true, { stroke: '#a64b04', width: 0.85 })
-        } else symbol(pg, k, path, cls, false, aerial)
+          pg.path(path, true, {
+            stroke: standard?.works || '#a64b04',
+            width: 0.85,
+            dash: standard?.symbol === 'dashed' || (wb && !standard) ? '4 1.45' : undefined,
+          })
+        } else symbol(pg, k, path, cls, false, aerial, standard, id === 'F03', wb)
         record(k, cls, k === 'vegetation' && f.properties.is_native === 0)
+        if (wb) {
+          const [u, v] = xy([(a + c) / 2, (b + d) / 2])
+          const text = f.properties.label
+          if (k === 'lots' && m <= 2.15 && (c - a) / m > 6)
+            annotate.push(() =>
+              pg.label(u, v + 0.8, text, 2.69, {
+                bold: true,
+                align: 'centre',
+                max: Math.min(((c - a) * 0.78) / m, 5.84),
+                halo: 0.84,
+                colour: '#433320',
+              }),
+            )
+          if (k === 'open_space' || (k === 'parcels' && id === 'F01')) {
+            annotate.push(() =>
+              pg.label(u, v + 1.4, text, k === 'parcels' ? 4.7 : 3.74, {
+                bold: true,
+                align: 'centre',
+                colour: k === 'parcels' ? ink : '#164d35',
+                halo: 1.45,
+                max: ((c - a) * 0.68) / m,
+              }),
+            )
+          }
+          if (k === 'wetlands') {
+            const kind = (
+              { conservation: 'C', resource_enhancement: 'RE', multiple_use: 'MU' } as Record<
+                string,
+                string
+              >
+            )[cls]
+            if (kind && text)
+              annotate.push(() =>
+                pg.label(
+                  Math.max(x + 13.5, Math.min(u, x + width - 13.5)),
+                  v + (kind === 'C' ? -2.6 : kind === 'RE' ? -6 : 0),
+                  kind + '  /  ' + text,
+                  3.65,
+                  {
+                    bold: true,
+                    colour: '#103554',
+                    align: 'centre',
+                    halo: 1.55,
+                    max: Math.min(24, Math.max(18, ((c - a) * 0.87) / m)),
+                  },
+                ),
+              )
+          }
+          continue
+        }
         if (['roads', 'parcels'].includes(k) && f.properties.label) {
           const vertical = d - b > 2 * (c - a)
           const centre: Point = [
@@ -694,7 +965,7 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
           if (tag && (c - a) / m > minWidth && (d - b) / m > 5 * lines.length && id !== 'F05')
             annotate.push(() => {
               lines.forEach((line, i) =>
-                pg.label(u, v + 1.29 + (i - (lines.length - 1) / 2) * 4.45, line, 3.71, {
+                pg.label(u, v + 1.29 + (i - (lines.length - 1) / 2) * 4.92, line, 3.71, {
                   bold: true,
                   align: 'centre',
                   halo: 1.21,
@@ -717,8 +988,18 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
         record('lots')
       }
     }
+    if (wb && id === 'F02')
+      for (const f of data.works || []) {
+        const path = rows(f.geometry, xy)
+        pg.path(path, true, { stroke: white, width: 1.35 })
+        pg.path(path, true, {
+          stroke: standard?.works || '#a64b04',
+          width: 0.74,
+          dash: standard?.symbol === 'dashed' ? '4 1.45' : undefined,
+        })
+      }
     // Never invent design or survey labels for the other exercise areas.
-    if (aerial && !r.plan.site && !r.plan.disturbance && !r.plan.concept) {
+    if (!wb && aerial && !r.plan.site && !r.plan.disturbance && !r.plan.concept) {
       const call = (dx: number, dy: number, name: string, colour: string = ink, angle = 0, max = 75) => {
         const [u, v] = xy([plate.e + dx, plate.n - dy])
         if (u > x && u < x + width && v > y && v < y + height)
@@ -797,6 +1078,70 @@ export async function draw(p: Project, r: Run, id: Figure, credits: string[]) {
               max: w - 4,
             })
           }
+        }
+      }
+    }
+    if (wb && plate) {
+      // Positions are label anchors in the fictional survey grid. Only the
+      // registered source layers supply names, outlines and measurements.
+      const note = (
+        px: number,
+        py: number,
+        s: string,
+        size = 3.86,
+        angle = 0,
+        colour = ink,
+        max = 61,
+      ) => {
+        const [u, v] = xy([plate.e + 0.65 * (px - 768), plate.n - 0.65 * (py - 512)])
+        const vertical = Math.abs(angle) > 45
+        if (
+          u < x + (vertical ? 3.4 : 7) ||
+          u > x + width - (vertical ? 3.4 : 7) ||
+          v < y + 3.35 ||
+          v > y + height - 3.35 ||
+          m > 6
+        )
+          return
+        pg.label(u, v + 1.02, s, size, {
+          bold: true,
+          align: 'centre',
+          colour,
+          angle,
+          halo: 1.52,
+          max: Math.min(max, vertical ? height * 0.39 : width * 0.45),
+        })
+      }
+      note(807, m === 3.5 ? 861 : m > 3.5 ? 877 : 866, plate.streets[0], 4.23)
+      note(1357, 333, plate.streets[1], 4.02, 73.8)
+      if (!r.plan.site && !r.plan.disturbance && !r.plan.concept) {
+        if (id === 'F01') note(627, 711, '28 Sheoak Rise', 4.18, 0, ink, 121 / m)
+        if (id === 'F03') {
+          note(490, 143, data.drainage[0].properties.label, 3.8, -8, '#004f86')
+          note(146, 612, data.drainage[1].properties.label, 3.6, -86, '#004f86')
+          note(1010, 453, data.drainage[2].properties.label, 3.42, 0, '#004f86', 106 / m)
+        }
+        if (id === 'F04') {
+          note(637, 246, 'Very good', 3.62, 0, ink, 104 / m)
+          note(m > 3 ? 770 : 750, m > 3 ? 567 : 557, 'Completely degraded', 3.72, 0, ink, 124 / m)
+          note(933, 581, 'Good', 3.4, 0, ink, 42 / m)
+          note(678, 697, 'Degraded', 3.45, 0, ink, 64 / m)
+        }
+        if ((id === 'F04' || id === 'F05') && outside && m <= 3)
+          note(1181, 538, 'Outside survey', 3.5, -87, '#4b3b72', 107 / m)
+        if (id === 'F05' && r.status === 'calculated') {
+          note(702, 316, 'Native overlap   ' + hectares(r.areas.overlapM2), 4.3, 0, '#073d31', 168 / m)
+          if (m <= 3.5)
+            for (const f of data.open_space) {
+              const [a, b, c, d] = bounds([f.geometry])
+              const [u, v] = xy([(a + c) / 2, (b + d) / 2])
+              pg.label(u, v + 1, f.properties.label, 3.27, {
+                bold: true,
+                align: 'centre',
+                halo: 1.34,
+                max: ((c - a) * 0.72) / m,
+              })
+            }
         }
       }
     }

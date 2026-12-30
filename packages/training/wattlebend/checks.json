@@ -1,0 +1,76 @@
+{
+  "id": "WB07",
+  "sourceDate": "2026-12-29",
+  "source": "WB07.gpkg",
+  "sha256": "a20c0900c6c5ae8d0a23baf85d8792f6f0ba2ab45ab57338cf79546332abecdf",
+  "layers": {
+    "site": 1,
+    "parcels": 4,
+    "roads": 2,
+    "open_space": 2,
+    "lots": 118,
+    "streets": 1,
+    "works_a": 1,
+    "works_b": 1,
+    "works_c": 1,
+    "survey_extent": 1,
+    "vegetation": 4,
+    "quadrats": 6,
+    "trees": 8,
+    "drainage": 3,
+    "wetlands": 3
+  },
+  "site": 218614.5552501103,
+  "plans": {
+    "A": {
+      "works": 109591.91550749654,
+      "outside": 0.0,
+      "overlap": 20764.158669319153,
+      "classes": {
+        "very_good": 0.0,
+        "good": 4968.037288155277,
+        "degraded": 15796.121381163877
+      },
+      "lots": 118
+    },
+    "B": {
+      "works": 100990.8361014939,
+      "outside": 0.0,
+      "overlap": 14129.857945441378,
+      "classes": {
+        "very_good": 0.0,
+        "good": 4968.037288155277,
+        "degraded": 9161.820657286102
+      },
+      "lots": 104
+    },
+    "C": {
+      "works": 105105.4801170206,
+      "outside": 1636.2064041580882,
+      "overlap": null,
+      "classes": null,
+      "lots": 104
+    }
+  },
+  "drawing": {
+    "file": "WB07_works_D.dxf",
+    "sha256": "e7054eccaf00ef5f71b956021e2329115274c6b0338968c0d581e60dd3c76ae0",
+    "srid": 7850,
+    "controls": [
+      [
+        401691.735,
+        6458698.765
+      ],
+      [
+        401565.6,
+        6458420.773
+      ],
+      [
+        401286.064,
+        6458539.483
+      ]
+    ],
+    "works": 102551.70194198712,
+    "overlap": 14129.857945441378
+  }
+}

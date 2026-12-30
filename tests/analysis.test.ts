@@ -84,3 +84,36 @@ test('rounding and whole text tokens', () => {
   )
   assert.equal(r.matches, 2)
 })
+
+test('report checks compare the right quantities and leave ambiguous and historical values for review', () => {
+  const run = (worksM2: number, overlapM2: number | null) =>
+    ({
+      ready: ['F02', 'F05'],
+      areas: { worksM2, overlapM2 },
+    }) as unknown as import('../packages/contracts').Run
+  const a = run(109591.915507, 20764.158669)
+  const b = run(100990.836101, 14129.857945)
+  const check = report(
+    '10.96 ha, 2.08 hectares, 109,592 m² and 20,764.2 m2. 110.96 ha is unrelated.',
+    b,
+    a,
+  )
+  assert.deepEqual(
+    check.hits.map((h) => h.currentArea),
+    ['10.10 ha', '1.41 ha', '100,991 m²', '14,129.9 m²'],
+  )
+  assert.equal(check.hits[0].metric, 'works')
+  assert.equal(check.sourceChanged, false)
+  assert.equal(check.proposedReplacements, 4)
+  assert.equal(report('10.96 ha and 2.08 ha', b, a, true).matches, 0)
+  assert.equal(report('10.96 ha and 2.08 ha', run(100990, null), a).status, 'not_comparable')
+  assert.equal(report('2.08 ha', run(100990, 20763), a).matches, 0)
+  const ambiguous = report('1.58 ha', run(7300, 7300), run(15800, 15800))
+  assert.equal(ambiguous.hits[0].metric, 'ambiguous')
+  assert.equal(ambiguous.proposedReplacements, 0)
+  assert.equal(ambiguous.newValueHa, null)
+  const small = report('2.08 ha', run(100990, 12), a)
+  assert.equal(small.hits[0].currentArea, '12 m²')
+  assert.equal(small.newValueHa, null)
+  assert.equal(report('0.00 ha', b, run(100990, 12)).matches, 0)
+})

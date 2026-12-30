@@ -1,0 +1,26 @@
+        <div class="theatre" data-film-key="{{FILM_KEY}}" data-length="{{SECONDS}}">
+          <div class="cinema">
+            <p class="cue" hidden></p>
+            <div class="screen">
+              <video controls playsinline preload="none" width="1920" height="1080" poster="/story/{{COVER}}.webp"
+                aria-label="MapNow product film with visible English captions" aria-describedby="film-description">
+                <source src="/story/{{BASENAME}}.mp4" type="video/mp4">
+                <track kind="captions" srclang="en" label="English (captions also visible in video)" src="/story/{{BASENAME}}.vtt">
+                <a href="/story/{{BASENAME}}.mp4">Download the film</a>
+              </video>
+              <button class="start-film" aria-label="Play film" hidden>{{Play}}</button>
+            </div>
+            <p class="play-error" role="status" hidden>Playback interrupted. Try the download or read the transcript below.</p>
+            <div class="media-links">
+              <a href="#transcript">{{FileText}} Transcript</a>
+              <a href="/story/{{BASENAME}}.mp4" download>{{Download}} Download<span> MP4 · {{FILE_SIZE}} MB</span></a>
+              <button class="copy" hidden>{{Link2}} Copy chapter link</button>
+            </div>
+            <p class="notice" role="status"></p>
+          </div>
+          <section class="chapter-menu" aria-labelledby="chapters-title">
+            <h2 id="chapters-title">Chapters</h2>
+            <ol>{{STORY_CHAPTERS}}</ol>
+            {{NEXT_FILM}}
+          </section>
+        </div>

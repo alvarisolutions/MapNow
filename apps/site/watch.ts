@@ -1,4 +1,5 @@
-import { installFilm } from './playback'
+import { heroFilms, installFilm } from './playback'
+import wattlebendStream from './wattlebend-stream.json'
 
 const root = document.querySelector<HTMLElement>('.theatre')!
 const video = root.querySelector<HTMLVideoElement>('video')!
@@ -8,7 +9,13 @@ const jumps = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-section
 const copy = root.querySelector<HTMLButtonElement>('.copy')!
 const status = root.querySelector<HTMLElement>('.notice')!
 const words = document.querySelector<HTMLDetailsElement>('#transcript')!
-const player = installFilm(root, video)
+const { route, stream } =
+  root.dataset.filmKey === 'overview'
+    ? heroFilms.overview
+    : root.dataset.filmKey === 'wattlebend'
+      ? { route: '/wattlebend', stream: wattlebendStream }
+      : heroFilms.redwood
+const player = installFilm(root, video, stream)
 let active: HTMLAnchorElement
 let cue = 0
 let started = false
@@ -84,7 +91,7 @@ jumps.forEach((link) => {
 })
 copy.hidden = false
 copy.addEventListener('click', async () => {
-  const url = new URL('/watch#' + active.dataset.section, location.origin).href
+  const url = new URL(route + '#' + active.dataset.section, location.origin).href
   window.clearTimeout(timeout)
   try {
     await navigator.clipboard.writeText(url)

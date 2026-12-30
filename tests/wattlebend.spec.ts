@@ -1,0 +1,86 @@
+import { test, expect } from '@playwright/test'
+import { testTime } from './limits'
+import { readFile } from 'node:fs/promises'
+import { unzipSync, strFromU8 } from 'fflate'
+import { PDFDocument } from 'pdf-lib'
+
+test('Wattlebend · standard, revision, controlled DXF and incomplete survey', async ({ page }, info) => {
+  const failures: string[] = []
+  page.on('pageerror', (e) => failures.push(e.message))
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const saveView = async (name: string) => page.screenshot({ path: info.outputPath(name + '.png') })
+  await page.goto('/projects/new?sample')
+  await page.getByRole('button', { name: /WB07 · Wattlebend/ }).click()
+  await expect(page.getByText('2.08 ha', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-layer=lots]')).toHaveCount(118)
+  await expect(page.locator('[data-layer=quadrats]')).toHaveCount(6)
+  await expect(page.locator('[data-layer=trees]')).toHaveCount(8)
+  await saveView('wattlebend-site')
+  const logo = await page.locator('.brand img').first().screenshot()
+  await button('Consultancy standard').click()
+  await page.getByText('Approved training datasets and surveys').click()
+  await page.getByLabel('WB07 · Wattlebend').uncheck()
+  await expect(button('Apply standard')).toBeDisabled()
+  await page.getByLabel('WB07 · Wattlebend').check()
+  await page.getByText('Approved training datasets and surveys').click()
+  await page.getByText('Configure logo, colours and layout').click()
+  await page.getByLabel('Practice name').fill('Marri Park Survey')
+  await page.getByLabel('Number prefix').fill('B.')
+  await page
+    .getByLabel('Logo file')
+    .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: logo })
+  await expect(page.locator('canvas[aria-label="Company mark"]')).toBeVisible()
+  await button('Save copy').click()
+  await expect(page.getByText('Saved in this browser.')).toBeVisible()
+  const event = page.waitForEvent('download')
+  await button('Export').click()
+  const source = await readFile(await (await event).path())
+  await page.getByRole('combobox', { name: 'Print standard', exact: true }).selectOption('1')
+  await page
+    .getByLabel('Print standard file')
+    .setInputFiles({ name: 'standard.json', mimeType: 'application/json', buffer: source })
+  await expect(page.getByText(/Imported for preview/)).toBeVisible()
+  await saveView('template')
+  await button('Apply standard').click()
+  await expect(button('Marri Park Survey')).toBeVisible()
+  await page.getByRole('combobox', { name: 'Design', exact: true }).selectOption('B')
+  await expect(page.getByText('1.41 ha', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-layer=lots]')).toHaveCount(104)
+  await button('Generate 5 drafts').click()
+  await expect(page.getByText('5 ready · 0 held')).toBeVisible({ timeout: testTime(60000) })
+  const bundle = page.waitForEvent('download')
+  await page.getByText('Download bundle').click()
+  const zip = unzipSync(await readFile(await (await bundle).path()))
+  const manifest = JSON.parse(strFromU8(zip['manifest.json']))
+  expect(manifest.plan.standard.pixels).toBe(JSON.parse(source.toString()).pixels)
+  expect(manifest.sheetIndex[1].figure).toBe('B.2')
+  expect(manifest.sheetIndex[2].layers).toContain('works')
+  expect((await PDFDocument.load(zip['maps.pdf'])).getPageCount()).toBe(5)
+  await button('Sources').click()
+  const drawing = page.waitForEvent('download')
+  await page.getByRole('link', { name: /fictional revision D/ }).click()
+  const d = await drawing
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: d.suggestedFilename(),
+      mimeType: 'application/octet-stream',
+      buffer: await readFile(await d.path()),
+    })
+  await expect(page.getByText(/Three grid controls matched/)).toBeVisible()
+  await saveView('registered-dxf')
+  await button('Use as Revision D').click()
+  await expect(page.getByText('10.26 ha', { exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Design', exact: true }).selectOption('C')
+  await expect(page.getByText('Withheld', { exact: true })).toBeVisible()
+  await expect(page.getByText('0.16 ha', { exact: true })).toBeVisible()
+  await saveView('survey-gap')
+  await page.setViewportSize({ width: 375, height: 820 })
+  if (!(await button('Marri Park Survey').isVisible())) await button('Draft request').click()
+  await button('Marri Park Survey').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  expect(await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBeTruthy()
+  await saveView('standard-mobile')
+  expect(failures).toEqual([])
+})

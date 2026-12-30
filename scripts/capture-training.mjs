@@ -11,9 +11,17 @@ import assert from 'node:assert/strict'
 const timedClip = process.argv.includes('--film-clock')
 const timing = timedClip || process.argv.includes('--time-example')
 const studio = process.argv.includes('--studio')
-const sales = studio || timing || process.argv.includes('--films')
+const wattlebend = process.argv.includes('--wattlebend')
+const sales = wattlebend || studio || timing || process.argv.includes('--films')
 if (timing) await mkdir('tmp/films', { recursive: true })
-const frames = timing ? await mkdtemp('tmp/films/timing-') : sales ? 'tmp/films/screens' : 'tmp/frames'
+// The released desktop and timer stills remain paired to the original take.
+const frames = timing
+  ? await mkdtemp('tmp/films/timing-')
+  : wattlebend
+    ? 'tmp/films/v3/wattlebend'
+    : sales
+      ? 'tmp/films/v3/redwood'
+      : 'tmp/frames'
 const scale = sales ? 2 : 1.5
 await mkdir(frames, { recursive: true })
 const home = await mkdtemp('tmp/video-project-')
@@ -184,7 +192,8 @@ try {
     await snap('F0' + number + rev, { sheet, title: page.locator('.outputs h2') })
   }
   const design = page.getByLabel('Design', { exact: true })
-  if (!studio) {
+  if (wattlebend) await captureWattlebend()
+  else if (!studio) {
     await page.goto('/projects')
     await button('Open sample').waitFor()
     await snap('projects', { open: button('Open sample') })
@@ -210,11 +219,14 @@ try {
     if (timing) await measureExample()
     else await captureTraining()
   }
-  if (studio || (sales && !timing)) {
+  if (studio || (sales && !timing && !wattlebend)) {
     await page.goto('/test-studio')
     await page.getByTestId('scenario-S03').click()
     await button('Run automatically').click()
-    await page.getByTestId('scenario-status').filter({ hasText: /^Passed$/ }).waitFor({ timeout: 720000 })
+    await page
+      .getByTestId('scenario-status')
+      .filter({ hasText: /^Passed$/ })
+      .waitFor({ timeout: 720000 })
     assert.equal(await page.getByTestId('survey-gap').textContent(), '0.19 ha')
     assert.equal(await page.getByTestId('overlap-total').textContent(), 'Withheld')
     await page.evaluate(async () => {
@@ -228,6 +240,62 @@ try {
     assert.ok(clip.height + clip.y <= page.viewportSize().height)
     await page.screenshot({ path: frames + '/S03.png', clip })
     console.log('Checked Studio S03, survey hold and redrawn map')
+  }
+
+  async function captureWattlebend() {
+    await page.goto('/projects/new?sample')
+    await page.getByLabel('Project name').fill('Wattlebend')
+    await page.getByRole('button', { name: /WB07 · Wattlebend/ }).click()
+    await text('2.08 ha').waitFor()
+    await button('Consultancy standard').click()
+    await snap('standard')
+    await button('Apply standard').click()
+    await button('Wattlebend Ecology').first().waitFor()
+    await snap('A')
+    await generate()
+    for (const n of [1, 2, 3, 4, 5]) await printShot(n, 'A')
+    await nav('Map')
+    await choose('B')
+    await text('1.41 ha').waitFor()
+    assert.equal(await page.locator('[data-layer=lots]').count(), 104)
+    await snap('B')
+    await page.setViewportSize({ width: 1800, height: 904 })
+    await snap('hero')
+    await page.getByLabel('View layers for a figure').selectOption('F02')
+    await page.getByLabel('View layers for a figure').blur()
+    await snap('heroPlan')
+    await page.setViewportSize({ width: 1440, height: 930 })
+    for (const id of ['F02', 'F03', 'F04', 'F05']) {
+      await page.getByLabel('View layers for a figure').selectOption(id)
+      await page.getByLabel('View layers for a figure').blur()
+      await snap('view' + id)
+    }
+    await nav('Sources')
+    await snap('sources')
+    await nav('Map')
+    await text('1.41 ha').waitFor()
+    await generate()
+    for (const n of [1, 2, 3, 4, 5]) await printShot(n, 'B')
+    await nav('Compare')
+    await text('Footprints and condition classes').waitFor()
+    await snap('compare')
+    await button('Overlay changes').click()
+    await snap('overlay')
+    await button('Check extract').click()
+    await page.locator('mark').nth(1).waitFor()
+    await page
+      .locator('mark')
+      .first()
+      .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await snap('extract')
+    await nav('Map')
+    await choose('C')
+    await text('0.16 ha').waitFor({ timeout: 30000 })
+    await text('Withheld').waitFor({ timeout: 30000 })
+    await snap('C')
+    await generate(true)
+    await snap('held')
+    console.log('Verified Wattlebend A, B, C and survey hold', home)
   }
 
   async function captureTraining() {
@@ -444,6 +512,10 @@ try {
     }
     console.log('Reviewed original hold', home)
   }
+} catch (error) {
+  const page = browser?.contexts()[0]?.pages()[0]
+  if (wattlebend && page && !page.isClosed()) await page.screenshot({ path: frames + '/failure.png' })
+  throw error
 } finally {
   await browser?.close()
   child.kill()

@@ -1,13 +1,30 @@
 import { openFragments } from './fragments'
-import index from './stream.json'
+import defaultIndex from './stream.json'
+import overviewIndex from './overview-stream.json'
+
+export const heroFilms = {
+  overview: {
+    base: '/story/MapNow-In-Minutes',
+    title: 'MapNow in 59 seconds',
+    stream: overviewIndex,
+    route: '/overview',
+  },
+  redwood: {
+    base: '/story/MapNow-Redwood-Road',
+    title: 'Generate report maps in minutes',
+    stream: defaultIndex,
+    route: '/watch',
+  },
+}
 
 // The modal and standalone player share one native control surface. All
 // requests stay on this origin. A lost connection may retry once per selection.
-export function installFilm(root: HTMLElement, video: HTMLVideoElement) {
+export function installFilm(root: HTMLElement, video: HTMLVideoElement, index = defaultIndex) {
   const controller = new AbortController()
   const { signal } = controller
   const error = root.querySelector<HTMLElement>('.play-error')!
   const chapterLink = root.querySelector<HTMLAnchorElement>('[data-chapters]')
+  const chapterPath = chapterLink?.pathname
   const original = video.getAttribute('src') || video.querySelector('source')!.src
   let selected = false
   let stream: ReturnType<typeof openFragments>
@@ -55,7 +72,8 @@ export function installFilm(root: HTMLElement, video: HTMLVideoElement) {
   function schedule() {
     clear()
     if (wanted && !signal.aborted && (video.readyState < 3 || video.seeking)) {
-      retry = window.setTimeout(fail, 16000)
+      // The section reader owns timeouts while its bytes are arriving.
+      retry = window.setTimeout(() => (stream?.reading() ? schedule() : fail()), 16000)
     }
   }
   function start(seconds: number) {
@@ -107,9 +125,9 @@ export function installFilm(root: HTMLElement, video: HTMLVideoElement) {
     () => {
       if (pending !== undefined || video.seeking) return
       at = video.currentTime
-      if (chapterLink) {
+      if (chapterLink && chapterPath) {
         const time = Math.floor(at)
-        chapterLink.href = time > 0 && !video.ended ? '/watch#t=' + time : '/watch'
+        chapterLink.href = time > 0 && !video.ended ? chapterPath + '#t=' + time : chapterPath
       }
     },
     { signal },

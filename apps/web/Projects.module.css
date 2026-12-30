@@ -1,0 +1,76 @@
+.label {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .filters {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .filters input {
+    flex: 1 1 230px;
+  }
+  main .list {
+    padding: 0;
+  }
+  .list table,
+  .list tbody,
+  .list tr {
+    display: block;
+  }
+  /* Retain column headers for table navigation with assistive technology. */
+  .list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .list td {
+    border-bottom: 0;
+  }
+  .list td[colspan] {
+    display: block;
+    padding: 20px 16px;
+  }
+  .list .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 10px;
+    padding: 13px 15px 16px;
+  }
+  .project + .project {
+    border-top: 1px solid var(--rule);
+  }
+  .project td {
+    display: flex;
+    align-items: baseline;
+    grid-column: 1/-1;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 0;
+    text-align: right;
+  }
+  .project td:first-child {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+  .project td:first-child button {
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .project td:last-child {
+    grid-area: 1/2;
+  }
+  .label {
+    display: inline;
+    color: var(--muted);
+    flex: none;
+    font-weight: 600;
+  }
+}

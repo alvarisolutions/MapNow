@@ -18,8 +18,9 @@ import {
   type Run,
 } from '../../packages/contracts'
 import build from '../../package.json'
-import catalogue from '../../test-kit/fixtures/catalogue.json'
-import { figureKeys } from '../../packages/contracts/layers'
+import { catalogue } from '../../packages/training/catalogue'
+import { figureNumber } from '../../packages/contracts/standards'
+import { keysFor, visible } from '../../packages/contracts/layers'
 import { pathFor, check, hash } from './data'
 function bindings(p: Project, plan: Plan) {
   // Older local samples predate the verifiedFixture field. Their source has the kit's relative path.
@@ -39,9 +40,9 @@ const sourceDate = (s: Source) =>
   s.info.sourceDate ||
   s.info.replacement?.sourceDate ||
   (s.info.verifiedFixture ? catalogue.fixtureDate : s.date)
-function credits(p: Project, id: Figure, sources: ReturnType<typeof bindings>) {
-  const works = figureKeys[id].includes('works')
-  const survey = figureKeys[id].includes('survey_extent')
+function credits(p: Project, r: Run, id: Figure, sources: ReturnType<typeof bindings>) {
+  const works = keysFor(p, r.plan, id).includes('works')
+  const survey = keysFor(p, r.plan, id).includes('survey_extent')
   return [
     'Synthetic ' + p.caseId,
     sources.kit ? 'Source ' + date(sourceDate(sources.kit)) : 'Concept drawing',
@@ -118,7 +119,7 @@ function measurementTables(p: Project, r: Run, old: Run | undefined, set: number
   ]
   const surveyChanged = old && !sameSurvey(old.plan, r.plan)
   const change = (id: Figure, metric: string, cls: string, action: string, reason: string) => {
-    const layers = figureKeys[id].map((k) => (k === 'works' ? r.plan.source : k))
+    const layers = keysFor(p, r.plan, id).map((k) => (k === 'works' ? r.plan.source : k))
     changes.push([
       id,
       metric,
@@ -143,9 +144,14 @@ function measurementTables(p: Project, r: Run, old: Run | undefined, set: number
       if (!old?.ready.includes(id)) reasons.push('No previous ready sheet')
       else {
         if (old.profile !== sheetProfile) reasons.push('Print profile changed')
-        if (old.plan.revision !== r.plan.revision && figureKeys[id].includes('works'))
+        if (JSON.stringify(old.plan.standard) !== JSON.stringify(r.plan.standard))
+          reasons.push('Consultancy standard changed')
+        if (id === 'F03' && !!old.plan.waterWorks !== !!r.plan.waterWorks)
+          reasons.push('Works overlay changed')
+        if (old.plan.revision !== r.plan.revision && keysFor(p, r.plan, id).includes('works'))
           reasons.push('Works revision changed')
-        if (surveyChanged && figureKeys[id].includes('survey_extent')) reasons.push('Survey changed')
+        if (surveyChanged && keysFor(p, r.plan, id).includes('survey_extent'))
+          reasons.push('Survey changed')
         if (JSON.stringify(old.plan.layouts[id]) !== JSON.stringify(r.plan.layouts[id]))
           reasons.push('Print settings changed')
         if (id === 'F03' && old.plan.provider !== r.plan.provider) reasons.push('Context source changed')
@@ -211,6 +217,7 @@ function measurementTables(p: Project, r: Run, old: Run | undefined, set: number
 
 export async function publish(p: Project, r: Run, old?: Run) {
   const sources = bindings(p, r.plan)
+  const data = visible(p, r.plan, r)
   const set = p.runs.length + 1
   const archive = bundleName(p, r, set)
   const available = r.status === 'calculated' || r.status === 'verified_zero'
@@ -240,12 +247,19 @@ export async function publish(p: Project, r: Run, old?: Run) {
     let pdf: Uint8Array, png: Uint8Array
     if (old && r.changes.reused.includes(id)) {
       check(r.changes.previousIntact && old.ready.includes(id))
-      if (figureKeys[id].includes('works'))
+      check(
+        old.profile === sheetProfile &&
+          JSON.stringify(old.plan.standard) === JSON.stringify(r.plan.standard) &&
+          (id !== 'F03' || !!old.plan.waterWorks === !!r.plan.waterWorks),
+        'Drawing standard changed',
+      )
+      if (keysFor(p, r.plan, id).includes('works'))
         check(
           old.plan.revision === r.plan.revision && old.plan.source === r.plan.source,
           'Works revision changed',
         )
-      if (figureKeys[id].includes('survey_extent')) check(sameSurvey(old.plan, r.plan), 'Survey changed')
+      if (keysFor(p, r.plan, id).includes('survey_extent'))
+        check(sameSurvey(old.plan, r.plan), 'Survey changed')
       const get = (ext: string) =>
         readFileSync(
           pathFor(p.id) +
@@ -261,7 +275,7 @@ export async function publish(p: Project, r: Run, old?: Run) {
       r.scales[id] = old.scales[id]
       r.origins[id] = old.origins[id]
     } else {
-      const sheet = await draw(p, r, id, credits(p, id, sources))
+      const sheet = await draw(p, r, id, credits(p, r, id, sources))
       png = sheet.png
       pdf = sheet.pdf
       r.scales[id] = sheet.scale
@@ -402,13 +416,21 @@ export async function publish(p: Project, r: Run, old?: Run) {
           transformations: [],
           rule,
           profile: r.profile,
+          sheetIndex: r.ready.map((id) => ({
+            id,
+            figure: figureNumber(r.plan.standard, id),
+            title: titleFor(p, r.plan, id),
+            layers: keysFor(p, r.plan, id).filter((k) => data[k]?.length),
+            origin: r.origins[id],
+          })),
           print: { dpi: 300, text: 'Embedded Inter', geometry: 'PDF vector' },
           illustration: mapIllustration(p)
             ? {
                 image: 'Fictional AI aerial, orientation only',
                 sha256: mapIllustration(p)!.sha256,
                 lots:
-                  r.ready.some((id) => figureKeys[id].includes('works')) && lotSketch(p, r.plan).length
+                  r.ready.some((id) => keysFor(p, r.plan, id).includes('works')) &&
+                  lotSketch(p, r.plan).length
                     ? {
                         label: 'Illustrative subdivision only',
                         sha256: hash(JSON.stringify(lotSketch(p, r.plan))),

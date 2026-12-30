@@ -2,14 +2,59 @@
 // Check the one-click path, eleven chapter seeks, text alternative and legacy links.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, open as fsOpen, readFile } from 'node:fs/promises'
 import express from 'express'
 import { chromium, firefox, webkit } from 'playwright'
 
 const film = JSON.parse(await readFile('apps/site/story.json', 'utf8'))
 const stream = JSON.parse(await readFile('apps/site/stream.json', 'utf8'))
+const overview = JSON.parse(await readFile('apps/site/overview.json', 'utf8'))
+const quickStream = JSON.parse(await readFile('apps/site/overview-stream.json', 'utf8'))
+const quickFile = '/story/MapNow-In-Minutes.mp4'
+const wattlebend = JSON.parse(await readFile('apps/site/wattlebend.json', 'utf8'))
+const subdivisionStream = JSON.parse(await readFile('apps/site/wattlebend-stream.json', 'utf8'))
+const subdivisionFile = '/story/MapNow-Wattlebend.mp4'
 const originOverride = process.env.MAPNOW_PUBLIC_ORIGIN
 const app = express()
+// Only used by the loopback test. Feed the first real section over 17 s.
+// This is longer than either of the old timers, but bytes keep arriving.
+let throttle
+app.use(async (req, res, next) => {
+  if (!throttle || req.path !== '/story/' + stream.name || !req.headers.range) return next()
+  const match = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range)
+  if (!match) return next()
+  throttle.push(req.headers.range)
+  if (throttle.length > 1) return next()
+  const start = Number(match[1])
+  const end = Number(match[2])
+  const f = await fsOpen((process.env.MAPNOW_PUBLIC_DIR || 'dist-site') + req.path, 'r')
+  const part = Buffer.alloc(end + 1 - start)
+  try {
+    const { bytesRead } = await f.read(part, 0, part.length, start)
+    assert.equal(bytesRead, part.length)
+  } finally {
+    await f.close()
+  }
+  res.writeHead(206, {
+    'Content-Type': 'video/mp4',
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + stream.bytes,
+    'Content-Length': part.length,
+    'Cache-Control': 'no-store',
+  })
+  const chunk = Math.ceil(part.length / 13)
+  let at = 0
+  function send() {
+    if (at + chunk >= part.length) {
+      clearInterval(timer)
+      return res.end(part.subarray(at))
+    }
+    res.write(part.subarray(at, at + chunk))
+    at += chunk
+  }
+  const timer = setInterval(send, 1420)
+  res.once('close', () => clearInterval(timer))
+  send()
+})
 app.use(express.static(process.env.MAPNOW_PUBLIC_DIR || 'dist-site', { extensions: ['html'] }))
 const server = originOverride ? null : app.listen(0, '127.0.0.1')
 if (server) await once(server, 'listening')
@@ -44,6 +89,8 @@ try {
   const problems = []
   const calls = []
   const sections = []
+  const quickSections = []
+  const parkSections = []
   const originalRequests = []
   page.on('pageerror', (e) => problems.push(String(e).slice(0, 150)))
   page.on('request', (req) => {
@@ -63,6 +110,14 @@ try {
       problems.push(req.method() + ' ' + new URL(req.url()).pathname)
   })
   page.on('response', (res) => {
+    if (res.url().endsWith('/story/' + quickStream.name)) {
+      const hdr = res.headers()
+      quickSections.push([res.status(), Number(hdr['content-length']), hdr['content-range']])
+    }
+    if (res.url().endsWith('/story/' + subdivisionStream.name)) {
+      const hdr = res.headers()
+      parkSections.push([res.status(), Number(hdr['content-length']), hdr['content-range']])
+    }
     if (res.url().endsWith('/story/' + stream.name)) {
       const hdr = res.headers()
       sections.push([res.status(), Number(hdr['content-length']), hdr['content-range']])
@@ -79,7 +134,9 @@ try {
     const screen = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
     assert.equal(screen[0], screen[1], 'Overflow at ' + w)
   }
-  const playing = async (start) => {
+  const playing = async (start, expected = film) => {
+    const secondCase = expected === wattlebend
+    const quick = expected === overview
     await page.waitForFunction((s) => {
       const v = document.querySelector('video')
       if (!v) return false
@@ -104,12 +161,12 @@ try {
       sound: Boolean(v.mozHasAudio || v.webkitAudioDecodedByteCount > 0 || v.audioTracks?.length > 0),
       visible: !!v.getClientRects().length,
     }))
-    assert.ok(state.visible && Math.abs(state.length - film.seconds) < 0.16)
+    assert.ok(state.visible && Math.abs(state.length - expected.seconds) < 0.16)
     if (state.source.startsWith('blob:')) {
       assert.ok(state.source.startsWith('blob:' + origin + '/'))
-      assert.ok(sections.length)
+      assert.ok(quick ? quickSections.length : secondCase ? parkSections.length : sections.length)
     } else {
-      assert.equal(state.source, origin + file)
+      assert.equal(state.source, origin + (quick ? quickFile : secondCase ? subdivisionFile : file))
       console.log('Native playback from', start)
     }
     assert.ok(state.pixels.every((n) => n > 0))
@@ -119,13 +176,97 @@ try {
     }
     return state
   }
-  const watch = page.locator('[data-film]')
+  const watch = page.locator('[data-film="redwood"]')
+  const quick = page.locator('[data-film="overview"]')
   await open('/')
   assert.equal(await page.locator('video,[data-rev],.chooser,.chapters').count(), 0)
   assert.equal(
     calls.some((a) => a.endsWith('.mp4')),
     false,
   )
+  assert.equal(await quick.getAttribute('href'), '/overview')
+  assert.match(await quick.innerText(), /0:59/)
+  assert.match(await watch.innerText(), /4:22/)
+  await quick.press('Enter')
+  const short = await playing(0, overview)
+  assert.ok(short.length <= 60)
+  assert.equal(
+    await page.locator('#screening track').getAttribute('src'),
+    quickFile.replace('.mp4', '.vtt'),
+  )
+  assert.equal(await page.locator('#screening [download]').getAttribute('href'), quickFile)
+  assert.equal(
+    await page.locator('#screening .play-error a:last-child').getAttribute('href'),
+    '/overview#transcript',
+  )
+  assert.equal(await page.locator('#screening [data-sheets]').isVisible(), false)
+  assert.equal(await page.locator('#screening [data-full]').isVisible(), true)
+  assert.equal(
+    calls.some((url) => url.endsWith(file) || url.endsWith(stream.name)),
+    false,
+  )
+  await page.locator('video').evaluate((v) => {
+    v.currentTime = 12.3
+  })
+  await page.waitForFunction(
+    () => document.querySelector('[data-chapters]').getAttribute('href') === '/overview#t=12',
+  )
+  await snap('overview-cinema')
+  await page.locator('#screening [data-full]').click()
+  await playing(0)
+  assert.ok(await page.locator('[data-sheets]').isVisible())
+  assert.ok(await page.locator('[data-full]').isHidden())
+  assert.equal(await page.locator('#screening video').count(), 1)
+  assert.equal(await page.locator('#screening [download]').getAttribute('href'), file)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('#screening video'))
+  assert.ok(await quick.evaluate((e) => document.activeElement === e))
+  await width(320)
+  await quick.click()
+  await playing(0, overview)
+  await snap('overview-mobile')
+  await page.getByRole('button', { name: 'Close video' }).click()
+  await page.waitForFunction(() => !document.querySelector('#screening video'))
+  await width(1440)
+  const countVideos = () => calls.filter((url) => url.endsWith('.mp4')).length
+  const before = countVideos()
+  await open('/overview')
+  await page.locator('.start-film:visible').waitFor()
+  assert.equal(countVideos(), before, 'No preload on the overview page')
+  for (const size of [320, 390, 768, 1440]) {
+    await width(size)
+    await snap('overview-' + size)
+  }
+  for (const chapter of overview.chapters) {
+    await page.locator('[data-section="' + chapter.id + '"]').press('Enter')
+    await playing(chapter.start, overview)
+    assert.equal(new URL(page.url()).hash, '#' + chapter.id)
+  }
+  await page.locator('.copy').click()
+  await page.locator('.notice:not(:empty)').waitFor()
+  assert.equal(await page.evaluate(() => window.__copied), origin + '/overview#demo')
+  await open('/')
+  await open('/overview#t=12')
+  await page.getByRole('button', { name: /Play from 0:12/ }).click()
+  await playing(12, overview)
+  await page.locator('.media-links a[href="#transcript"]').click()
+  assert.equal(await page.locator('#transcript[open] h3').count(), overview.chapters.length)
+  assert.match(await page.locator('.transcript-copy').textContent(), /automates the drafting/)
+  // A jump at a chapter boundary reads the preceding section for AAC priming.
+  // Verify every response against one or two adjacent, measured section ranges.
+  const spans = new Map()
+  const offsets = quickStream.segments.map(([, offset]) => offset)
+  for (const [i, from] of offsets.entries()) {
+    for (const to of offsets.slice(i + 1, i + 3)) {
+      spans.set('bytes ' + from + '-' + (to - 1) + '/' + quickStream.bytes, to - from)
+    }
+  }
+  for (const [status, n, range] of quickSections) {
+    assert.equal(status, 206)
+    assert.equal(n, spans.get(range), 'Unexpected overview transfer ' + range)
+  }
+  console.log('Overview', short.length, 's, timestamps, mobile, handoff, captions and focus verified')
+  await open('/')
   assert.equal(await watch.getAttribute('href'), '/watch')
   await watch.press('Enter')
   const first = await playing(0)
@@ -218,7 +359,8 @@ try {
   await open('/')
   await open('/watch#review')
   const review = film.chapters.find((c) => c.id === 'review')
-  const time = Math.floor(review.start / 60) + ':' + String(Math.floor(review.start % 60)).padStart(2, '0')
+  const time =
+    Math.floor(review.start / 60) + ':' + String(Math.floor(review.start % 60)).padStart(2, '0')
   await page.getByRole('button', { name: 'Play from ' + time + ' · ' + review.title }).waitFor()
   await snap('linked')
   await page.locator('.start-film').click()
@@ -247,6 +389,68 @@ try {
       Math.max(...sections.map((s) => s[1])),
     )
   }
+  const oldCount = calls.filter((url) => url.includes('/story/') && url.endsWith('.mp4')).length
+  await page.locator('a[href="/wattlebend"]').click()
+  await page.waitForURL(origin + '/wattlebend')
+  await page.locator('.start-film').waitFor()
+  assert.equal(
+    calls.filter((url) => url.includes('/story/') && url.endsWith('.mp4')).length,
+    oldCount,
+    'Second film should load only on request',
+  )
+  await page.evaluate(() => document.fonts.ready)
+  for (const size of [320, 390, 768, 1440]) {
+    await width(size)
+    if (size !== 768)
+      await page.screenshot({ path: folder + '/wattlebend-' + size + '.png', fullPage: true })
+  }
+  const links = page.locator('[data-section]')
+  assert.equal(await links.count(), wattlebend.chapters.length)
+  for (const [index, chapter] of wattlebend.chapters.entries()) {
+    await links.nth(index).press('Enter')
+    await playing(chapter.start, wattlebend)
+    await page.locator('[aria-current="true"][data-section="' + chapter.id + '"]').waitFor()
+    assert.equal(new URL(page.url()).hash, '#' + chapter.id)
+    if (chapter.id === 'revise') await snap('park-comparison')
+  }
+  await page.locator('.copy').click()
+  await page.locator('.notice:not(:empty)').waitFor()
+  assert.equal(await page.evaluate(() => window.__copied), origin + '/wattlebend#close')
+  await open('/wattlebend#hold')
+  await page.waitForFunction(() => Math.abs(document.querySelector('video').currentTime - 101) < 0.5)
+  await open('/watch')
+  await width(390)
+  await open('/wattlebend#hold')
+  await page.getByRole('button', { name: /Play from 1:41/ }).click()
+  await playing(101, wattlebend)
+  await page.locator('.media-links a[href="#transcript"]').click()
+  await page
+    .locator('#transcript[open]')
+    .getByText(/6,634.3 m²/)
+    .waitFor()
+  assert.deepEqual(
+    parkSections.filter(
+      ([status, n, range]) =>
+        status !== 206 || !(n > 0 && n < 1500000) || !range.endsWith('/' + subdivisionStream.bytes),
+    ),
+    [],
+  )
+  assert.ok(
+    calls.every(
+      (url) =>
+        !url.includes('/story/') ||
+        !url.endsWith('.mp4') ||
+        !url.includes('Wattlebend') ||
+        url.endsWith(subdivisionFile) ||
+        url.endsWith(subdivisionStream.name),
+    ),
+  )
+  console.log(
+    'Wattlebend six seeks, copied link, survey deep link, transcript, narrow and wide views passed',
+    parkSections.length,
+    'fragment requests',
+  )
+  await open('/watch')
   await page.locator('a[href="/practice"]').click()
   await page.locator('[data-design="B"]').waitFor()
   for (const hash of ['maps', 'training', 'example', 'survey-gap']) {
@@ -260,12 +464,27 @@ try {
   assert.deepEqual(problems, [])
   const plain = await browser.newPage({ javaScriptEnabled: false })
   await plain.goto(origin)
-  await plain.locator('[data-film]').click()
+  await plain.locator('[data-film="overview"]').click()
+  await plain.waitForURL(origin + '/overview')
+  assert.equal(await plain.locator('video[controls] source').getAttribute('src'), quickFile)
+  await plain.locator('#transcript summary').click()
+  assert.equal(await plain.locator('#transcript[open] h3').count(), 2)
+  await plain.goto(origin)
+  await plain.locator('[data-film="redwood"]').click()
   await plain.waitForURL(origin + '/watch')
   assert.equal(await plain.locator('video[controls]').count(), 1)
   await plain.locator('#transcript summary').click()
   assert.equal(await plain.locator('#transcript[open] h3').count(), 11)
   assert.equal(await plain.locator('[data-section]').first().getAttribute('href'), file + '#t=0')
+  await plain.locator('a[href="/wattlebend"]').click()
+  await plain.waitForURL(origin + '/wattlebend')
+  assert.equal(await plain.locator('video[controls] source').getAttribute('src'), subdivisionFile)
+  assert.equal(
+    await plain.locator('[data-section="revise"]').getAttribute('href'),
+    subdivisionFile + '#t=75.64',
+  )
+  await plain.locator('#transcript summary').click()
+  assert.equal(await plain.locator('#transcript[open] h3').count(), 6)
   await plain.close()
   if (!originOverride && engine !== 'webkit') {
     // A navigation in Firefox can abort the next range *before* pagehide.
@@ -311,6 +530,32 @@ try {
     await probe.close()
     assert.deepEqual(native, [])
     console.log('Cancelled a paused prefetch and resumed on the smaller stream.')
+    if (engine === 'chromium') {
+      const slow = await browser.newPage()
+      const chapter = film.chapters.find((c) => c.id === 'generate')
+      await slow.goto(origin + '/watch#generate')
+      throttle = []
+      const begin = Date.now()
+      await slow.locator('.start-film').click()
+      await slow.waitForFunction(
+        (t) => {
+          const v = document.querySelector('video')
+          return !v.paused && !v.seeking && v.currentTime > t + 0.6
+        },
+        chapter.start,
+        { timeout: 60000 },
+      )
+      assert(Date.now() - begin >= 17000)
+      assert(throttle.length && throttle.filter((r) => r === throttle[0]).length === 1)
+      assert(
+        await slow
+          .locator('video')
+          .evaluate((v) => v.currentSrc.startsWith('blob:') && v.webkitAudioDecodedByteCount > 0),
+      )
+      throttle = undefined
+      await slow.close()
+      console.log('17 s slow chapter transfer kept its first request and played with audio.')
+    }
   }
   console.log(
     'Passed direct chapters, transcript, shared time, restored legacy routes and no-script fallback.',

@@ -14,14 +14,16 @@ export class RequestError extends Error {
   constructor(
     message: string,
     readonly transient = false,
+    readonly status?: number,
   ) {
     super(message)
   }
 }
-export async function api<T = any>(path: string, body?: any): Promise<T> {
+export async function api<T = any>(path: string, body?: any, signal?: AbortSignal): Promise<T> {
   const file = body instanceof File
   const res = await fetch(endpoint(path), {
     cache: 'no-store',
+    signal,
     ...(body === undefined
       ? {}
       : {
@@ -46,7 +48,7 @@ export async function api<T = any>(path: string, body?: any): Promise<T> {
       res.status === 403
         ? 'Access is unavailable for this project.'
         : 'MapNow could not load this request. Try again or return to Projects.'
-    throw new RequestError(typeof data?.message === 'string' ? data.message : reason, retry)
+    throw new RequestError(typeof data?.message === 'string' ? data.message : reason, retry, res.status)
   }
   return data
 }

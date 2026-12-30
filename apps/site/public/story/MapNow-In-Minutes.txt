@@ -1,0 +1,24 @@
+MapNow   /   Generate routine maps in minutes
+
+For environmental consultants.
+
+Maya and the Redwood Road project are fictional. The office and field scenes and aerial background use AI-generated imagery. The illustrative lot layout is excluded from measurements. MapNow generated the maps and area figures from fictional survey and design data.
+
+0:00   Get ahead of your report workload
+
+What if you started your next environmental report with the draft maps already on your desk?
+With MapNow, your team can generate routine maps in minutes, in-house.
+MapNow automates the drafting a cartographer would usually do by hand. It sets the scale, draws the layers, and adds labels and a legend.
+You can check the maps as you write, keeping routine mapping off the critical path.
+One confirmed brief produces five draft maps, an area table and a change log.
+When the design changes, only the affected maps need redrawing. That can shorten lead times and save money on repeat drafting.
+
+0:42   When to involve a specialist
+
+Routine drafts stay in-house. Cartographers handle complex maps, and ecologists interpret the survey.
+Get ahead of your next report. Book a MapNow demo and see how it works with sample data.
+
+Watch the overview   https://mapnow-five.vercel.app/overview
+
+Watch   https://mapnow-five.vercel.app/watch
+Request a demonstration   https://mapnow-five.vercel.app/#demo

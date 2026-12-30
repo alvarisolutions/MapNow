@@ -1,5 +1,5 @@
 -- A separate approval is needed to see business contact details.
--- Only for a named Catalise operator with an active training membership.
+-- Only for a named MapNow operator with an active training membership.
 -- Use the verified Auth UUID and an explicit expiry with time zone in a private admin session.
 do $grant_manager$
 declare

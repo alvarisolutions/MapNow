@@ -16,8 +16,28 @@ const target = process.env.MAPNOW_PUBLIC_ORIGIN
 const app = express()
 const dir = process.env.MAPNOW_PUBLIC_DIR || 'dist-site'
 let interruptTour = false
+let interruptSection = ''
 const stalled = new Set()
 app.use((req, res, next) => {
+  if (interruptSection && req.path === '/tour/' + stream.name) {
+    const match = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || '')
+    if (match) {
+      const partial = interruptSection === 'partial'
+      interruptSection = ''
+      stalled.add(res)
+      res.once('close', () => stalled.delete(res))
+      if (partial) {
+        res.writeHead(206, {
+          'Content-Type': 'video/mp4',
+          'Content-Range': 'bytes ' + match[1] + '-' + match[2] + '/' + stream.bytes,
+          'Content-Length': Number(match[2]) - Number(match[1]) + 1,
+        })
+        // A corrupt prefix must be discarded before retrying this section.
+        res.write(Buffer.alloc(2048, 0xff))
+      }
+      return
+    }
+  }
   if (interruptTour && req.path === '/tour/' + data.stem + '.mp4') {
     stalled.add(res)
     res.once('close', () => stalled.delete(res))
@@ -126,6 +146,79 @@ async function watch(page, sec, slug) {
   await page.locator('.buffering').waitFor({ state: 'hidden' })
   if (target) console.log('Time to 0.32s playback', slug, Date.now() - started, 'ms')
 }
+// Simulate losing one request, both before headers and after a few bytes.
+// Either case should still decode audio and video from the selected chapter.
+async function checkSectionRetry(mode, chapter) {
+  const page = await create()
+  try {
+    await page.goto(url + '#' + chapter.slug, { waitUntil: 'domcontentloaded' })
+    interruptSection = mode
+    await page.locator('.start').click()
+    await watch(page, chapter.start, chapter.slug)
+    assert.equal(interruptSection, '')
+    const reads = requested.get(page)
+    assert.match(reads[0], /^bytes=\d+-\d+$/)
+    assert.equal(reads[1], reads[0])
+    assert.equal(reads.filter((r) => r === reads[0]).length, 2)
+    assert(!reads.includes('none'))
+    assert(await page.locator('video').evaluate((v) => v.currentSrc.startsWith('blob:') && !v.error))
+    if (engine === 'chromium') {
+      assert(await page.locator('video').evaluate((v) => v.webkitAudioDecodedByteCount > 0))
+    }
+    console.log('Recovered', mode, 'request on', chapter.slug, 'with a single bounded retry.')
+  } finally {
+    interruptSection = ''
+    await page.close()
+    for (const res of stalled) res.destroy()
+    stalled.clear()
+  }
+}
+// A native decoder can finish the old play after a chapter click. Reproduce both
+// clock readings seen on Windows WebKit, then verify real playback and a user pause.
+async function checkNativeReplay() {
+  const page = await create()
+  try {
+    await page.addInitScript(() => Object.defineProperty(window, 'MediaSource', { value: undefined }))
+    await page.goto(url + '#review', { waitUntil: 'domcontentloaded' })
+    const last = data.chapters.at(-1)
+    for (const clock of ['ended', 'reset']) {
+      await page.locator(clock === 'ended' ? '.start' : '[data-slug="review"]').click()
+      await page.waitForFunction((t) => {
+        const v = document.querySelector('video')
+        return !v.seeking && !v.paused && v.currentTime > t + 0.2
+      }, last.start)
+      const reloads = await page.locator('video').evaluate((v, state) => {
+        let loads = 0
+        const load = v.load.bind(v)
+        v.load = () => {
+          loads++
+          load()
+        }
+        // Override the one clock reading during the click. Leave subsequent
+        // downloads, decoding, audio and navigation to the browser.
+        const field = state === 'ended' ? 'ended' : 'currentTime'
+        Object.defineProperty(v, field, { configurable: true, value: state === 'ended' ? true : 0 })
+        document.querySelector('[data-slug="survey"]').click()
+        delete v[field]
+        delete v.load
+        return loads
+      }, clock)
+      assert.equal(reloads, 1)
+      await watch(page, data.chapters[3].start, 'survey')
+      const paused = await page.locator('video').evaluate(async (v) => {
+        v.dispatchEvent(new Event('ended'))
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        return v.paused && !v.error && v.webkitAudioDecodedByteCount > 0
+      })
+      assert(paused, 'A late end event must respect a manual pause')
+      assert.equal(await page.locator('.jump[aria-current]').getAttribute('data-slug'), 'survey')
+      assert.equal(await page.locator('.notice').textContent(), '')
+    }
+    console.log('Both native end states, nonzero chapter replay and manual pause passed.')
+  } finally {
+    await page.close()
+  }
+}
 // A stalled request must not discard the requested chapter. Hold only the local
 // master in a fresh context. A manual retry or a fresh request can still load.
 async function checkRecovery(mode, chapter) {
@@ -154,6 +247,11 @@ async function checkRecovery(mode, chapter) {
     } else {
       if (mode === 'manual') await page.locator('.retry').press('Enter')
       await watch(page, chapter.start, chapter.slug)
+      if (mode === 'auto') {
+        const ranges = requested.get(page)
+        assert.equal(ranges.filter((r) => r === ranges[0]).length, 3)
+        assert(await page.locator('video').evaluate((v) => v.currentSrc.startsWith('blob:')))
+      }
       assert(await page.locator('video').evaluate((v) => !v.muted && v.webkitAudioDecodedByteCount > 0))
     }
     assert.equal(await page.locator('#current').innerText(), chapter.label)
@@ -328,8 +426,16 @@ try {
     } else assert.deepEqual([media.width, media.height], [1920, 1080])
     for (const [index, c] of data.chapters.entries()) {
       if (!index) continue
-      if (index === 3) await page.setViewportSize({ width: 375, height: 860 })
-      if (index === 5) await page.setViewportSize({ width: 1280, height: 900 })
+      if (index === 3 || index === 5) {
+        const size = index === 3 ? { width: 375, height: 860 } : { width: 1280, height: 900 }
+        await page.setViewportSize(size)
+        // Check the resized picture after paint, before requesting another native frame.
+        const box = await page.locator('video').evaluate(async (v) => {
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+          return [v.clientWidth, v.clientHeight]
+        })
+        assert(box[0] > 0 && box[0] <= size.width && Math.abs(box[1] - (box[0] * 9) / 16) <= 1)
+      }
       await page.locator('[data-slug="' + c.slug + '"]').press('Enter')
       await watch(page, c.start, c.slug)
       if (engine !== 'webkit')
@@ -340,13 +446,19 @@ try {
     await page.locator('.words summary').click()
     await page.locator('[data-cue="report"]').click()
     await watch(page, data.chapters[5].start, 'report')
-    await page.locator('video').evaluate((v) => {
-      v.currentTime = v.duration - 0.6
-      return v.play()
-    })
-    await page.waitForFunction(() => document.querySelector('video').ended)
-    await page.locator('[data-slug="overview"]').click()
-    await watch(page, 0, 'overview')
+    // WebKit can report the final frame before the pause and ended events arrive.
+    // Exercise an immediate click as well as a replay after the actual announcement.
+    for (const afterNotice of [false, true]) {
+      await page.locator('video').evaluate((v) => {
+        v.currentTime = v.duration - 0.6
+        return v.play()
+      })
+      await page.waitForFunction(() => document.querySelector('video').ended)
+      if (afterNotice) await page.locator('.notice').filter({ hasText: 'End of the tour' }).waitFor()
+      await page.locator('[data-slug="overview"]').click()
+      await watch(page, 0, 'overview')
+      assert.equal(await page.locator('.notice').textContent(), '', 'Stale end notice on replay')
+    }
     const deep = await create()
     await deep.goto(url + '#survey', { waitUntil: 'domcontentloaded' })
     await deep.waitForSelector('.jump[data-slug="survey"][aria-current]')
@@ -411,6 +523,10 @@ try {
         [1920, 1080, 1920, 1080],
       )
     }
+    if (server && bounded) {
+      await checkSectionRetry('headers', data.chapters[3])
+      await checkSectionRetry('partial', data.chapters[4])
+    }
     status = 'Played all seven chapters, next/previous jumps, transcript seek, restart and direct link.'
   }
   await page.close()
@@ -422,6 +538,7 @@ try {
   assert(await plain.locator('.writing').isVisible())
   await plain.close()
   if (server && engine === 'chromium') {
+    await checkNativeReplay()
     await checkRecovery('auto', data.chapters[3])
     await checkRecovery('manual', data.chapters[5])
     await checkRecovery('clip', data.chapters[4])

@@ -1,5 +1,5 @@
 -- A training invitation never confers access to business contacts. This separate
--- grant belongs only to a nominated Catalise enquiry manager, with an expiry.
+-- grant belongs only to a nominated MapNow enquiry manager, with an expiry.
 create index execution_project_member_idx on private.executions(org_id,project_id,actor);
 create index execution_scenario_idx on private.executions(scenario_id);
 create table private.demo_managers (

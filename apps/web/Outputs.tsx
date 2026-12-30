@@ -13,6 +13,7 @@ import { type Props, api, command, link, Dialog, file, Status, go, error } from 
 import { MapCanvas, type Camera } from './Map'
 import {
   date,
+  num,
   hectares,
   holds,
   figures,
@@ -288,7 +289,15 @@ export function Outputs({ p, setProject, id }: Props & { id?: string }) {
     </div>
   )
 }
-type Hit = { start: number; end: number; match: string; context: string; decision?: string }
+type Hit = {
+  start: number
+  end: number
+  match: string
+  context: string
+  decision?: string
+  metric?: 'works' | 'ambiguous'
+  currentArea?: string
+}
 type Report = { status: string; hits: Hit[]; matches: number; newValueHa: string | null }
 
 function ReportMatch({
@@ -315,6 +324,11 @@ function ReportMatch({
         <mark>{hit.match}</mark>
         {text.slice(hit.end, to)}
       </p>
+      {!hit.metric && hit.currentArea && <p className="tiny">F05 · Current overlap {hit.currentArea}</p>}
+      {hit.metric === 'works' && <p className="tiny">F02 · Current works area {hit.currentArea}</p>}
+      {hit.metric === 'ambiguous' && (
+        <p className="reason">Both earlier areas had this value. Check the subject before editing.</p>
+      )}
       <div className="row wrap">
         <button className="link" aria-expanded={expanded} onClick={() => expand(!expanded)}>
           {expanded ? 'Hide context' : 'Show context'}
@@ -381,8 +395,8 @@ function ReportCheck({
     <div className="card stack">
       <h2>Check report text</h2>
       <p>
-        Check earlier F05 values against Design {b.plan.revision}. Edit the source separately and paste
-        the revised text to recheck.
+        Check earlier works and overlap values against Design {b.plan.revision}. Edit the source
+        separately and paste the revised text to recheck.
       </p>
       <textarea
         aria-label="Report extract"
@@ -720,6 +734,20 @@ export function Compare({ p, setProject }: Props) {
                 </strong>
               </div>
             </div>
+            {comparable &&
+              Math.abs(
+                Number(num(b.areas.overlapM2!)) -
+                  Number(num(a.areas.overlapM2!)) -
+                  Number(num(b.areas.overlapM2! - a.areas.overlapM2!)),
+              ) > 0.004 && (
+                <p className="tiny">
+                  The change uses unrounded areas. The difference is{' '}
+                  {Math.abs(b.areas.overlapM2! - a.areas.overlapM2!).toLocaleString('en-AU', {
+                    maximumFractionDigits: 1,
+                  })}{' '}
+                  m² before conversion to hectares.
+                </p>
+              )}
             {b.previous === a.id && (
               <p>
                 Reused {b.changes.reused.join(', ') || 'none'} · Redrawn{' '}

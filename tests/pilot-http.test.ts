@@ -118,8 +118,15 @@ test('The invited gateway sets a protected cookie only after confirmation and fa
   assert.equal((await invoke('/enquiries', { id: 'unrecognised', confirm: true }, profile)).status, 400)
   assert.deepEqual(
     list.data.cases.map((item: any) => item.id),
-    ['MN00'],
+    ['MN00', 'WB07'],
   )
+  respond = async () =>
+    Response.json({ pending: 2, latest: 1234, email: 'ignored@example.invalid', rows: [{}] })
+  assert.deepEqual((await invoke('/enquiries/pending', undefined, profile)).data, {
+    pending: 2,
+    latest: 1234,
+  })
+  assert.deepEqual(JSON.parse(String(calls.at(-1)?.init?.body)), { op: 'pending', payload: {} })
   assert.equal((await invoke('/studio', undefined, profile)).status, 404)
   for (const [status, code, expected] of [
     [403, '42501', 403],

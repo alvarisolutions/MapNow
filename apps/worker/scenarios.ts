@@ -17,6 +17,7 @@ import {
 } from './data'
 import { root, analyse } from './db'
 import { ids, propose, type Project, type Assessment } from '../../packages/contracts'
+import { trainingName } from '../../packages/contracts/redwood'
 import scripts from '../../test-kit/scenarios.json'
 import { compareChecks, validateScenario } from '../../test-kit/studio-runner.mjs'
 import { unzipSync } from 'fflate'
@@ -92,8 +93,10 @@ export async function perform(p: Project, action: string, i: any) {
       if (action === 'revise') bind(p, i.revision)
       if (i.figures) p.plan.figures = i.figures === 'all' ? ids : i.figures
       const plan = structuredClone(p.plan)
+      // Only the scripted title in Test Studio comes from the original exercise.
+      // Preserve its source and keep manually entered titles outside this path.
       if (action === 'editTitle')
-        plan.layouts[i.figure as keyof typeof plan.layouts] = { title: i.title }
+        plan.layouts[i.figure as keyof typeof plan.layouts] = { title: trainingName(i.title) }
       return result(p, await generate(p, plan, i.figure))
     }
     case 'mockProvider':

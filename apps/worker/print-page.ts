@@ -10,7 +10,8 @@ import { redwood } from '../../packages/contracts/redwood'
 import type { Point } from '../../packages/contracts'
 import { check, hash } from './data'
 import { requestWorkspace } from './db'
-import { printPng } from './print-png'
+import { logoSize, standardMark, type Standard } from '../../packages/contracts/standards'
+import { printPng, logoPng } from './print-png'
 
 const dir = process.env.MAPNOW_PILOT_FONTS || 'packages/brand/print'
 const faces = ['R', 'B'] as const
@@ -44,7 +45,7 @@ function loadPlate(plate: typeof redwood) {
 }
 function background(mm: number, plate: typeof redwood) {
   const pixels = requestWorkspace.getStore()
-    ? Math.max(72, Math.min(864, Math.round((mm * 1.4) / 3) * 3))
+    ? Math.max(72, Math.min(864, Math.round((mm * (plate.asset === 'wattlebend' ? 0.81 : 1.4)) / 3) * 3))
     : 0
   const id = plate.asset + '-' + pixels
   const saved = cache.get(id)
@@ -166,6 +167,12 @@ export class PrintPage {
   private clipNo = 0
   private hasImage = false
   private hasMark = false
+  private mark = brand
+  identity(profile: Standard) {
+    this.mark = profile.pixels
+      ? logoPng(profile.pixels, logoSize)
+      : new Resvg(standardMark(profile), { fitTo: { mode: 'width', value: 288 } }).render().asPng()
+  }
   private useFont = new Set<Face>()
   constructor(
     readonly w: number,
@@ -308,7 +315,7 @@ export class PrintPage {
     if (plate) this.hasImage = true
     else this.hasMark = true
     const src =
-      plate && this.plate ? background(w, this.plate) : 'png;base64,' + brand.toString('base64')
+      plate && this.plate ? background(w, this.plate) : 'png;base64,' + this.mark.toString('base64')
     this.svg.push(
       `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" opacity="${alpha}" xlink:href="data:image/${src}"/>`,
     )
@@ -328,7 +335,7 @@ export class PrintPage {
       alpha: Record<string, PDFRef> = {},
       font: Record<string, PDFRef> = {}
     if (this.hasImage && this.plate) objects.Aerial = (await doc.embedJpg(loadPlate(this.plate))).ref
-    if (this.hasMark) objects.Mark = (await doc.embedPng(brand)).ref
+    if (this.hasMark) objects.Mark = (await doc.embedPng(this.mark)).ref
     for (const value of this.opacity)
       alpha['A' + value] = c.register(c.obj({ Type: 'ExtGState', ca: value / 100, CA: value / 100 }))
     for (const key of this.useFont) font[key] = embedInter(doc, key, faces.indexOf(key))
@@ -336,7 +343,13 @@ export class PrintPage {
     page.node.addContentStream(c.register(c.flateStream(this.pdf.join('\n') + '\nQ')))
     const pdf = await doc.save()
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${this.w} ${this.h}" width="${this.w}" height="${this.h}" font-family="Inter" stroke-linecap="round" stroke-linejoin="round">${this.svg.join('')}</svg>`
-    const png = printPng(svg, this.w, fontFiles, !!requestWorkspace.getStore())
+    const png = printPng(
+      svg,
+      this.w,
+      fontFiles,
+      !!requestWorkspace.getStore(),
+      this.plate?.asset === 'wattlebend',
+    )
     return { pdf, png }
   }
 }

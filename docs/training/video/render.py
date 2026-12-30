@@ -67,14 +67,14 @@ CUT = [
  (71.1,'class',(227,338,1710,783),'degraded','CONDITION CLASSES','Find the\nincrease.','Degraded rises from 0.48 to 0.72 ha. Good stays at 0.57 ha.','+0.24 ha'),
  (74,'class',(217,98,1104,571),(260,322,774,48),'CHANGE RECORD','Check the\nredraws.','Development footprint and Potential clearing changed. Three figures were reused.','F02 and F05'),
  (78,'extract',(215,689,1730,655),'check','REPORT TEXT','Check the\nextract.','Compare the report with the new F05 area.','Check extract'),
- (81,'hits',(225,831,939,545),(580,1069,148,179),'MATCHES','Find both\nold values.','1.05 ha and 10,500 m² are the same area.','2 matches'),
- (84.25,'hits',(1174,801,876,553),'context','MATCHES','Read the\ncontext.','Open the surrounding text for the first match.','Show context'),
- (88.25,'choices',(1098,765,922,565),'first','CURRENT WORDING','Flag the\ncurrent value.','Choose Update needed. Edit the source report to say 1.29 ha, then recheck it.','1.29 ha'),
- (94.55,'choices',(1098,765,922,565),'second','EARLIER OPTIONS','Keep the\nhistory.','The earlier table is still correct for the previous option.','Historical'),
+ (81,'hits',(225,748,1021,618),(580,1069,148,179),'MATCHES','Find both\nold values.','1.05 ha and 10,500 m² are the same area.','2 matches'),
+ (84.25,'hits',(1236,947,727,427),'context','MATCHES','Read the\ncontext.','Open the surrounding text for the first match.','Show context'),
+ (88.25,'choices',(1250,924,726,402),'first','CURRENT WORDING','Flag the\ncurrent value.','Choose Update needed. Edit the source report to say 1.29 ha, then recheck it.','1.29 ha'),
+ (94.55,'choices',(1250,924,726,402),'second','EARLIER OPTIONS','Keep the\nhistory.','The earlier table is still correct for the previous option.','Historical'),
  (98,'C',(1322,86,838,540),'design','MAP','Choose\nrevision C.','Keep survey S1 and check the eastern edge again.','Revision C'),
  (101,'C',(790,357,842,642),(1325,635,69,276),'SURVEY COVERAGE','Find the\nhatched strip.','Part of the works now sits outside the survey.','0.19 ha gap'),
  (105,'C',(1185,580,975,709),'gap','AREA SUMMARY','Read the gap\nseparately.','The gap measures missing survey coverage. It cannot tell you the native overlap.','0.19 ha gap'),
- (107.6,'C',(1240,594,920,612),(1682,1039,453,32),'POTENTIAL CLEARING','Keep F05\non hold.','The total is unknown. Never enter zero in its place.','Withheld'),
+ (107.6,'C',(1240,594,920,612),(1682,POINTS['C']['gap'][1]-48,453,32),'POTENTIAL CLEARING','Keep F05\non hold.','The total is unknown. Never enter zero in its place.','Withheld'),
  (111.05,'C',(1155,788,1005,607),'generate','DRAFT SET','Continue with\nfour sheets.','Open the partial set and check what will be left out.','4 of 5 eligible'),
  (113,'omit',(583,390,993,617),(718,738,347,61),'OMISSIONS','Read and\nacknowledge.','Confirm that F05 is omitted from this set.','F05 held'),
  (115.5,'omit',(583,390,993,617),'accept','OMISSIONS','Generate the\nready drafts.','The partial bundle keeps a record of the omission.','4 ready drafts'),
@@ -82,7 +82,7 @@ CUT = [
  (120.25,'held',(1154,510,1006,665),'review','DRAFTS','Ask ecology\nto review.','Send the specific coverage question with the held draft.','Request review'),
  (123.6,'refer',(539,338,1083,693),'save','SPECIALIST REVIEW','Name the\nmissing area.','Ask whether survey S1 covers the eastern edge of revision C.','Create review task'),
  (128.25,'task',(177,157,1726,685),'attach','REVIEWS','Require new\nevidence.','A reply cannot fill a coverage gap. Attach a checked replacement survey.','Attach source'),
- (131.2,'task',(194,327,1060,586),'run','REVIEWS','Rerun the\nsame design.','Check revision C with the corrected source in a new set.','Prepare rerun'),
+ (131.2,'task',(180,267,1760,700),'run','REVIEWS','Rerun the\nsame design.','Check revision C with the corrected source in a new set.','Prepare rerun'),
  (133.65,'held',(527,170,1589,1106),None,'REVIEW RECORD','Preserve the\noriginal hold.','Keep the earlier set with survey S1 and its recorded omission.','Internal drafts'),
  (136.3,'C',(445,202,1205,837),None,'REDWOOD ROAD','Review before\nexternal use.','A mapped overlap alone cannot establish permission to clear.','Internal drafts')
 ]
@@ -190,7 +190,15 @@ def shot(spec,idx):
                round(x0+(tx+tw-sx)*scale+9),round(y0+(ty+th-sy)*scale+9))
         d.rounded_rectangle(box,13,outline=WHITE,width=10)
         d.rounded_rectangle(box,13,outline=ACCENT,width=6)
-        pos = (round(box[2]-min(42,(box[2]-box[0])*.2)), box[3]-3)
+        # Preserve the highlight on read-only evidence, without suggesting
+        # a mouse click or covering a value that needs to be read.
+        static_value = brow in {'LAYERS', 'AREA SUMMARY', 'CONDITION CLASSES',
+                                'CHANGE RECORD', 'SURVEY COVERAGE', 'POTENTIAL CLEARING'}
+        static_region = isinstance(target, tuple) and (
+            brow in {'MAP', 'MATCHES', 'OMISSIONS'} or
+            (brow == 'COMPARE' and heading.startswith('Follow')))
+        if not (static_value or static_region):
+            pos = (round(box[2]-min(42,(box[2]-box[0])*.2)), box[3]-3)
     im.save(BUILD/f'cut-{idx:02}.png',compress_level=2)
     return pos
 
@@ -253,7 +261,7 @@ def encode(audio):
           '-f','ffmetadata','-i','docs/training/video/chapters.txt',
           '-/filter_complex',BUILD/'motion.txt','-map','[lesson]','-map','3:a:0','-map','4:s:0',
           '-map_chapters','5','-metadata','title=MapNow | A boundary moves',
-          '-metadata','artist=Catalise','-metadata:s:s:0','language=eng','-metadata:s:s:0','title=English',
+          '-metadata','artist=MapNow','-metadata:s:s:0','language=eng','-metadata:s:s:0','title=English',
           '-c:s','mov_text','-disposition:s:0','0','-pix_fmt','yuv420p','-c:v','libx264','-preset','veryfast',
           '-crf','18','-threads','3','-g','48','-af','aformat=channel_layouts=mono,loudnorm=I=-16:TP=-2.5:LRA=8,aresample=48000,apad',
           '-ar','48000','-ac','1','-c:a','aac','-b:a','128k','-movflags','+faststart',

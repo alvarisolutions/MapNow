@@ -83,6 +83,9 @@ try {
   let reviewReads = 0
   const savedProject = structuredClone(sample)
   const submittedVersions = []
+  let polls = 0,
+    extra = 0,
+    unavailable = false
   const requests = [
     {
       id: '75749542-6636-4a0e-9802-a71ba4cc42cb',
@@ -136,12 +139,37 @@ try {
       if (target === '/projects')
         return route.fulfill({
           json: {
-            projects: reviewMode ? [sample] : [],
-            cases: [{ id: 'MN00', name: 'Redwood Road', objective: 'Compare the revised works' }],
+            projects: reviewMode
+              ? [sample]
+              : managed
+                ? [
+                    {
+                      ...sample,
+                      code: 'WB07',
+                      name: 'Wattlebend subdivision',
+                      archived: false,
+                      date: '2026-12-29T00:00:00Z',
+                      lead: 'Sample consultant',
+                      plan: { revision: 'C' },
+                      runs: [{ ready: ['F01', 'F02', 'F03', 'F04'], held: ['F05'] }],
+                    },
+                  ]
+                : [],
+            cases: [
+              { id: 'MN00', name: 'Redwood Road', objective: 'Compare the revised works' },
+              { id: 'WB07', name: 'Wattlebend', objective: '118 proposed lots' },
+            ],
             engine: 'Test',
             ...(managed ? { inbox: true, pending: requests.filter((v) => !v.contacted_at).length } : {}),
           },
         })
+      if (target === '/enquiries/pending') {
+        polls++
+        if (!managed) return route.fulfill({ status: 403, json: { message: 'Access expired' } })
+        if (unavailable) return route.fulfill({ status: 503, json: { message: 'Unavailable' } })
+        const pending = requests.filter((r) => !r.contacted_at).length + extra
+        return route.fulfill({ json: { pending, latest: pending * 1000 } })
+      }
       if (target === '/enquiries' && managed) {
         inboxCalls++
         if (req.method() === 'GET') {
@@ -200,7 +228,8 @@ try {
   await page.getByText(/No active projects/).waitFor()
   assert.equal(await action('Demo enquiries', false).count(), 0)
   await action('Open sample').click()
-  await page.getByText(/fictional Redwood Road project/).waitFor()
+  await page.getByText(/Choose a fictional project/).waitFor()
+  await action('WB07 · Wattlebend', false).waitFor()
   await fit()
   await page.screenshot({ path: output + '/new.png' })
   reviewMode = true
@@ -238,9 +267,50 @@ try {
   await action('Prepare rerun').waitFor()
   assert.equal(reviewReads, 2)
   reviewMode = false
+  assert.equal(polls, 0)
   managed = true
   await page.goto(origin + '/projects')
-  await action('Demo enquiries', false).click()
+  await action('1 new enquiry. Open inbox').waitFor()
+  await page.bringToFront()
+  if (!polls) await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  extra = 1
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await action('2 new enquiries. Open inbox').waitFor()
+  assert.ok(polls > 0)
+  assert.equal(inboxCalls, 0)
+  assert.equal(await page.getByText('Fictional contact').count(), 0)
+  await page.getByRole('status').filter({ hasText: 'New demo enquiry. 2 awaiting follow-up.' }).waitFor()
+  await page.screenshot({ path: output + '/private-alert.png' })
+  await page.setViewportSize({ width: 360, height: 800 })
+  await fit()
+  await page.getByRole('button', { name: /WB07 · Wattlebend subdivision/ }).waitFor()
+  await page.getByRole('table', { name: 'Active projects' }).getByText('4 / 1').waitFor()
+  const tableFits = () =>
+    page
+      .getByRole('table', { name: 'Active projects' })
+      .evaluate(
+        (el) =>
+          el.parentElement.scrollWidth <= el.parentElement.clientWidth &&
+          Array.from(el.querySelectorAll('tbody td')).every(
+            (td) => td.scrollWidth <= td.clientWidth + 1,
+          ),
+      )
+  assert(await tableFits())
+  await page.screenshot({ path: output + '/private-alert-mobile.png' })
+  await page.setViewportSize({ width: 320, height: 754 })
+  await fit()
+  assert(await tableFits())
+  await page.screenshot({ path: output + '/projects-narrow.png', fullPage: true })
+  await page.setViewportSize({ width: 1440, height: 930 })
+  unavailable = true
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await action('Enquiry count unavailable. Open inbox').waitFor()
+  unavailable = false
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await action('2 new enquiries. Open inbox').waitFor()
+  await page.getByText('Enquiry count unavailable. Retrying automatically.').waitFor({ state: 'hidden' })
+  extra = 0
+  await action('2 new enquiries. Open inbox').click()
   await page.getByText('Fictional contact').waitFor()
   await page.screenshot({ path: output + '/inbox.png' })
   await page.setViewportSize({ width: 360, height: 830 })
@@ -257,6 +327,11 @@ try {
   await action('Remove enquiry').click()
   await page.getByText('No contacted requests yet').waitFor()
   assert.equal(requests.length, 0)
+  await action('0 new enquiries. Open inbox').waitFor()
+  managed = false
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await action('0 new enquiries. Open inbox').waitFor({ state: 'hidden' })
+  assert.equal(await action('Demo enquiries', false).count(), 0)
   await page.getByTitle('Workspace menu').click()
   await action('Sign out').click()
   await page.waitForURL(origin + '/')
@@ -271,7 +346,7 @@ try {
   assert.equal(authorised, false)
   assert.deepEqual(failures, [])
   console.log(
-    'Connected browser checks passed. Redirect, closed signup, code error, member isolation, sequential review saves, delayed list handling, inbox status, cancellation, removal and sign-out. No external delivery.',
+    'Connected browser checks passed. Redirect, closed signup, code error, member isolation, sequential review saves, delayed list handling, private count, focus, retry, operator revocation, inbox status, cancellation, removal and sign-out. No external delivery.',
   )
 } finally {
   await browser.close()

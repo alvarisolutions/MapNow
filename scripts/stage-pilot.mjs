@@ -61,12 +61,14 @@ run(['build'], {
 await cp('dist-pilot/pilot-assets', dest + '/public/pilot-assets', { recursive: true })
 await cp('dist-pilot/index.html', dest + '/public/pilot.html')
 const paths = [
+  'packages/training/wattlebend/WB07.gpkg',
+  'packages/training/wattlebend/extract.txt',
   'test-kit/fixtures/MN00/MN00.gpkg',
   'test-kit/fixtures/MN00/extract.txt',
   'docs/training/inputs/MN00_S2.gpkg',
 ]
 for (const name of paths) await cp(name, dest + '/' + name)
-for (const name of ['R.ttf', 'B.ttf', 'redwood.jpg', 'coast.jpg', 'reserve.jpg'])
+for (const name of ['R.ttf', 'B.ttf', 'redwood.jpg', 'coast.jpg', 'reserve.jpg', 'wattlebend.jpg'])
   await cp('packages/brand/print/' + name, dest + '/fonts/' + name)
 await cp('apps/site/public/Inter-LICENSE.txt', dest + '/fonts/LICENSE.txt')
 await mkdir(dest + '/api', { recursive: true })
@@ -135,7 +137,8 @@ Object.assign(config, {
   outputDirectory: 'public',
   functions: {
     'api/workspace.mjs': {
-      includeFiles: '{test-kit/fixtures/MN00/*,docs/training/inputs/*,fonts/*}',
+      includeFiles:
+        '{packages/training/wattlebend/*,test-kit/fixtures/MN00/*,docs/training/inputs/*,fonts/*}',
       maxDuration: 90,
     },
   },

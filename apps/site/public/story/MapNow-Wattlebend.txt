@@ -1,0 +1,102 @@
+MapNow   /   Wattlebend | A second park for a proposed subdivision
+
+Fictional exercise. The aerial and consulting scenes are AI illustrations. All measurements come from the supplied fictional vectors. The draft maps require professional review.
+
+00:00   Wattlebend   /   WA
+On screen   What if we add a second park? Maya needs new maps for a design meeting. Her report is already taking shape.
+Narration   With MapNow, your team can generate routine maps in minutes, in-house.
+
+00:06   The original proposal
+On screen   118 lots. Four parcels. At 28 Sheoak Rise, a 21.86 ha site includes a proposed subdivision and one park.
+Narration   MapNow automates the drafting a cartographer would usually do by hand.
+
+00:11   01   Confirm
+On screen   Start with design A. Check the boundary, works footprint and survey S1. The works cover 10.96 ha.
+Narration   Maya checks the site boundary, the design version and the survey that covers the works.
+
+00:17   02   Set the layout
+On screen   Use the firm’s print standard. Choose the A3 preset. Keep the works outline on the wetlands and drainage map.
+Narration   She selects the five figures and checks the print layouts.
+
+00:22   03   Generate
+On screen   One click. Five drafts. The brief and sources are ready. Generate the set for internal review.
+Narration   Watch what happens when Maya clicks Generate.
+
+00:26   Automatic drafting
+On screen   From the site to the page. MapNow uses the selected layers to draw each figure.
+Narration   MapNow prepares each sheet automatically.
+
+00:30   F01   Site location
+On screen   Four parcels. One address. Check lots 182 to 185 against the frontage on Sheoak Rise.
+Narration   It chooses a scale to fit the site, draws the relevant features, then adds the road names, legend and source details.
+
+00:40   Design A
+On screen   The first set One confirmed brief produces five linked drawings.
+Narration   One confirmed brief produces five draft maps, an area table and a change log.
+
+00:46   F02   Footprint
+On screen   118 proposed lots. Follow the numbered lots, road reserves and the edge of Brook Park.
+Narration   The orange outline shows the proposed works.
+
+00:52   F03   Water
+On screen   Check the wetland edge. The dashed works line meets wetland WB 203. Refer the intersection for review.
+Narration   Where does water move through the site? Maya follows the drainage line past the wetlands.
+
+00:58   F04   Field survey
+On screen   Where does the survey end? Read the condition areas alongside significant trees and survey quadrats.
+Narration   The vegetation map shows condition. The purple hatching marks land outside the survey.
+
+01:05   F05   Potential clearing
+On screen   2.08 ha of overlap. Design A intersects mapped native vegetation within survey S1.
+Narration   On the clearing map, green hatching shows where the works overlap native vegetation.
+
+01:11   Professional review
+On screen   Screening is the first step. The ecologist reviews the field evidence and advises on potential impacts.
+Narration   Clearing approval is a separate question.
+
+01:15   Design B
+On screen   14 lots make way for Banksia Green. Both plans show the same area at the same scale.
+Narration   Maya compares Design B with the original.
+
+01:21   Generate B
+On screen   Redraw three. Reuse two. The footprint, water and clearing maps all show the works. Location and condition stay current.
+Narration   When the design changes, only the affected maps need redrawing.
+
+01:27   The trade-off
+On screen   Less native vegetation overlap. Design B removes 0.86 ha from the works footprint. Both designs use survey S1.
+Design A   118 lots, 10.96 ha works, 2.08 ha native overlap. Design B   104 lots, 10.10 ha works, 1.41 ha native overlap. Difference calculated before rounding, 6,634.3 m² less overlap.
+Narration   Now the team can see the trade-off.
+
+01:34   Compare   /   Report text
+On screen   Find the old figures. MapNow flags the old footprint and overlap. Maya decides which references to update.
+Narration   Maya also needs to describe Option B in the report.
+
+01:41   Design C
+On screen   The works cross the survey. An eastern extension leaves 0.16 ha beyond the field evidence.
+Narration   A third option goes further east. This time, part of the footprint falls outside the survey.
+
+01:47   F05   On hold
+On screen   Withheld. The total is unknown. Reporting zero would hide the missing evidence.
+Narration   MapNow withholds the overlap.
+
+01:51   Partial set
+On screen   Keep four maps moving. Acknowledge the omitted figure. The download records why F05 is missing.
+Narration   Four other maps can still go to internal review.
+
+01:56   Specialist review
+On screen   Refer the gap. Request evidence for the eastern strip before using a clearing total.
+Narration   Maya asks the ecologist to check the strip along the eastern edge.
+
+02:01   Division of work
+On screen   Keep the right people involved. Your team drafts and checks the routine maps. Specialists review the exceptions.
+Narration   Routine drafts stay in-house. Cartographers handle complex maps, and ecologists interpret the survey.
+
+02:09   The business case
+On screen   Fewer drafting handovers. Count avoidable fees alongside staff time, review and setup. Test the result on your own workload.
+Narration   That can shorten lead times and save money on repeat drafting.
+
+02:15   Next step
+On screen   Bring one mapping question. See what your team could prepare in-house.
+Narration   Get ahead of your next report. Book a MapNow demo and see how it works with sample data.
+
+Arrange a demonstration at https://mapnow-five.vercel.app/#demo

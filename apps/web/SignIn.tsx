@@ -224,7 +224,7 @@ export function SignIn() {
           Watch the public walkthrough
         </a>
       </section>
-      <p>Internal drafts only · Powered by Catalise</p>
+      <p>Internal drafts only</p>
     </main>
   )
 }

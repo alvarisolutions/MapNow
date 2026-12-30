@@ -6,6 +6,88 @@ interface FragmentIndex {
   segments: number[][]
 }
 
+// A single stalled request can otherwise send every later chapter seek back
+// to the full movie. Count inactivity separately from elapsed transfer time.
+// Each attempt starts fresh so a partial response never reaches MediaSource.
+async function readSection(
+  url: string,
+  from: number,
+  to: number,
+  total: number,
+  signal: AbortSignal,
+): Promise<ArrayBuffer> {
+  const expected = to - from + 1
+  const options = {
+    headers: { Range: 'bytes=' + from + '-' + to },
+    credentials: 'omit',
+    redirect: 'error',
+  } as const
+  async function download(request: AbortSignal, progress: () => void, retry: boolean) {
+    const res = await fetch(url, {
+      ...options,
+      signal: request,
+      cache: retry ? 'no-store' : 'default',
+    })
+    if (
+      res.status !== 206 ||
+      res.headers.get('content-range') !== 'bytes ' + from + '-' + to + '/' + total
+    ) {
+      await res.body?.cancel()
+      throw new Error('Section unavailable')
+    }
+    if (!res.body) throw new Error('Section missing')
+    const reader = res.body.getReader()
+    const data = new Uint8Array(expected)
+    let offset = 0
+    try {
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        if (!value.length) continue
+        if (offset + value.length > expected) {
+          await reader.cancel()
+          throw new Error('Oversized section')
+        }
+        data.set(value, offset)
+        offset += value.length
+        progress()
+      }
+      if (offset !== expected) throw new Error('Incomplete section')
+      return data.buffer
+    } finally {
+      reader.releaseLock()
+    }
+  }
+
+  // Give a delayed first response two chances to recover on the smaller
+  // file. An explicit HTTP rejection or invalid range still uses native video.
+  const idleLimits = [3200, 7800, 11000]
+  for (const [i, limit] of idleLimits.entries()) {
+    signal.throwIfAborted()
+    const attempt = new AbortController()
+    const cancel = () => attempt.abort()
+    let idle: number | undefined
+    function progress() {
+      window.clearTimeout(idle)
+      idle = window.setTimeout(cancel, limit)
+    }
+    signal.addEventListener('abort', cancel, { once: true })
+    progress()
+    try {
+      return await download(attempt.signal, progress, i > 0)
+    } catch (error) {
+      // A network failure can also reject a fetch or body read with TypeError.
+      // Never restart a transfer cancelled by a pause, seek or page change.
+      const interrupted = attempt.signal.aborted || error instanceof TypeError
+      if (signal.aborted || !interrupted || i === idleLimits.length - 1) throw error
+    } finally {
+      window.clearTimeout(idle)
+      signal.removeEventListener('abort', cancel)
+    }
+  }
+  throw new Error('No section received')
+}
+
 // Native range readers sometimes download the entire gap between chapters.
 // Use small, independently decodable sections on compatible browsers. This
 // leaves the original MP4 available for native playback, offline use and saving.
@@ -49,24 +131,18 @@ export function openFragments(
     const from = parts[first][1]
     const to = parts[last + 1][1] - 1
     task = { first, last, stop }
-    const deadline = window.setTimeout(() => stop.abort(), 11000)
+    // Bound even a pathological trickle. Shorter idle limits apply to each read.
+    const deadline = window.setTimeout(() => stop.abort(), 45000)
     try {
-      const res = await fetch('/' + directory + '/' + index.name, {
-        headers: { Range: 'bytes=' + from + '-' + to },
-        signal: stop.signal,
-        credentials: 'omit',
-        redirect: 'error',
-      })
-      if (
-        res.status !== 206 ||
-        res.headers.get('content-range') !== 'bytes ' + from + '-' + to + '/' + index.bytes
-      ) {
-        await res.body?.cancel()
-        throw new Error('Section unavailable')
-      }
-      const data = await res.arrayBuffer()
+      const data = await readSection(
+        '/' + directory + '/' + index.name,
+        from,
+        to,
+        index.bytes,
+        stop.signal,
+      )
       if (signal.aborted || task?.stop !== stop) return
-      if (!buffer || data.byteLength !== to - from + 1) throw new Error('Incomplete section')
+      if (!buffer) throw new Error('Missing media buffer')
       buffer.appendBuffer(assemble ? assemble(data, first, last) : data)
       for (let i = first; i <= last; i++) loaded.add(i)
     } catch {
@@ -140,5 +216,5 @@ export function openFragments(
     video.addEventListener(event, fill, { signal })
   }
   video.src = url
-  return { stop, fill }
+  return { stop, fill, reading: () => Boolean(task) }
 }

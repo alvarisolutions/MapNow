@@ -1,4 +1,4 @@
-MAPNOW BY CATALISE
+MAPNOW
 Windows training edition  /  Fictional data only
 
 1. Extract the whole MapNow folder to a writable location on a Windows x64
@@ -13,6 +13,8 @@ Windows training edition  /  Fictional data only
 3. Choose Open sample and select MN00. Use the workspace menu for Training,
    the walkthrough and the illustrated PDF. For the separate survey correction
    exercise, the supplied S2 file is in Corrected survey exercise.
+   For a second demonstration, open WB07 Wattlebend. See the guide in
+   Wattlebend exercise. Use only the supplied training drawing for D.
 4. Wait for any running drafts to finish. Press Ctrl+C in the command
    window to stop the app.
 

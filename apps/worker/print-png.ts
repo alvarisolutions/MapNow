@@ -14,6 +14,25 @@ function block(type: string, body: Buffer) {
   return chunk
 }
 
+export function logoPng(pixels: string, size: number) {
+  const bytes = Buffer.from(pixels, 'base64')
+  if (bytes.length !== size * size * 3) throw Error('Invalid logo dimensions')
+  const info = Buffer.alloc(13)
+  info.writeUInt32BE(size)
+  info.writeUInt32BE(size, 4)
+  info[8] = 8
+  info[9] = 2
+  const stride = size * 3
+  const raw = Buffer.alloc((stride + 1) * size)
+  for (let row = 0; row < size; row++)
+    bytes.copy(raw, (stride + 1) * row + 1, row * stride, (row + 1) * stride)
+  return Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'),
+    block('IHDR', info),
+    block('IDAT', deflateSync(raw)),
+    block('IEND', Buffer.alloc(0)),
+  ])
+}
 type Bin = { count: number; rgb: number[]; key: number }
 function box(colours: Bin[]) {
   let total = 0
@@ -31,7 +50,7 @@ function box(colours: Bin[]) {
   return { colours, channel: ranges.indexOf(span), score: span * Math.log2(total + 1) }
 }
 
-function palette(pixels: Buffer) {
+function palette(pixels: Buffer, limit: number) {
   // Bin to 5 bits per channel, but retain the original mean in each bin.
   const count = new Uint32Array(32768),
     red = new Uint32Array(32768),
@@ -58,7 +77,7 @@ function palette(pixels: Buffer) {
         rgb: [red[i] / count[i], green[i] / count[i], blue[i] / count[i]],
       })
   const boxes = [box(colours)]
-  while (boxes.length < 256) {
+  while (boxes.length < limit) {
     let selected = 0
     for (let i = 1; i < boxes.length; i++) if (boxes[i].score > boxes[selected].score) selected = i
     const { colours: items, channel: c, score } = boxes[selected]
@@ -84,7 +103,13 @@ function palette(pixels: Buffer) {
   return { lut, keys, rgb }
 }
 
-export function printPng(svg: string, mm: number, fontFiles: string[], compact: boolean) {
+export function printPng(
+  svg: string,
+  mm: number,
+  fontFiles: string[],
+  compact: boolean,
+  detailed = false,
+) {
   const dpi = 300
   const rendered = new Resvg(svg, {
     fitTo: { mode: 'width', value: Math.round((mm * dpi) / 25.4) },
@@ -92,7 +117,7 @@ export function printPng(svg: string, mm: number, fontFiles: string[], compact: 
     font: { defaultFontFamily: 'Inter', loadSystemFonts: false, fontFiles },
   }).render()
   const { width, height } = rendered
-  const { lut, keys, rgb } = palette(rendered.pixels)
+  const { lut, keys, rgb } = palette(rendered.pixels, compact && detailed ? 128 : 256)
   const stride = width + 1
   const pixels = Buffer.alloc(stride * height)
   const previous = new Uint8Array(width)
@@ -120,7 +145,7 @@ export function printPng(svg: string, mm: number, fontFiles: string[], compact: 
     block('sRGB', Buffer.from([0])),
     block('pHYs', phys),
     block('PLTE', rgb),
-    block('IDAT', deflateSync(pixels, { level: 5 })),
+    block('IDAT', deflateSync(pixels, { level: detailed && compact ? 7 : 5 })),
     block('IEND', Buffer.alloc(0)),
   ])
 }

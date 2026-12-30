@@ -50,8 +50,14 @@ function asMember(pg, actor = trainee, token = session) {
       ).value
     })
 }
-const sampleState = async (pg) =>
-  (await one(pg, 'select state_text from private.pilot_projects where actor=$1', [trainee])).state_text
+const sampleState = async (pg, id = 'MN00') =>
+  (
+    await one(
+      pg,
+      "select state_text from private.pilot_projects where actor=$1 and state_text::jsonb->>'caseId'=$2",
+      [trainee, id],
+    )
+  ).state_text
 async function seed(pg) {
   await pg.exec(
     'create extension postgis;create schema auth;create schema storage;create role authenticated;create role anon;' +
@@ -66,6 +72,7 @@ async function seed(pg) {
     '20261227132132_demo_enquiries',
     '20261227143628_enquiry_inbox',
     '20261227143714_operator_access',
+    '20261229140345_wattlebend_pilot',
   ]) {
     const sql = await readFile('supabase/migrations/' + file + '.sql', 'utf8')
     if (sql.trim()) await pg.exec(sql)
@@ -123,11 +130,12 @@ const getZip = async (broker, id, r) => {
   assert.equal(sha(result.bytes), r.manifest[file])
   return result.bytes
 }
-let archive, expected
+let archive, expected, expectedWB
 const source = await provider()
 try {
   await seed(source)
   expected = await sampleState(source)
+  expectedWB = await sampleState(source, 'WB07')
   archive = await source.dumpDataDir('none', true)
   assert.ok(archive.size > 0)
 } finally {
@@ -151,28 +159,36 @@ try {
     [10500, 12900, null, 15300],
   )
   assert.equal(p.tasks[0].rerunId, p.runs[3].id)
+  const wb = JSON.parse(expectedWB)
+  assert.equal(await sampleState(restored, 'WB07'), expectedWB)
+  assert.equal(await owner('open', { project: wb.id }), expectedWB)
+  await assert.rejects(other('open', { project: wb.id }))
+  assert.equal(wb.runs.length, 3)
+  assert.equal(wb.runs[2].areas.overlapM2, null)
   let files = 0
-  for (const r of p.runs) {
-    await assert.rejects(other('archive', { project: p.id, run: r.id }))
-    const packed = await getZip(owner, p.id, r)
-    const entries = unzipSync(packed)
-    assert.deepEqual(
-      Object.keys(entries).sort(),
-      Object.keys(r.manifest)
-        .filter((k) => !k.endsWith('.zip'))
-        .sort(),
-    )
-    for (const [name, bytes] of Object.entries(entries)) {
-      assert.equal(sha(bytes), r.manifest[name])
-      files++
+  for (const example of [p, wb]) {
+    for (const r of example.runs) {
+      await assert.rejects(other('archive', { project: example.id, run: r.id }))
+      const packed = await getZip(owner, example.id, r)
+      const entries = unzipSync(packed)
+      assert.deepEqual(
+        Object.keys(entries).sort(),
+        Object.keys(r.manifest)
+          .filter((k) => !k.endsWith('.zip'))
+          .sort(),
+      )
+      for (const [name, bytes] of Object.entries(entries)) {
+        assert.equal(sha(bytes), r.manifest[name])
+        files++
+      }
+      const manifest = JSON.parse(Buffer.from(entries['manifest.json']).toString('utf8'))
+      assert.equal(manifest.projectId, example.id)
+      assert.equal(manifest.runId, r.id)
     }
-    const manifest = JSON.parse(Buffer.from(entries['manifest.json']).toString('utf8'))
-    assert.equal(manifest.projectId, p.id)
-    assert.equal(manifest.runId, r.id)
+    assert.equal(files, example === p ? 66 : 115)
   }
-  assert.equal(files, 66)
   console.log(
-    'Fresh restore opened four runs and reconciled all 66 files. The second member could not read the project or its archives.',
+    'Fresh restore opened seven runs and reconciled all 115 files. The second member could not read the project or its archives.',
   )
   // Reversible corruption in the isolated restore, retaining the known-good bytes.
   const r = p.runs[0],
@@ -198,7 +214,7 @@ try {
       'delete from private.project_members where project_id=$1',
       "delete from app.projects where id=$1 and kind='synthetic'",
     ])
-      await tr.query(statement, [p.id])
+      for (const id of [p.id, wb.id]) await tr.query(statement, [id])
     await tr.query('delete from private.demo_managers where actor=$1', [manager])
     await tr.query('delete from private.pilot_access where org_id=$1', [organisation])
     await tr.query('delete from private.members where org_id=$1', [organisation])

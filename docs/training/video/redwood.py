@@ -57,7 +57,7 @@ cues = [
 ]
 chapters={0:'00:00  Start a sample project',4:'00:19  Generate the first set',
           8:'00:38  Compare designs A and B',16:'01:18  Check a report extract',20:'01:38  Refer a survey gap'}
-lines=['MapNow by Catalise\nRedwood Road • A design revision and a survey gap\nTraining transcript  |  2 min 19 sec  |  English (Australia)',
+lines=['MapNow\nRedwood Road • A design revision and a survey gap\nTraining transcript  |  2 min 19 sec  |  English (Australia)',
        'This is an internal drafting exercise with fictional sites and surveys. The aerial illustration is AI-generated. The calculations use the training polygons. The screen sequence condenses waiting time. ElevenLabs generated the narration.']
 vtt=['WEBVTT']
 srt=[]

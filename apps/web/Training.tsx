@@ -105,7 +105,7 @@ export function Training() {
           </a>
         )}
       </div>
-      <p>Internal drafts only · Fictional data · Powered by Catalise</p>
+      <p>Internal drafts only · Fictional data</p>
     </main>
   )
 }

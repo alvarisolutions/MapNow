@@ -42,11 +42,14 @@ import {
   type Figure,
   type Layout,
 } from '../../packages/contracts'
-import { visible, palette } from '../../packages/contracts/layers'
+import { visible, palette, keysFor } from '../../packages/contracts/layers'
+import { mapIllustration } from '../../packages/contracts/redwood'
+import { Standards } from './Standards'
 import { MapCanvas, type Camera } from './Map'
 const groups: Record<string, string[]> = {
   Project: ['site', 'works', 'earthworks', 'retention', 'envelope'],
-  Survey: ['survey_extent', 'vegetation'],
+  Subdivision: ['lots', 'streets', 'open_space'],
+  Survey: ['survey_extent', 'vegetation', 'trees', 'quadrats'],
   Context: ['wetlands', 'drainage', 'parcels', 'roads', 'context'],
   Checks: ['gap', 'overlap'],
 }
@@ -105,7 +108,9 @@ export function LayoutFields({
   id,
   value,
   change,
+  detailed = false,
 }: {
+  detailed?: boolean
   id: Figure
   value: Layout
   change: (l: Layout) => void
@@ -148,7 +153,18 @@ export function LayoutFields({
           Scale
           <select value={value.scale ?? 0} onChange={(e) => update({ scale: Number(e.target.value) })}>
             <option value={0}>Auto fit</option>
-            {[1000, 1500, 2000, 2500, 3000, 5000, 6000, 7500, 10000].map((n) => (
+            {[
+              1000,
+              1500,
+              2000,
+              2500,
+              3000,
+              ...(detailed ? [3500, 4000, 4500] : []),
+              5000,
+              6000,
+              7500,
+              10000,
+            ].map((n) => (
               <option value={n} key={n}>
                 1:{n.toLocaleString()}
               </option>
@@ -189,7 +205,10 @@ export function Workspace({ p, setProject }: Props) {
   const [fold, toggle] = useState<string[]>([]),
     [tab, switchTab] = useState('Layers')
   const [opacity, adjust] = useState<Record<string, number>>(() =>
-    JSON.parse(localStorage.getItem('layers' + p.id) || '{"overlap":0}'),
+    JSON.parse(
+      localStorage.getItem('layers' + p.id) ||
+        (p.caseId === 'WB07' ? '{"overlap":0,"vegetation":0.24}' : '{"overlap":0}'),
+    ),
   )
   const [camera, move] = useState<Camera | undefined>(
     () => JSON.parse(localStorage.getItem('view' + p.id) || 'null') || undefined,
@@ -216,6 +235,16 @@ export function Workspace({ p, setProject }: Props) {
     const o = { ...opacity, [k]: v }
     adjust(o)
     localStorage.setItem('layers' + p.id, JSON.stringify(o))
+  }
+  function showFigure(id: Figure | 'all') {
+    const enabled = id === 'all' ? null : new Set([...keysFor(p, plan, id), 'context', 'gap'])
+    const next = Object.fromEntries(
+      Object.values(groups)
+        .flat()
+        .map((k) => [k, enabled && !enabled.has(k) ? 0 : 1]),
+    )
+    adjust(next)
+    localStorage.setItem('layers' + p.id, JSON.stringify(next))
   }
   const viewport = (c: Camera) => {
     move(c)
@@ -438,6 +467,22 @@ export function Workspace({ p, setProject }: Props) {
       )}
     </button>
   )
+  const standardControl = ['WB07', 'MN00'].includes(p.caseId) && (
+    <button className="link" onClick={() => open('standard')}>
+      <SlidersHorizontal />
+      {plan.standard?.company || 'Consultancy standard'}
+    </button>
+  )
+  const waterControl = (
+    <label className="row">
+      <input
+        type="checkbox"
+        checked={!!plan.waterWorks}
+        onChange={(e) => update({ waterWorks: e.target.checked })}
+      />
+      Show works on F03
+    </label>
+  )
   const editList = <FigureList a={a} plan={plan} update={update} edit={editFigure} />
   return (
     <div className={'workspace ' + (left ? 'hasLeft ' : '') + (right ? 'hasRight' : '')}>
@@ -455,10 +500,30 @@ export function Workspace({ p, setProject }: Props) {
             </button>
           </div>
           <div className="scroll">
+            {tab === 'Layers' && p.caseId === 'WB07' && (
+              <label className="pad">
+                View layers for a figure
+                <select
+                  aria-label="View layers for a figure"
+                  value=""
+                  onChange={(event) => showFigure(event.target.value as Figure | 'all')}
+                >
+                  <option value="" disabled>
+                    Choose a view…
+                  </option>
+                  <option value="all">All layers</option>
+                  {ids.map((id) => (
+                    <option key={id} value={id}>
+                      {id} · {figures[id]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {tab === 'Layers' ? (
               Object.entries(groups).map(([group, keys]) => {
                 const rows = keys.filter((k) =>
-                  k === 'context' ? p.caseId === 'MN00' : layers[k]?.length,
+                  k === 'context' ? !!mapIllustration(p) : layers[k]?.length,
                 )
                 if (!rows.length) return null
                 return (
@@ -493,7 +558,12 @@ export function Workspace({ p, setProject }: Props) {
                                 <span
                                   className={'swatch ' + k}
                                   style={{
-                                    borderColor: stroke,
+                                    borderColor:
+                                      (k === 'site'
+                                        ? plan.standard?.boundary
+                                        : k === 'works'
+                                          ? plan.standard?.works
+                                          : undefined) || stroke,
                                     backgroundColor: fill === 'none' ? 'transparent' : fill,
                                   }}
                                 />
@@ -546,6 +616,8 @@ export function Workspace({ p, setProject }: Props) {
               <div className="pad stack">
                 <h3>Print layouts</h3>
                 <p>Adjust the sheets for your next draft. Map visibility only changes this view.</p>
+                {standardControl}
+                {waterControl}
                 {editList}
                 {button}
               </div>
@@ -557,7 +629,7 @@ export function Workspace({ p, setProject }: Props) {
               onClick={() => go(link(p, review ? 'sources?review=' + review.id : 'sources?upload'))}
             >
               <Plus />
-              {pilot ? 'Training survey' : 'Add source'}
+              {pilot ? (p.caseId === 'WB07' ? 'View sources' : 'Training survey') : 'Add source'}
             </button>
           </div>
         </aside>
@@ -784,6 +856,7 @@ export function Workspace({ p, setProject }: Props) {
                     <span className="tiny">{plan.figures.length} selected</span>
                   </div>
                   <FigureList a={a} plan={plan} update={update} />
+                  {standardControl}
                   {!plan.figures.length && <p>Select at least one figure.</p>}
                   {fault && <p className="reason">{fault}</p>}
                 </section>
@@ -858,6 +931,7 @@ export function Workspace({ p, setProject }: Props) {
           </div>
         </Dialog>
       )}
+      {modal === 'standard' && <Standards p={p} plan={plan} change={update} close={() => open('')} />}
       {modal === 'request' && (
         <Dialog title="Edit request" close={() => open('')}>
           <label className="row">
@@ -882,7 +956,9 @@ export function Workspace({ p, setProject }: Props) {
               </select>
             </label>
           )}
+          {waterControl}
           {editList}
+          {standardControl}
           <p>
             Use the sliders for each figure’s print settings. Instructions propose a selection locally.
             Only Generate saves a new set.
@@ -928,7 +1004,12 @@ export function Workspace({ p, setProject }: Props) {
       )}
       {ids.includes(modal as Figure) && (
         <Dialog title={'Edit ' + modal} close={() => open('')}>
-          <LayoutFields id={modal as Figure} value={layout} change={style} />
+          <LayoutFields
+            detailed={p.caseId === 'WB07'}
+            id={modal as Figure}
+            value={layout}
+            change={style}
+          />
           <div className="actions">
             <button
               className="primary"

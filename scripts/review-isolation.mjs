@@ -10,8 +10,8 @@ import { inspectPublic, validateNames } from './public-inventory.mjs'
 
 const site = await inspectPublic('dist-site')
 const connected = await inspectPublic('.release/connected/public', true)
-assert.equal(site.length, 64)
-assert.equal(connected.length, 84)
+assert.equal(site.length, 77)
+assert.equal(connected.length, 98)
 for (const list of [site, connected]) {
   for (const name of [
     '.env.production',
@@ -23,10 +23,18 @@ for (const list of [site, connected]) {
     'tour/MapNow-Source-Index.csv',
     'tour/extra-film.mp4',
     'tour/editor.wav',
-    'story/MapNow-In-Minutes.mp4',
+    'story/MapNow-In-Minutes-mix.wav',
     'story/photography/aerial.png',
     'story/private.wav',
     'story/timing.json',
+    'story/edit.json',
+    'example/WB07_works_D.dxf',
+    'story/WB07.gpkg',
+    'MapNow-Public-Water-Check.pdf',
+    'MapNow-Wattlebend-B.zip',
+    'MapNow-Overview-Release.zip',
+    'docs/sales/films/backup-overview.py',
+    'MapNow-Wattlebend-Release.zip',
     'story/Example-A.zip',
     'map-library.pdf',
     'example/raw.gpkg',
@@ -36,6 +44,21 @@ for (const list of [site, connected]) {
     'assets/index-XyZ00000.js',
   ]) {
     assert.throws(() => validateNames([...list, name], list === connected))
+  }
+  for (const required of [
+    'story/MapNow-In-Minutes.mp4',
+    'story/MapNow-In-Minutes.vtt',
+    'overview.html',
+    'story/MapNow-Wattlebend.vtt',
+    'wattlebend.html',
+    'example/Wattlebend-B.pdf',
+  ]) {
+    assert.throws(() =>
+      validateNames(
+        list.filter((f) => f !== required),
+        list === connected,
+      ),
+    )
   }
   assert.throws(() =>
     validateNames(

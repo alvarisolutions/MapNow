@@ -47,11 +47,12 @@ export async function close() {
 export async function analyse(features: any[], srid: number, complete = false) {
   const isolated = requestWorkspace.getStore()
   if (isolated) return isolated.measure(features, srid, complete)
-  return (
-    await query('select geo.analysis($1::jsonb,$2::int,$3::bool) as analysis', [
-      JSON.stringify(features),
-      srid,
-      complete,
-    ])
-  ).analysis
+  const row = await query('select geo.analysis($1::jsonb,$2::int,$3::bool) as analysis', [
+    JSON.stringify(features),
+    srid,
+    complete,
+  ])
+  if (!row?.analysis?.areas || !row.analysis.shapes)
+    throw Error('Spatial analysis returned no result. Reopen the workspace before continuing.')
+  return row.analysis
 }

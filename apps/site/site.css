@@ -1526,17 +1526,6 @@ dialog::backdrop {
 .direct .btn {
   margin-block: 24px 10px;
 }
-.direct .note,
-.other-contact {
-  font-size: 0.85rem;
-}
-.other-contact {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: center;
-  text-decoration: underline;
-}
 @media (max-width: 485px) {
   .geo-label b {
     display: inline;

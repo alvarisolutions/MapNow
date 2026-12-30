@@ -143,7 +143,7 @@ def project_file(folder):
     # belong in a delivery package. Do not touch geometry or source links.
     xml = destination.read_text("utf8")
     xml = re.sub(r' (?:saveUser|saveUserFull)="[^"]*"', '', xml)
-    xml = re.sub(r'<author>[^<]*</author>', '<author>Catalise</author>', xml)
+    xml = re.sub(r'<author>[^<]*</author>', '<author>MapNow</author>', xml)
     xml = re.sub(r'<lastSaveUser>[^<]*</lastSaveUser>', '<lastSaveUser/>', xml)
     xml = re.sub(r'<lastSaveUserFull>[^<]*</lastSaveUserFull>', '<lastSaveUserFull/>', xml)
     check_sources(xml)

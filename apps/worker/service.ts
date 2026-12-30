@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import {
   type Project,
+  type Shape,
+  type Point,
   type Plan,
   type Run,
   type Assessment,
@@ -9,7 +11,9 @@ import {
   sameSurvey,
   ids,
 } from '../../packages/contracts'
-import { visible } from '../../packages/contracts/layers'
+import { standardSchema } from '../../packages/contracts/standards'
+import { standardSource } from './data'
+import { keysFor, visible } from '../../packages/contracts/layers'
 import {
   check,
   now,
@@ -40,6 +44,8 @@ export const planSchema = z.object({
     .max(5)
     .transform((x) => Array.from(new Set(x))),
   provider: z.enum(['available', 'print_denied', 'timeout', 'complete_empty']),
+  standard: standardSchema.optional(),
+  waterWorks: z.boolean().optional(),
   layouts: z.partialRecord(
     figure,
     z.object({
@@ -62,7 +68,9 @@ export async function useSource(p: Project, sourceId: string, survey: boolean) {
     item && !item.info.reason && sourceIntact(p, item),
     'Check the inspected source version before continuing.',
   )
-  check(replacementSite(p), 'Confirm the MN00 sample site and its verified inventory first.')
+  check(replacementSite(p), 'Confirm the sample site and its verified inventory first.')
+  if (p.caseId === 'WB07')
+    check(!survey && item.info.registeredDrawing, 'Use the registered WB07 drawing.')
   const plan = { ...p.plan }
   const layers = { ...p.layers }
   if (survey) {
@@ -96,6 +104,7 @@ export async function useSource(p: Project, sourceId: string, survey: boolean) {
 }
 
 function checkSelection(p: Project, plan: Plan) {
+  standardSource(p, plan)
   if (plan.surveyRevision === 'S2')
     check(p.layers.survey_extent_s2 && p.layers.vegetation_s2, 'Select verified survey S2 first.')
   if (!plan.disturbance && plan.source.startsWith('works_')) {
@@ -106,9 +115,32 @@ function checkSelection(p: Project, plan: Plan) {
         sourceIntact(p, file) && same(file.info.layers[plan.source], p.layers[plan.source]),
         'Reopen the registered works source before generating this revision.',
       )
-    if (p.caseId === 'MN00' && !['A', 'B', 'C'].includes(plan.revision))
+    if (['MN00', 'WB07'].includes(p.caseId) && !['A', 'B', 'C'].includes(plan.revision))
       check(file, 'Select a verified replacement drawing for this revision.')
   }
+}
+
+// PostGIS can rotate the starting vertex of a ring when it unions the
+// supplied works. Only skip the redundant difference for coordinate-identical
+// polygons, including every exclusion. Never infer equality from a revision
+// label or a rounded area. Any other geometry goes through the full overlay.
+function sameFootprint(now?: Shape, prior?: Shape | null) {
+  if (now?.type !== 'Polygon' || prior?.type !== 'Polygon') return false
+  const a = now.coordinates as Point[][],
+    b = prior.coordinates as Point[][]
+  return (
+    a.length === b.length &&
+    a.length > 0 &&
+    a.every((ring, i) => {
+      const other = b[i]
+      const n = ring.length - 1
+      if (n < 3 || other.length !== ring.length || !same(ring[0], ring[n]) || !same(other[0], other[n]))
+        return false
+      const start = other.findIndex((p) => same(p, ring[0]))
+      if (start < 0) return false
+      return [1, -1].some((d) => ring.every((p, j) => same(p, other[(start + d * j + n) % n])))
+    })
+  )
 }
 
 export async function assess(p: Project, plan: Plan, old = p.runs.at(-1)): Promise<Assessment> {
@@ -123,10 +155,17 @@ export async function assess(p: Project, plan: Plan, old = p.runs.at(-1)): Promi
         native: f.properties.is_native,
       })),
   )
-  if (old?.shapes.works)
+  const unchanged = l.works?.length === 1 && sameFootprint(l.works[0].geometry, old?.shapes.works)
+  if (old?.shapes.works && !unchanged)
     features.push({ role: 'old', geometry: old.shapes.works, code: null, native: null })
   const complete = verifiedInventory(p, plan, l)
   const a = await analyse(features, p.srid, complete)
+  if (unchanged) {
+    a.addedM2 = 0
+    a.removedM2 = 0
+    a.shapes.added = null
+    a.shapes.removed = null
+  }
   const issues: Assessment['holds'] = {}
   const conflict = !plan.basis && p.caseId === 'PW01'
   if (!plan.basis || !a.shapes.site)
@@ -136,6 +175,7 @@ export async function assess(p: Project, plan: Plan, old = p.runs.at(-1)): Promi
     issues.F02 ??= 'HOLD_CONTEXT'
   }
   if (!l.works?.length) issues.F02 ??= 'HOLD_WORKS'
+  if (plan.waterWorks && !l.works?.length) issues.F03 ??= 'HOLD_WORKS'
   if (plan.provider === 'print_denied') issues.F03 ??= 'HOLD_RIGHTS'
   if (
     !l.drainage ||
@@ -151,13 +191,15 @@ export async function assess(p: Project, plan: Plan, old = p.runs.at(-1)): Promi
     if (!old?.ready.includes(id) || old.profile !== sheetProfile) return true
     const prev = old.plan
     if (
+      !same(prev.standard, plan.standard) ||
+      (id === 'F03' && !!prev.waterWorks !== !!plan.waterWorks) ||
       !same(prev.layouts[id], plan.layouts[id]) ||
       !same(prev.site, plan.site) ||
       prev.basis !== plan.basis
     )
       return true
     if (
-      ['F02', 'F05'].includes(id) &&
+      keysFor(p, plan, id).includes('works') &&
       (prev.source !== plan.source ||
         prev.revision !== plan.revision ||
         !same(plan.disturbance, prev.disturbance))

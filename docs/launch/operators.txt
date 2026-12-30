@@ -1,4 +1,4 @@
-MAPNOW    /    CATALISE TEAM
+MAPNOW    /    OPERATIONS
 Daily demo enquiries and training access
 
 1. Go to https://mapnow-five.vercel.app/sign-in using your approved address.
@@ -8,6 +8,11 @@ Daily demo enquiries and training access
 2. Open Projects and choose Demo enquiries. If this option is missing, your
    account has no operator grant. Ask the workspace owner to check membership
    and expiry. A standard training account has no access to these requests.
+   The bell shows the number still marked New. The open, focused workspace
+   refreshes about every 45 seconds and on return. A new request triggers a
+   short private alert. Open the bell to read the request in the inbox.
+   A question mark means unavailable. Open the inbox to check before assuming
+   there are no requests.
 
 3. Review New. Use Copy work email and respond from the approved business
    account. Agree a time and choose a step that matters to the visitor.
@@ -22,8 +27,9 @@ Daily demo enquiries and training access
    and a hold. Use the internal sales guide for the timing and discussion.
    For a participant's first unaided trial, provide only the participant ZIP.
 
-6. Check the inbox regularly. A request is stored in the private register.
-   The form does not automatically email an operator or the requester.
+6. Check the inbox regularly. No desktop push or email alerts are enabled.
+   A request is stored in the private register. The form does not send the
+   requester an automatic reply. Sign-in codes are a separate service.
    If access fails, an authorised administrator can review the private
    demo_enquiries table in the map-now Supabase dashboard. Never email a
    database export or share a dashboard login.
@@ -33,7 +39,7 @@ Daily demo enquiries and training access
 
 The public website is https://mapnow-five.vercel.app
 The public demonstration is https://mapnow-five.vercel.app/#demo
-The training film is https://mapnow-five.vercel.app/#training
+The training film is https://mapnow-five.vercel.app/practice#training
 
 Access for external trainees needs an approved sending service. Pilot terms,
 data rights and specialist approval are separate decisions. This exercise
